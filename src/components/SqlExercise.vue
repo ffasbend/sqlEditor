@@ -133,6 +133,10 @@
         A fraction of a day adds a time (<code>NOW() - 0.5</code> = 12 hours ago).
       </li>
       <li>
+        In the result and table views, <span class="null-value">NULL</span> (no value) is
+        shown greyed out; an empty text <code>''</code> is shown as an empty cell.
+      </li>
+      <li>
         MS Access parameter queries (<code>[...]</code>) are supported; each parameter
         is asked once via a popup dialog (Cancel stops the query). Numbers, dates
         (<code>1/5/2024</code>) and text are recognised automatically.

@@ -880,3 +880,52 @@ ADD: MS Access date arithmetic, DATE() and TIME() in local time (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Show NULL greyed out in result and table views
+
+### Context
+
+The user asked whether a text value entered as `''` showing up when asked for NULL was
+normal. It is not, and the engine behaves correctly (checked: `WHERE x IS NULL` returns
+only real NULLs; `""` → `''`, not NULL). The confusion came from the views: NULL and `''`
+were both shown as an empty cell. The user chose to show NULL greyed out.
+
+### Analysis
+
+- `ResultDisplay.vue` and `TableDisplay.vue` rendered `{{ cell }}`; null renders as empty.
+
+### Justification
+
+- A visible, greyed-out *NULL* label (as in most SQL tools) separates "no value" from an
+  empty text without changing the data or the queries.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ResultDisplay.vue` | NULL cells render `<span class="null-value">NULL</span>`; header comment fixed (said TableDisplay), script comment |
+| `src/components/TableDisplay.vue` | Same NULL rendering, script comment |
+| `src/style.css` | `.null-value` (opacity 0.45, italic: readable in light and dark mode) |
+| `src/components/SqlExercise.vue` | Help: NULL vs empty text |
+| `changelog.md` | v1.1.0 Added entry |
+| `docs/app_state.md` | User interface: NULL display |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 285 tests, OK; build OK. No component test (no Vue test setup); not yet checked in a browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: show NULL greyed out in result and table views (v1.1.0)
+
+- NULL and an empty text '' both looked like an empty cell
+- NULL cells now show a greyed-out italic NULL; help text explains it
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

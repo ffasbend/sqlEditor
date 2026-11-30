@@ -20,7 +20,9 @@
         <tbody>
           <tr v-for="(row, rowIndex) in result.values" :key="rowIndex">
             <td v-for="(cell, cellIndex) in row" :key="cellIndex">
-              {{ cell }}
+              <!-- NULL is shown greyed out, so it differs from an empty text '' -->
+              <span v-if="cell === null" class="null-value">NULL</span>
+              <template v-else>{{ cell }}</template>
             </td>
           </tr>
         </tbody>
@@ -33,7 +35,7 @@
 </template>
 
 <script setup>
-//import { defineProps } from 'vue';
+// Shows the records of one database table; NULL values are shown greyed out.
 
 /**
  * Props:

@@ -70,6 +70,7 @@ Classes in [src/classes/](../src/classes/):
 - **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output.
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer**: usage notes, GitHub link, version.
+- Result and table cells show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell.
 - **Settings drawer** ("Logger Settings"): log level toggles.
 
 ## Configuration

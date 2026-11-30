@@ -663,6 +663,12 @@ table tr td,table tr th {
     margin-bottom: 6px
 }
 
+/* NULL in result and table cells: greyed out and italic, unlike an empty text '' */
+.null-value {
+    opacity: 0.45;
+    font-style: italic;
+}
+
 body,html {
     font-size: 100%;
     height: 100vh;
