@@ -435,3 +435,42 @@ DOCS: note that Sourcetree must use System Git for relative worktrees
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Remote switched to SSH
+
+### Context
+
+The user asked to use SSH for GitHub again (as in the previous project copy) instead of HTTPS.
+
+### Analysis
+
+- `ssh -T git@github.com` authenticates as `ffasbend`.
+- `git remote set-url origin git@github.com:ffasbend/sqlEditor.git`; `git ls-remote` over
+  SSH lists `main` and `gh-pages`. The `dist/` worktree shares this remote.
+
+### Justification
+
+- Matches the user's previous setup and their SSH key; no HTTPS credentials needed.
+
+### Delta
+
+| Item | Change |
+|---|---|
+| `.git/config` (local, not committed) | `origin` URL → `git@github.com:ffasbend/sqlEditor.git` |
+| `CLAUDE.md` | Remote URL updated |
+
+### Versioning
+
+No version change (configuration and documentation only).
+
+### Content Record
+
+- Fetch over SSH verified; nothing pushed.
+
+### VCS
+
+```
+DOCS: origin remote uses SSH
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -146,7 +146,7 @@ is no type check (no `tsconfig.json`).
 
 ## Git repository
 The project root is already a git repository (branch `main`, remote
-`origin` = https://github.com/ffasbend/sqlEditor.git, deployment branch
+`origin` = `git@github.com:ffasbend/sqlEditor.git` (SSH), deployment branch
 `gh-pages`). Change nothing about the repository setup.
 `dist/` is a git worktree of the `gh-pages` branch, linked with relative paths
 (`worktree.useRelativePaths = true`, needs git ≥ 2.48) so the project folder can be
