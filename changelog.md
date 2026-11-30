@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.16] - 2026-11-30
+
+### Added
+
+- Helper script `./app.sh` (`devel setup|start|test|preview`, `live status|deploy`)
+- GitHub Actions CI: unit tests and build on every push to `main` and on pull requests
+
+### Changed
+
+- Package name `vite-vue-starter` → `sqleditor`; required Node version declared (`engines`)
+
+### Removed
+
+- `CLAUDE_new_app.md` template (replaced by `CLAUDE.md`)
+
 ## [v1.0.15] - 2026-11-30
 
 ### Changed

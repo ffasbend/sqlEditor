@@ -1,0 +1,31 @@
+# .github/workflows/ci.yml
+# Continuous integration: runs the unit tests and a production build on every push
+# to main and on pull requests. It does NOT deploy; deploying stays manual
+# (./app.sh live deploy).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

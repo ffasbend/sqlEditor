@@ -474,3 +474,62 @@ DOCS: origin remote uses SSH
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — CI workflow, tidy-up and helper script app.sh (v1.0.16)
+
+### Context
+
+The user asked for a CI workflow, the tidy-up (package name, template file) and a
+script for the routine steps, e.g. `<script> live deploy` and `<script> devel start`.
+
+### Analysis
+
+- No CI existed; GitHub never ran tests. Deploying took several manual git steps
+  in `dist/`, easy to get wrong (wrong worktree, forgotten tag).
+- macOS ships bash 3.2, so the script avoids bash 4 features.
+- Vite 8 requires Node ^20.19 or >=22.12; this was not declared.
+
+### Justification
+
+- CI only tests and builds; deploying stays an explicit user action, as agreed in CLAUDE.md.
+- One script with `devel` / `live` areas matches the requested command style and
+  bundles the safety checks: clean `main`, not behind `origin`, tag not on another
+  commit, `dist/` really is this repo's `gh-pages` worktree, tests and build pass,
+  confirmation before pushing, `--dry-run`.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `app.sh` | New helper script (devel setup/start/test/preview, live status/deploy) |
+| `.github/workflows/ci.yml` | New: npm ci, npm test, npm run build on Node 24 |
+| `package.json` / `package-lock.json` | name `sqleditor`, `engines.node`, version bump |
+| `CLAUDE_new_app.md` | Removed |
+| `README.md` | "Development" section rewritten around `app.sh` |
+| `CLAUDE.md` | Overview: script (Claude never runs a real `live deploy`) and CI |
+| `changelog.md` | Added v1.0.16 |
+| `docs/app_state.md` | Version, configuration, deployment, known issues updated |
+
+### Versioning
+
+`1.0.15 → 1.0.16`
+
+### Content Record
+
+- `bash -n` OK; `help`, unknown command (exit 1), `live status`, `devel test` checked.
+- `live status` showed: main 0 ahead (the user had pushed), latest tag v1.0.8, last deploy
+  v1.0.10, live site = gh-pages.
+- Tests: 31 tests, OK; build OK. CI not yet run on GitHub (needs a push).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: add CI workflow, app.sh helper script and tidy up (v1.0.16)
+
+- GitHub Actions: tests and build on push to main and pull requests (no deploy)
+- app.sh: devel setup/start/test/preview, live status/deploy with safety checks
+- Rename package to sqleditor, declare required Node version, remove template file
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

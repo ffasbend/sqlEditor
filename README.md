@@ -38,9 +38,23 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 
 # Development
 
-- Install: `npm install`
-- Dev server: `npm run dev`
-- Build: `npm run build` (output in `dist/`)
-- Tests: `npm test` (Vitest, tests are `src/**/*.test.js` next to the code)
+Use the helper script from the project root (`./app.sh help` lists all commands):
+
+| Command | What it does |
+|---|---|
+| `./app.sh devel setup` | New machine / fresh clone: `npm ci`, `dist/` as `gh-pages` worktree, tests, build |
+| `./app.sh devel start` | Start the dev server (installs dependencies if needed) |
+| `./app.sh devel test` | Unit tests (Vitest) and a production build |
+| `./app.sh devel preview` | Build and serve the production build locally |
+| `./app.sh live status` | Local version vs GitHub vs the live site |
+| `./app.sh live deploy` | Test, build, tag `v<version>`, push `main` + tag, deploy to GitHub Pages (`--dry-run`, `--yes`) |
+
+Requirements: Node `^20.19` or `>=22.12`, git `>= 2.48` (Sourcetree: use System Git).
+
 - Version: set it only in `package.json`; it is shown in the help section and must
   match the newest entry in `changelog.md` (checked by `src/version.test.js`).
+- Tests live next to the code as `src/**/*.test.{js,ts}`.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs tests and build on every push
+  to `main`; it does not deploy.
+- Deployment: `dist/` is a git worktree of the `gh-pages` branch; GitHub Pages serves
+  that branch. Tags do not deploy anything.

@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.15** (source of truth: `package.json`)
+- Version: **1.0.16** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -73,10 +73,12 @@ Classes in [src/classes/](../src/classes/):
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
-- Install `npm install`; dev server `npm run dev`; build `npm run build` (output `dist/`);
-  tests `npm test`.
-- Deployment: manual. `dist/` is a `gh-pages` worktree (relative paths); after
-  `npm run build`, commit in `dist/` and push `gh-pages`. No GitHub Actions; tags do not deploy.
+- Helper script `./app.sh`: `devel setup|start|test|preview`, `live status|deploy`
+  (see README). Plain npm: `npm install`, `npm run dev`, `npm run build`, `npm test`.
+- Requirements: Node `^20.19` or `>=22.12` (`engines`), git >= 2.48.
+- CI: GitHub Actions runs tests + build on push to `main` / pull requests (no deploy).
+- Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
+  commit + push `gh-pages` from the `dist/` worktree). Tags and CI do not deploy.
 
 ## Business rules
 
@@ -105,7 +107,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- `package.json` name is still `vite-vue-starter`.
+- Live site still runs v1.0.10 until the next `./app.sh live deploy`.
+- CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
 - `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
   therefore an explicit devDependency (Vite 8 no longer brings it).
