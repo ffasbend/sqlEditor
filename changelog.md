@@ -16,7 +16,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- LIKE patterns are case-insensitive also for accented letters
+- LIKE follows MS Access rules through a replacement of SQLite's LIKE function; queries keep LIKE as typed and
+  any pattern works (text, column or parameter); case-insensitive also for accented letters
 - `NOW()` returns the local time instead of UTC
 
 ### Fixed

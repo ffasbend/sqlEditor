@@ -11,9 +11,9 @@
 // - date literals #m/d/yyyy#, #m-d-yyyy#, #yyyy-m-d#, with optional time
 //   (#12/31/2024 14:30#, #1/5/2024 2:30 PM#) or time only (#14:30#); invalid dates
 //   raise an AccessSqlError
-// - LIKE patterns → case-insensitive GLOB with the same meaning; both wildcard
-//   styles work: MS Access * ? # or SQL % _ (not mixed in one pattern), plus
-//   [a-c], [!a-c] / [^a-c]
+// - LIKE: SQLite's like() is replaced (registerAccessFunctions), so LIKE keeps its
+//   text but follows Access rules: MS Access * ? # or SQL % _ wildcards (not mixed
+//   in one pattern), [a-c], [!a-c] / [^a-c], case-insensitive also for accents
 // - YEAR(), MONTH(), DAY() (also nested, e.g. YEAR(MAX(d))), NOW()
 // - YES / NO → 1 / 0
 // - [Parameter] prompts: detection, value formatting, filling in
@@ -296,25 +296,18 @@ export const convertDoubleQuotedStrings = (sql) =>
     })
     .join('');
 
-/**
- * Returns a GLOB fragment that matches a character in either case.
- * @param {string} ch - One character.
- * @returns {string} e.g. "[aA]" for a letter, the character itself otherwise.
- */
-const caseless = (ch) => {
-  const lower = ch.toLowerCase();
-  const upper = ch.toUpperCase();
-  if (lower === upper || lower.length !== 1 || upper.length !== 1) return ch;
-  return `[${lower}${upper}]`;
-};
+/** Escapes a character for use in a RegExp (u flag), outside a character class. */
+const escapeRegExp = (ch) => (/[\\^$.*+?()[\]{}|/]/.test(ch) ? `\\${ch}` : ch);
+
+/** Escapes a character for use inside a RegExp character class (u flag). */
+const escapeClassChar = (ch) => (/[\\\]\[^-]/.test(ch) ? `\\${ch}` : ch);
 
 /**
- * Converts the inside of an Access character class ([a-c], [!a-c]) to GLOB,
- * adding the other case of every letter and letter range.
+ * Converts the inside of a character class ([a-c], [!a-c], [^a-c]) to RegExp syntax.
  * @param {string} body - Text between [ and ].
- * @returns {string} The GLOB class including brackets.
+ * @returns {string} The RegExp class including brackets.
  */
-const convertCharClass = (body) => {
+const classToRegExp = (body) => {
   let negate = false;
   if (body.startsWith('!') || body.startsWith('^')) { // Access [!a-c], SQL [^a-c]
     negate = true;
@@ -322,35 +315,29 @@ const convertCharClass = (body) => {
   }
   let items = '';
   for (let i = 0; i < body.length; i++) {
-    const a = body[i];
     if (body[i + 1] === '-' && i + 2 < body.length) {
-      const b = body[i + 2];
-      items += `${a}-${b}`;
-      const al = a.toLowerCase(), bl = b.toLowerCase(), au = a.toUpperCase(), bu = b.toUpperCase();
-      if (al !== au && bl !== bu) {
-        items += a === al ? `${au}-${bu}` : `${al}-${bl}`; // other-case range
-      }
+      items += `${escapeClassChar(body[i])}-${escapeClassChar(body[i + 2])}`;
       i += 2;
     } else {
-      const other = a === a.toLowerCase() ? a.toUpperCase() : a.toLowerCase();
-      items += a + (other !== a && other.length === 1 ? other : '');
+      items += escapeClassChar(body[i]);
     }
   }
   return `[${negate ? '^' : ''}${items}]`;
 };
 
 /**
- * Converts a LIKE pattern to an equivalent, case-insensitive GLOB pattern.
- * Both wildcard styles are accepted, but not mixed in one pattern:
+ * Converts a LIKE pattern to a RegExp that matches the whole value, case-insensitive
+ * (also for accented letters). Both wildcard styles are accepted, but not mixed in
+ * one pattern:
  * - MS Access (ANSI-89): * any text, ? one character, # one digit
  * - SQL / Access ANSI-92: % any text, _ one character
- * In both styles: [a-c] one character in a range, [!a-c] or [^a-c] not in it, and
- * [*] [?] [#] [%] [_] a literal wildcard character.
- * @param {string} pattern - The pattern (without quotes, quotes not escaped).
- * @returns {string} The GLOB pattern (without quotes, quotes not escaped).
- * @throws {AccessSqlError} If the pattern mixes both wildcard styles.
+ * In both styles: [a-c] one character in a range, [!a-c] or [^a-c] not in it,
+ * [*] [?] [#] [%] [_] the literal character, [] nothing (zero-length).
+ * @param {string} pattern - The LIKE pattern.
+ * @returns {RegExp} The equivalent regular expression.
+ * @throws {AccessSqlError} If the pattern mixes both styles or has an invalid range.
  */
-export const accessPatternToGlob = (pattern) => {
+export const likePatternToRegExp = (pattern) => {
   // Characters inside [...] are literal or part of a class: they do not count.
   const outsideClasses = pattern.replace(/\[[^\]]*\]/g, '');
   if (/[*?#]/.test(outsideClasses) && /[%_]/.test(outsideClasses)) {
@@ -360,51 +347,90 @@ export const accessPatternToGlob = (pattern) => {
     );
   }
 
-  let glob = '';
+  let source = '';
   for (let i = 0; i < pattern.length; i++) {
     const ch = pattern[i];
     if (ch === '*' || ch === '%') {
-      glob += '*';
+      source += '[\\s\\S]*';
     } else if (ch === '?' || ch === '_') {
-      glob += '?';
+      source += '[\\s\\S]';
     } else if (ch === '#') {
-      glob += '[0-9]';
+      source += '[0-9]';
     } else if (ch === '[') {
-      const close = pattern.indexOf(']', i + 2); // "[]]" is not supported; "[]" matches nothing
-      if (pattern[i + 1] === ']') {
-        i += 1; // Access: [] = zero-length string
-      } else if (close < 0) {
-        glob += '[[]'; // unclosed [ is a literal [
+      const close = pattern.indexOf(']', i + 1);
+      if (close < 0) {
+        source += '\\['; // unclosed [ is a literal [
       } else {
-        glob += convertCharClass(pattern.slice(i + 1, close));
+        const body = pattern.slice(i + 1, close);
+        source += body === '' ? '' : classToRegExp(body); // Access: [] = zero-length
         i = close;
       }
     } else {
-      glob += caseless(ch);
+      source += escapeRegExp(ch);
     }
   }
-  return glob;
+
+  try {
+    return new RegExp(`^${source}$`, 'iu');
+  } catch {
+    throw new AccessSqlError(`Invalid LIKE pattern '${pattern}' (check the [ranges], e.g. [a-c], not [c-a]).`);
+  }
+};
+
+/** Cache of converted patterns: LIKE is evaluated once per row. */
+const likeCache = new Map();
+
+/**
+ * Evaluates "value LIKE pattern" with the rules of likePatternToRegExp().
+ * Used as SQLite's like() function, see registerAccessFunctions().
+ * @param {string|null} pattern - The pattern (right side of LIKE).
+ * @param {string|number|null} value - The value to test (left side of LIKE).
+ * @returns {1|0|null} 1 if it matches, 0 if not, null if pattern or value is NULL.
+ * @throws {AccessSqlError} If the pattern is invalid (see likePatternToRegExp()).
+ */
+export const accessLike = (pattern, value) => {
+  if (pattern === null || pattern === undefined || value === null || value === undefined) return null;
+  const key = String(pattern);
+  let regex = likeCache.get(key);
+  if (!regex) {
+    regex = likePatternToRegExp(key);
+    if (likeCache.size > 500) likeCache.clear();
+    likeCache.set(key, regex);
+  }
+  return regex.test(String(value)) ? 1 : 0;
 };
 
 /**
- * Rewrites "x LIKE '<pattern>'" as "x GLOB '<glob pattern>'" (see accessPatternToGlob).
- * Only patterns written as a text literal right after LIKE are converted.
- * @param {string} sql - The SQL query ("…" literals already converted to '…').
- * @returns {string} The converted query.
- * @throws {AccessSqlError} If a pattern mixes Access and SQL wildcards.
+ * Installs the MS Access functions on a sql.js database. Currently replaces the
+ * LIKE operator (SQLite calls like(pattern, value) for "value LIKE pattern"), so
+ * queries keep their LIKE as typed. "LIKE … ESCAPE …" still uses SQLite's own LIKE.
+ * Must be called for every new database.
+ * @param {object} db - A sql.js Database.
+ * @returns {object} The same database.
  */
-export const convertLikePatterns = (sql) => {
+export const registerAccessFunctions = (db) => {
+  db.create_function('like', (pattern, value) => accessLike(pattern, value));
+  return db;
+};
+
+/**
+ * Checks the LIKE patterns written as text right after LIKE, so a mixed or invalid
+ * pattern is reported even when no row is compared (e.g. an empty table).
+ * The query itself is not changed: LIKE is evaluated by registerAccessFunctions().
+ * @param {string} sql - The SQL query ("…" literals already converted to '…').
+ * @returns {string} The unchanged query.
+ * @throws {AccessSqlError} If a pattern is invalid.
+ */
+export const checkLikePatterns = (sql) => {
   const tokens = tokenize(sql);
   for (let i = 1; i < tokens.length; i++) {
     const prev = tokens[i - 1];
     const tok = tokens[i];
-    if (tok.type !== 'string' || !tok.closed || prev.type !== 'code') continue;
-    if (!/\bLIKE\s*$/i.test(prev.text)) continue;
-    const pattern = tok.text.slice(1, -1).replace(/''/g, "'");
-    prev.text = prev.text.replace(/\bLIKE(\s*)$/i, 'GLOB$1');
-    tok.text = `'${accessPatternToGlob(pattern).replace(/'/g, "''")}'`;
+    if (tok.type === 'string' && tok.closed && prev.type === 'code' && /\bLIKE\s*$/i.test(prev.text)) {
+      likePatternToRegExp(tok.text.slice(1, -1).replace(/''/g, "'"));
+    }
   }
-  return join(tokens);
+  return sql;
 };
 
 // ---------------------------------------------------------------------------
@@ -472,7 +498,8 @@ export const convertDateFunctions = (sql) => {
 
 /**
  * Translates an MS Access query into SQLite SQL (parameters must be filled first).
- * Order: comments, "…" text, date literals, LIKE patterns, YES/NO, date functions.
+ * Order: comments, "…" text, date literals, LIKE pattern check, YES/NO, date functions.
+ * LIKE itself is evaluated by the function from registerAccessFunctions().
  * @param {string} sql - The Access query.
  * @returns {string} The SQLite query.
  * @throws {AccessSqlError} For an invalid date literal or a LIKE pattern that
@@ -482,7 +509,7 @@ export const toSqlite = (sql) => {
   let q = stripComments(sql);
   q = convertDoubleQuotedStrings(q);
   q = convertDateLiterals(q);
-  q = convertLikePatterns(q);
+  q = checkLikePatterns(q);
   q = convertYesNo(q);
   q = convertDateFunctions(q);
   return q;

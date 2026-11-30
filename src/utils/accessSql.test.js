@@ -15,8 +15,10 @@ import {
   parseAccessDate,
   convertDateLiterals,
   convertDoubleQuotedStrings,
-  accessPatternToGlob,
-  convertLikePatterns,
+  likePatternToRegExp,
+  accessLike,
+  registerAccessFunctions,
+  checkLikePatterns,
   convertYesNo,
   convertDateFunctions,
   toSqlite,
@@ -220,71 +222,65 @@ describe('convertDoubleQuotedStrings', () => {
   })
 })
 
-describe('accessPatternToGlob', () => {
+describe('accessLike (replaces SQLite LIKE)', () => {
   it.each([
-    ['A*', '[aA]*'],
-    ['?b', '?[bB]'],
-    ['Ann#', '[aA][nN][nN][0-9]'],
-    ['[A-C]*', '[A-Ca-c]*'],
-    ['[a-c]*', '[a-cA-C]*'],
-    ['[!A-C]*', '[^A-Ca-c]*'],
-    ['[0-9]', '[0-9]'],
-    ['[xy]', '[xXyY]'],
-    ['[*]', '[*]'],
-    ['[?]', '[?]'],
-    ['[#]', '[#]'],
-    ['A%', '[aA]*'],
-    ['_b', '?[bB]'],
-    ['a_b%', '[aA]?[bB]*'],
-    ['[^A-C]%', '[^A-Ca-c]*'],
-    ['[%]', '[%]'],
-    ['50[%]', '50[%]'],
-    ['A*[_]', '[aA]*[_]'],
-    ['[_]%', '[_]*'],
-    ['é*', '[éÉ]*'],
-    ['[abc', '[[][aA][bB][cC]'],
-    ['a[]b', '[aA][bB]'],
-  ])('%s → %s', (pattern, glob) => {
-    expect(accessPatternToGlob(pattern)).toBe(glob)
+    // Access style
+    ['M*', 'Muller', 1], ['M*', 'muller', 1], ['M*', 'Anna', 0],
+    ['*er', 'Muller', 1], ['?b', 'ab', 1], ['?b', 'aab', 0],
+    ['Ann#', 'Ann7', 1], ['Ann#', 'Anna', 0],
+    // SQL style
+    ['M%', 'Muller', 1], ['%er', 'Muller', 1], ['_b', 'ab', 1], ['_b', 'b', 0],
+    // classes, both styles
+    ['[A-C]*', 'berta', 1], ['[A-C]*', 'Dora', 0],
+    ['[!A-C]*', 'Dora', 1], ['[!A-C]*', 'Anna', 0],
+    ['[^A-C]%', 'Dora', 1], ['[xy]', 'Y', 1], ['[0-9]#', '42', 1],
+    // literal wildcard characters
+    ['50[%]', '50%', 1], ['50[%]', '500', 0], ['a[_]b', 'a_b', 1], ['a[_]b', 'axb', 0],
+    ['[*]', '*', 1], ['[?]', 'x', 0], ['[#]1', '#1', 1],
+    // plain text, case and accents
+    ['muller', 'MULLER', 1], ['é*', 'Élodie', 1], ['ÉLO*', 'élodie', 1],
+    ['O\'Br*', "O'Brien", 1], ['a.c', 'abc', 0], ['(x)', '(x)', 1],
+    ['a[]b', 'ab', 1], ['[abc', '[abc', 1],
+    // values that are not text
+    ['1*', 12, 1], ['#.5', 2.5, 1],
+    // multi-line text
+    ['a*', 'a\nb', 1],
+  ])('%s LIKE matches %s → %s', (pattern, value, expected) => {
+    expect(accessLike(pattern, value)).toBe(expected)
+  })
+
+  it('returns NULL when pattern or value is NULL', () => {
+    expect(accessLike('a*', null)).toBeNull()
+    expect(accessLike(null, 'a')).toBeNull()
   })
 
   it.each([['A*_'], ['%x?'], ['Ann#%'], ['_*']])('rejects mixed wildcard styles: %s', (pattern) => {
-    expect(() => accessPatternToGlob(pattern)).toThrow(AccessSqlError)
-    expect(() => accessPatternToGlob(pattern)).toThrow(/Do not mix/)
+    expect(() => accessLike(pattern, 'x')).toThrow(AccessSqlError)
+    expect(() => accessLike(pattern, 'x')).toThrow(/Do not mix/)
+  })
+
+  it('accepts wildcard characters of the other style inside brackets', () => {
+    expect(accessLike('A*[_]', 'Ab_')).toBe(1)
+    expect(accessLike('[*]%', '*x')).toBe(1)
+  })
+
+  it('reports an invalid range', () => {
+    expect(() => likePatternToRegExp('[c-a]')).toThrow(/Invalid LIKE pattern/)
   })
 })
 
-describe('convertLikePatterns', () => {
-  it('turns LIKE into GLOB with a converted pattern', () => {
-    expect(convertLikePatterns("WHERE Nom LIKE 'A*'")).toBe("WHERE Nom GLOB '[aA]*'")
+describe('checkLikePatterns', () => {
+  it('leaves the query unchanged', () => {
+    const sql = "SELECT * FROM t WHERE a LIKE 'x*' AND b NOT LIKE 'y%' AND c LIKE d"
+    expect(checkLikePatterns(sql)).toBe(sql)
   })
 
-  it('handles NOT LIKE and lowercase like', () => {
-    expect(convertLikePatterns("WHERE Nom not like '*x'")).toBe("WHERE Nom not GLOB '*[xX]'")
+  it('reports a mixed pattern, also for an empty table', () => {
+    expect(() => checkLikePatterns("WHERE Nom LIKE 'M*_'")).toThrow(/Do not mix/)
   })
 
-  it('keeps escaped apostrophes (bug: \'O\'\'Br*\' was not converted)', () => {
-    expect(convertLikePatterns("WHERE Nom LIKE 'O''Br*'")).toBe("WHERE Nom GLOB '[oO]''[bB][rR]*'")
-  })
-
-  it('accepts SQL wildcards % and _', () => {
-    expect(convertLikePatterns("WHERE Nom LIKE 'M%'")).toBe("WHERE Nom GLOB '[mM]*'")
-  })
-
-  it('allows different styles in different patterns of one query', () => {
-    expect(convertLikePatterns("a LIKE 'x*' AND b LIKE 'y%'")).toBe("a GLOB '[xX]*' AND b GLOB '[yY]*'")
-  })
-
-  it('converts every LIKE in the query', () => {
-    expect(convertLikePatterns("a LIKE 'x*' OR b LIKE '?'")).toBe("a GLOB '[xX]*' OR b GLOB '?'")
-  })
-
-  it('leaves LIKE with a column on the right alone', () => {
-    expect(convertLikePatterns('WHERE a LIKE b')).toBe('WHERE a LIKE b')
-  })
-
-  it("leaves the word LIKE inside text alone", () => {
-    expect(convertLikePatterns("WHERE a = 'LIKE' AND b = 'x*'")).toBe("WHERE a = 'LIKE' AND b = 'x*'")
+  it("ignores text that only looks like a pattern", () => {
+    expect(() => checkLikePatterns("WHERE a = 'LIKE' AND b = 'x*_'")).not.toThrow()
   })
 })
 
@@ -360,7 +356,7 @@ describe('convertDateFunctions', () => {
 describe('toSqlite', () => {
   it('applies all conversions', () => {
     expect(toSqlite('SELECT YEAR(DateNaiss) FROM Client -- c\nWHERE Nom LIKE "M*" AND DateNaiss < #1/1/1980# AND BonClient = YES'))
-      .toBe("SELECT CAST(strftime('%Y', DateNaiss) AS INTEGER) FROM Client \nWHERE Nom GLOB '[mM]*' AND DateNaiss < '1980-01-01' AND BonClient = 1")
+      .toBe("SELECT CAST(strftime('%Y', DateNaiss) AS INTEGER) FROM Client \nWHERE Nom LIKE 'M*' AND DateNaiss < '1980-01-01' AND BonClient = 1")
   })
 
   it('leaves plain SQLite queries unchanged', () => {
@@ -462,7 +458,7 @@ describe('on SQLite with the Client sample database', () => {
 
   beforeAll(async () => {
     const SQL = await initSqlJs()
-    db = new SQL.Database()
+    db = registerAccessFunctions(new SQL.Database())
     db.run(dbs.find((d) => d.label.startsWith('Exercice 2')).value)
   })
 
@@ -483,15 +479,17 @@ describe('on SQLite with the Client sample database', () => {
     ['YEAR(MAX())', 'SELECT YEAR(MAX(DateNaiss)) FROM Client',
       "SELECT CAST(substr(MAX(DateNaiss), 1, 4) AS INTEGER) FROM Client"],
     ['LIKE with * (case-insensitive)', 'SELECT Numéro FROM Client WHERE Nom LIKE "m*"',
-      "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'"],
+      "SELECT Numéro FROM Client WHERE lower(substr(Nom, 1, 1)) = 'm'"],
     ['LIKE with SQL %', "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'",
-      "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'"],
+      "SELECT Numéro FROM Client WHERE lower(substr(Nom, 1, 1)) = 'm'"],
     ['LIKE with SQL _', "SELECT Numéro FROM Client WHERE Sexe LIKE '_'",
       "SELECT Numéro FROM Client WHERE length(Sexe) = 1"],
     ['LIKE with [^A-C]%', "SELECT Numéro FROM Client WHERE Nom LIKE '[^A-C]%'",
       "SELECT Numéro FROM Client WHERE NOT upper(substr(Nom, 1, 1)) BETWEEN 'A' AND 'C'"],
     ['NOT LIKE', "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M*'",
-      "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M%'"],
+      "SELECT Numéro FROM Client WHERE lower(substr(Nom, 1, 1)) <> 'm'"],
+    ['LIKE with a pattern from a column', "SELECT Numéro FROM Client WHERE Nom LIKE substr(Nom, 1, 1) || '*'",
+      'SELECT Numéro FROM Client WHERE Nom IS NOT NULL'],
     ['LIKE with ?', "SELECT Numéro FROM Client WHERE Sexe LIKE '?'",
       "SELECT Numéro FROM Client WHERE length(Sexe) = 1"],
     ['LIKE with [A-C]', "SELECT Numéro FROM Client WHERE Nom LIKE '[A-C]*'",
@@ -513,8 +511,7 @@ describe('on SQLite with the Client sample database', () => {
   })
 
   it('matches a literal % or _ written in brackets', () => {
-    const SQLlocal = db.constructor
-    const t = new SQLlocal()
+    const t = registerAccessFunctions(new db.constructor())
     t.run("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('50%'), ('500'), ('a_b'), ('axb')")
     const vals = (sql) => (t.exec(toSqlite(sql))[0]?.values ?? []).flat()
     expect(vals("SELECT v FROM t WHERE v LIKE '50[%]'")).toEqual(['50%'])
@@ -525,6 +522,22 @@ describe('on SQLite with the Client sample database', () => {
 
   it('reports mixed wildcard styles as an error', () => {
     expect(() => toSqlite("SELECT * FROM Client WHERE Nom LIKE 'M*_'")).toThrow(/Do not mix/)
+    // a pattern from a column is checked by SQLite while running the query
+    expect(() => db.exec("SELECT * FROM Client WHERE Nom LIKE 'M*' || '_'")).toThrow(/Do not mix/)
+  })
+
+  it('keeps LIKE in the query as typed', () => {
+    expect(toSqlite("SELECT Numéro FROM Client WHERE Nom LIKE 'M*'")).toBe("SELECT Numéro FROM Client WHERE Nom LIKE 'M*'")
+  })
+
+  it('matches accented letters in either case', () => {
+    const t = registerAccessFunctions(new db.constructor())
+    t.run("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('Élodie'), ('élise'), ('Emma')")
+    expect((t.exec("SELECT v FROM t WHERE v LIKE 'é*'")[0]?.values ?? []).flat()).toEqual(['Élodie', 'élise'])
+  })
+
+  it('leaves LIKE … ESCAPE to SQLite', () => {
+    expect(rows("SELECT '10%' LIKE '10!%' ESCAPE '!', '100' LIKE '10!%' ESCAPE '!'")).toEqual([[1, 0]])
   })
 
   it('runs a filled-in parameter query', () => {
@@ -532,6 +545,6 @@ describe('on SQLite with the Client sample database', () => {
     const sql = 'SELECT [Numéro] FROM Client WHERE DateNaiss < [Born before] AND Nom LIKE [Name pattern]'
     const values = askParameters(findParameters(sql, known), (name) => (name === 'Born before' ? '1/1/1980' : 's*'))
     expect(rows(toSqlite(fillParameters(sql, values, known))))
-      .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND Nom LIKE 's%'"))
+      .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND lower(substr(Nom, 1, 1)) = 's'"))
   })
 })

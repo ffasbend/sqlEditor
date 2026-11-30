@@ -9,6 +9,7 @@ import initSqlJs from 'sql.js';
 // In the browser, 'sql.js' resolves to dist/sql-wasm-browser.js (package "exports"),
 // so the matching dist/sql-wasm-browser.wasm is bundled.
 import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
+import { registerAccessFunctions } from './accessSql.js';
 
 /** URL of the bundled sql.js wasm binary (exported for tests). */
 export const SQL_WASM_URL = sqlWasmUrl;
@@ -16,7 +17,8 @@ export const SQL_WASM_URL = sqlWasmUrl;
 let db = null;
 
 /**
- * Creates a new in-memory SQLite database and runs the given SQL script in it.
+ * Creates a new in-memory SQLite database with the MS Access functions installed
+ * (see registerAccessFunctions) and runs the given SQL script in it.
  * @param {string} sql - SQL script that creates and fills the tables.
  * @returns {Promise<object>} The sql.js Database object (also kept for getDatabase()).
  * @throws {Error} If sql.js cannot be loaded or the SQL script fails.
@@ -26,6 +28,8 @@ export const initDatabase = async (sql) => {
     locateFile: () => SQL_WASM_URL,
   });
   db = new SQL.Database();
+  // MS Access rules for LIKE (wildcards * ? # or % _, [a-c], case-insensitive)
+  registerAccessFunctions(db);
 
   // db.run('PRAGMA foreign_keys = ON;'); // make sure foreign key constraints are enabled
   db.run(sql);

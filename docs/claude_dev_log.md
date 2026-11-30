@@ -759,3 +759,59 @@ FIX: accept Access (* ? #) and SQL (% _) LIKE wildcards, reject mixing (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — LIKE: replace SQLite's like() instead of rewriting to GLOB (v1.1.0, unreleased)
+
+### Context
+
+The user asked why LIKE had become GLOB. After discussing the trade-offs they chose
+to replace SQLite's LIKE function instead.
+
+### Analysis
+
+- GLOB was chosen because SQLite LIKE lacks `[a-c]` classes, `#`, bracket literals and
+  Unicode case-insensitivity. Drawbacks: the executed query differs from what was typed
+  (`Nom GLOB '[mM]*'`), letters must be doubled because GLOB ignores COLLATE NOCASE, and
+  only text patterns right after LIKE can be converted.
+- SQLite lets an application override `like(pattern, value)`; sql.js supports it via
+  `create_function`. Checked: NOT LIKE and NULL work, a thrown error reaches the user with
+  its own message, and `LIKE … ESCAPE` (3 arguments) keeps SQLite's built-in function.
+
+### Justification
+
+- The query runs as typed, any pattern expression works (columns, parameters, later `&`),
+  and the rules live in one JavaScript function (RegExp with `iu` flags: Unicode
+  case-insensitive). Cost: a JS call per compared row (irrelevant for the sample DBs) and
+  registration on every new database (one place: `initDatabase`).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.js` | GLOB conversion removed; `likePatternToRegExp`, `accessLike` (cached), `registerAccessFunctions`, `checkLikePatterns` (early error for text patterns) |
+| `src/utils/database.js` | `initDatabase` registers the Access functions |
+| `src/utils/accessSql.test.js` | Pattern tests now check matches; reference queries use substr/lower (LIKE is overridden); new: query unchanged, column pattern, accents, ESCAPE, runtime mixing error |
+| `changelog.md` | v1.1.0 "Changed" entry for LIKE |
+| `docs/app_state.md` | Features, business rules, tests updated |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 212 tests, OK; build OK. Not yet tried in a real browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: evaluate LIKE with an Access-compatible like() instead of GLOB (v1.1.0)
+
+- Replace SQLite's like() on each database: queries keep LIKE as typed
+- Same rules (* ? # or % _, no mixing, [a-c] [!a-c] [^a-c], [%] literal),
+  case-insensitive incl. accents, works for column and parameter patterns
+- Text patterns are still checked before running (errors on empty tables)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

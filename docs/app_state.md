@@ -27,7 +27,7 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
   dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()` (local time);
   LIKE with Access `*` `?` `#` or SQL `%` `_` wildcards (not mixed), `[a-c]` `[!a-c]` `[^a-c]`
-  (case-insensitive, via GLOB); YES/NO; `[...]`
+  (case-insensitive incl. accents; SQLite's like() replaced, query text unchanged); YES/NO; `[...]`
   parameter queries (asked once per name, Cancel stops the query); case-insensitive
   queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, Date().
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
@@ -91,8 +91,10 @@ Classes in [src/classes/](../src/classes/):
 - All Access conversions only touch plain code: never text, [names] or comments.
 - Date literals are US order (month/day/year) as in Access; 2-digit years < 50 → 20xx,
   >= 50 → 19xx; impossible dates raise an error.
-- `x LIKE '<pattern>'` becomes `x GLOB '<pattern>'` with both letter cases spelled out
-  (GLOB ignores COLLATE NOCASE); only patterns written as text right after LIKE.
+- LIKE is evaluated by a JavaScript function that replaces SQLite's `like()` on every
+  database (`registerAccessFunctions` in `initDatabase`); queries keep LIKE as typed, any
+  pattern works (text, column, parameter). Text patterns right after LIKE are also checked
+  before running, so errors show even for empty tables. `LIKE … ESCAPE` uses SQLite's LIKE.
 - LIKE wildcards: `*`/`%` any text, `?`/`_` one character, `#` one digit; a pattern
   may use the Access style (`*?#`) or the SQL style (`%_`), mixing raises an error;
   `[…]` content does not count (`[%]` = literal %). Before v1.1.0 `%`/`_` also worked.
@@ -105,9 +107,9 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 195 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 212 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
-- Covered: `accessSql.js` (tokenizer, comments, live checks, dates, LIKE → GLOB, YES/NO,
+- Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
