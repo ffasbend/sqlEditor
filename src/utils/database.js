@@ -5,7 +5,9 @@ import initSqlJs from 'sql.js';
 // matches the sql.js JavaScript code. Loading it from https://sql.js.org/dist/ broke
 // the app: that CDN serves the newest release, whose wasm does not fit sql.js 1.13
 // (LinkError on WebAssembly.instantiate → no database, empty table panels).
-import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
+// In the browser, 'sql.js' resolves to dist/sql-wasm-browser.js (package "exports"),
+// so the matching dist/sql-wasm-browser.wasm is bundled.
+import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 
 /** URL of the bundled sql.js wasm binary (exported for tests). */
 export const SQL_WASM_URL = sqlWasmUrl;

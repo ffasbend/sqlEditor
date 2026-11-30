@@ -277,3 +277,64 @@ CHORE: update dependencies within semver ranges, commit lockfile (v1.0.14)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Major build-tool upgrade: Vite 8, plugin-vue 6, Vitest 4 (v1.0.15)
+
+### Context
+
+Second step of the agreed dependency plan: remove the remaining dev-tooling
+vulnerabilities (vite 5 / esbuild, vitest 3 / tinypool) with the major upgrades.
+
+### Analysis
+
+- After `npm install -D vite@^8 @vitejs/plugin-vue@^6 vitest@^4`, config loading failed:
+  `vite-plugin-monaco-editor-esm` imports `buildSync` from `esbuild` (to bundle the
+  Monaco workers) but lists `esbuild` only as its own devDependency; Vite 8 no longer
+  ships esbuild.
+- `SqlEditor.vue` imports `monaco-editor` directly, so the plugin is still needed;
+  `@monaco-editor/loader` is unused (only a commented-out import).
+- sql.js 1.17 has `exports` with a `browser` condition → `dist/sql-wasm-browser.js`.
+  Its wasm is identical to `dist/sql-wasm.wasm` today, but not guaranteed in future.
+
+### Justification
+
+- Declaring `esbuild` explicitly is the smallest fix for the plugin's missing
+  dependency; replacing the plugin with Vite's native `?worker` imports would
+  need editor code changes.
+- Importing `sql-wasm-browser.wasm` makes JS and wasm match by construction.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json` / `package-lock.json` | vite ^8.4.0, @vitejs/plugin-vue ^6.0.11, vitest ^4.1.12, esbuild ^0.28.2 (dev); removed @monaco-editor/loader; version bump |
+| `src/utils/database.js` | Bundle `sql.js/dist/sql-wasm-browser.wasm` |
+| `src/utils/database.test.js` | Expect the browser wasm path |
+| `changelog.md` | Added v1.0.15 |
+| `docs/app_state.md` | Version, configuration, tests, known issues updated |
+
+### Versioning
+
+`1.0.14 → 1.0.15`
+
+### Content Record
+
+- `npm audit`: 0 vulnerabilities.
+- Tests: 31 tests, OK; build OK in ~1 s (was ~4.5 s); dist contains
+  `sql-wasm-browser-*.wasm` and the Monaco worker bundles.
+- Dev server (Vite 8) checked with curl: page, modules, wasm (`application/wasm`) and
+  `/monacoeditorwork/editor.worker.bundle.js` return 200. Not checked in a real browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: upgrade to Vite 8, plugin-vue 6 and Vitest 4 (v1.0.15)
+
+- Clears all remaining npm audit findings (dev tooling)
+- Add esbuild as devDependency: the Monaco plugin imports it, Vite 8 no longer ships it
+- Bundle sql-wasm-browser.wasm, matching the browser build of sql.js
+- Remove unused @monaco-editor/loader
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

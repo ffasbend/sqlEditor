@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.14** (source of truth: `package.json`)
+- Version: **1.0.15** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -71,7 +71,8 @@ Classes in [src/classes/](../src/classes/):
 
 - No environment variables.
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
-- The `sql.js` WebAssembly file is bundled by Vite from `node_modules/sql.js` (no CDN).
+- The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
+  `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
 - Install `npm install`; dev server `npm run dev`; build `npm run build` (output `dist/`);
   tests `npm test`.
 - Deployment: the built app is served from the `gh-pages` branch (GitHub Pages).
@@ -89,7 +90,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 31 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
+- Last run 2026-11-30: 31 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 25.2.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: MS Access conversion functions in `database.js`, local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
@@ -104,8 +105,8 @@ Classes in [src/classes/](../src/classes/):
 ## Open decisions and known issues
 
 - `package.json` name is still `vite-vue-starter`.
-- `npm audit`: 0 vulnerabilities in runtime dependencies; 5 remain in dev tooling
-  (vite 5 / esbuild, vitest 3 / tinypool), fixed only by the major upgrade to vite 8 / vitest 4.
-- Build warns that sql.js imports Node modules (`fs`, `path`, `crypto`; harmless in the browser).
+- `npm audit`: 0 vulnerabilities.
+- `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
+  therefore an explicit devDependency (Vite 8 no longer brings it).
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.

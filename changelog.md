@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.15] - 2026-11-30
+
+### Changed
+
+- Build tools upgraded: Vite 8, @vitejs/plugin-vue 6, Vitest 4 (no known
+  vulnerabilities left in `npm audit`; builds are about 4x faster)
+- The SQLite engine uses the browser build of sql.js (`sql-wasm-browser.wasm`)
+
+### Removed
+
+- Unused dependency `@monaco-editor/loader`
+
 ## [v1.0.14] - 2026-11-30
 
 ### Changed
