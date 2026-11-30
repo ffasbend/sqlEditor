@@ -487,7 +487,7 @@ const lastValidResult = ref(null);
 const handleValueChange = async (sql) => {
   await initDatabase(sql);
   isDbSelected.value = true;
-  https://web.dev/articles/read-files();
+  loadInitialTables(); // build currentDb → fills the table panels
   feedback.value = '';
 };
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.12] - 2026-11-30
+
+### Fixed
+
+- Tables are shown again in the left and right side panels after selecting a database
+  (broken since v1.0.10)
+
 ## [v1.0.11] - 2026-11-30
 
 ### Changed

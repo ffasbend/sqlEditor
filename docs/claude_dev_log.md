@@ -105,3 +105,58 @@ DOCS: let Claude commit finished work automatically (v1.0.11)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Fix: tables not shown in the side panels after selecting a database
+
+### Context
+
+On a large window, selecting a database in the top bar no longer showed the tables
+in the left (table info) and right (available tables) panels; earlier versions did.
+
+### Analysis
+
+- Both panels render `currentDb.tables`; `currentDb` is only rebuilt by
+  `loadInitialTables()`.
+- `git log -S` showed that commit `f4efc73` ("update to v1.0.10") replaced the call
+  `loadInitialTables();` in `handleValueChange` with `https://web.dev/articles/read-files();`
+  (an accidental paste).
+- That line is valid JavaScript: `https:` is a statement label and the rest is a
+  `//` comment, so there was no error, but the call was gone.
+
+### Justification
+
+- Restoring the single call is the minimal fix.
+- A component test would need `@vue/test-utils` and jsdom; instead a cheap static
+  test scans all sources for lines that start with a URL, which catches this
+  class of silent paste error.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | `handleValueChange` calls `loadInitialTables()` again |
+| `src/source-sanity.test.js` | New: fails if a source line starts with `http(s)://` |
+| `package.json` | Version bump |
+| `changelog.md` | Added v1.0.12 |
+| `docs/app_state.md` | Version and test result updated |
+
+### Versioning
+
+`1.0.11 → 1.0.12`
+
+### Content Record
+
+- The new test failed before the fix (reporting the pasted line) and passes after it.
+- Tests: 19 tests, OK; build OK. `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: show tables in side panels after selecting a database (v1.0.12)
+
+- Restore loadInitialTables() in handleValueChange; v1.0.10 replaced it by an
+  accidentally pasted URL, which JS parsed as a label + comment (no error)
+- Add a source sanity test that fails on lines starting with a URL
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

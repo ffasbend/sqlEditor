@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.11** (source of truth: `package.json`)
+- Version: **1.0.12** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -89,9 +89,10 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 18 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
+- Last run 2026-11-30: 19 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
-- Covered: MS Access conversion functions in `database.js`, version consistency.
+- Covered: MS Access conversion functions in `database.js`, version consistency,
+  source sanity (no URL pasted as a statement).
   Not covered: Vue components, classes, query execution.
 
 ## Work in progress
