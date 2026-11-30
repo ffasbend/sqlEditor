@@ -75,7 +75,8 @@ Classes in [src/classes/](../src/classes/):
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
 - Install `npm install`; dev server `npm run dev`; build `npm run build` (output `dist/`);
   tests `npm test`.
-- Deployment: the built app is served from the `gh-pages` branch (GitHub Pages).
+- Deployment: manual. `dist/` is a `gh-pages` worktree (relative paths); after
+  `npm run build`, commit in `dist/` and push `gh-pages`. No GitHub Actions; tags do not deploy.
 
 ## Business rules
 

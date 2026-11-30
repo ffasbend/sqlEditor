@@ -147,7 +147,13 @@ is no type check (no `tsconfig.json`).
 ## Git repository
 The project root is already a git repository (branch `main`, remote
 `origin` = https://github.com/ffasbend/sqlEditor.git, deployment branch
-`gh-pages`). Change nothing about the repository setup. Committing is done by
+`gh-pages`). Change nothing about the repository setup.
+`dist/` is a git worktree of the `gh-pages` branch, linked with relative paths
+(`worktree.useRelativePaths = true`, needs git ≥ 2.48) so the project folder can be
+moved. `npm run build` keeps `dist/.git`. Never delete `dist/.git`; if the link
+breaks, repair it with `git worktree repair --relative-paths`. GitHub does not build
+anything (no workflow): the site is deployed by committing the build in `dist/` on
+`gh-pages` and pushing that branch; tags do not trigger a deploy. Committing is done by
 Claude (see "Commits"); pushing and deploying stay with the user.
 
 ## Commits

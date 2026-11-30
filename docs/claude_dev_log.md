@@ -338,3 +338,59 @@ CHORE: upgrade to Vite 8, plugin-vue 6 and Vitest 4 (v1.0.15)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Relink dist/ as a relative gh-pages worktree
+
+### Context
+
+The user asked whether GitHub builds a new version on a new tag, then asked to fix
+the `dist/` link using relative paths so the project folder can be moved.
+
+### Analysis
+
+- No `.github/workflows`; `gh-pages` history shows manual "Deploy build vX" commits,
+  and v1.0.9 / v1.0.10 were deployed without tags → tags do not deploy.
+- `dist/.git` pointed to `/Users/frank/projects/OnlineSqlEditor/sqlEditor/.git/worktrees/dist`
+  (another copy of the project, still at v1.0.10, its gh-pages worktree at v1.0.6);
+  this repo's `.git/worktrees/dist/gitdir` pointed to that copy's `dist/` too.
+- Local `gh-pages` = `origin/gh-pages` = `d2423cc`, so nothing unpublished was at risk.
+
+### Justification
+
+- Git ≥ 2.48 supports relative worktree links (`--relative-paths`,
+  `worktree.useRelativePaths`); git here is 2.54.0. This keeps the
+  existing manual deploy flow and survives moving the folder.
+
+### Delta
+
+| Item | Change |
+|---|---|
+| `dist/` | Deleted and re-created with `git worktree add --relative-paths dist gh-pages` |
+| `.git/worktrees/dist` | Stale entry (pointing to the other copy) removed, re-created relative |
+| `.git/config` (local, not committed) | `worktree.useRelativePaths = true`, sets `extensions.relativeWorktrees` |
+| `CLAUDE.md` | "Git repository": dist worktree and manual deploy described |
+| `docs/app_state.md` | Deployment line updated |
+
+### Versioning
+
+No version change (repository setup and docs only).
+
+### Content Record
+
+- Links now: `dist/.git` → `../.git/worktrees/dist`; metadata gitdir → `../../../dist/.git`.
+- Verified: copy of the project in another folder resolves both worktrees; `npm run build`
+  keeps `dist/.git`. `dist/` now holds the uncommitted v1.0.15 build (not deployed).
+- Caveat: git < 2.48 cannot open this repo (relativeWorktrees extension). The other copy
+  in `/Users/frank/projects/...` was not modified.
+- `docs/app_state.md` updated; `changelog.md` unchanged (no user-facing change).
+
+### VCS
+
+```
+DOCS: describe dist/ gh-pages worktree with relative paths
+
+- dist/ is a gh-pages worktree linked with relative paths (folder can be moved)
+- Deploy is manual (commit in dist/, push gh-pages); tags do not deploy
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
