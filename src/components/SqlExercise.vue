@@ -135,8 +135,9 @@
       <li>
         In the result and table views, <span class="null-value">NULL</span> (no value) is
         shown greyed out; an empty text <code>''</code> is shown as an empty cell.
-        Decimal numbers are shown with at most 15 significant digits
-        (<code>33 * 1.1</code> shows 36.3, not 36.300000000000004).
+        Decimal numbers are shown with at most 12 significant digits
+        (<code>33 * 1.1</code> shows 36.3, not 36.300000000000004); the stored value is
+        not rounded. For a fixed number of decimals use <code>ROUND(x, 2)</code>.
       </li>
       <li>
         MS Access parameter queries (<code>[...]</code>) are supported; each parameter

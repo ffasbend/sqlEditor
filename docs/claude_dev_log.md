@@ -977,3 +977,54 @@ FIX: show decimal numbers with at most 15 significant digits (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Decimal display: 12 instead of 15 significant digits
+
+### Context
+
+The user noticed that after several multiplications float noise showed again with 15
+significant digits.
+
+### Analysis
+
+- Errors add up per calculation: 33 * 1.1^9 showed 77.8122738030001, 1000 × 0.1 showed
+  99.9999999999986. Options discussed: A 12 significant digits, B fixed max decimals,
+  C exact decimal arithmetic (no decimal extension in sql.js, every operator rewritten),
+  D ROUND() in queries. The user chose A; ROUND(x, 2) is mentioned in the help as a tip.
+
+### Justification
+
+- 12 digits leave about 3 digits of margin (thousands of operations), keep all real digits
+  for the course data, and leave integers untouched; B hides small values, C is too costly.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/formatCell.js` | `SIGNIFICANT_DIGITS = 12`, doc explains why not 15 |
+| `src/utils/formatCell.test.js` | 1/3 at 12 digits; new: 33 × 1.1^9, 1000 × 0.1, 1234567.12345678 |
+| `src/components/ResultDisplay.vue`, `src/components/TableDisplay.vue` | Comments: 12 digits |
+| `src/components/SqlExercise.vue` | Help: 12 digits, value not rounded, ROUND(x, 2) tip |
+| `changelog.md` | v1.1.0 entry: 12 digits |
+| `docs/app_state.md` | User interface, tests |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 301 tests, OK; build OK. Not yet checked in a browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: show decimal numbers with 12 significant digits (v1.1.0)
+
+- 15 digits was not enough: float errors add up over several calculations
+  (33 * 1.1^9 showed 77.8122738030001), 12 digits show 77.812273803
+- help mentions ROUND(x, 2) for a fixed number of decimals
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -71,7 +71,7 @@ Classes in [src/classes/](../src/classes/):
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer**: usage notes, GitHub link, version.
 - Result and table cells show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
-  decimal numbers are shown with at most 15 significant digits ([formatCell.js](../src/utils/formatCell.js)), values are not rounded.
+  decimal numbers are shown with at most 12 significant digits ([formatCell.js](../src/utils/formatCell.js)), values are not rounded.
 - **Settings drawer** ("Logger Settings"): log level toggles.
 
 ## Configuration
@@ -116,7 +116,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 298 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 301 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version

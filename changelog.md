@@ -20,7 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Decimal numbers are shown with at most 15 significant digits (`33 * 1.1` shows 36.3, not 36.300000000000004)
+- Decimal numbers are shown with at most 12 significant digits (`33 * 1.1` shows 36.3, not 36.300000000000004)
 - LIKE follows MS Access rules through a replacement of SQLite's LIKE function; queries keep LIKE as typed and
   any pattern works (text, column or parameter); case-insensitive also for accented letters
 - `NOW()` returns the local time instead of UTC
