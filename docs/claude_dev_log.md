@@ -160,3 +160,63 @@ FIX: show tables in side panels after selecting a database (v1.0.12)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Fix: sql.js wasm from CDN no longer matches (databases fail to load)
+
+### Context
+
+After the v1.0.12 fix the user reported the tables were still not shown, with
+errors in the browser console.
+
+### Analysis
+
+- New test `CurrentDB.test.ts` builds `CurrentDB` for all 11 sample databases in
+  Node: all pass, so the problem is browser-specific.
+- `initDatabase` loaded the wasm binary via `locateFile` from
+  `https://sql.js.org/dist/`, which serves the latest sql.js release; the installed
+  package is sql.js 1.13.0. The CDN wasm is 688 280 bytes, the local one 659 806.
+- Reproduced in Node: sql.js 1.13.0 JS + CDN wasm →
+  `LinkError: WebAssembly.instantiate(): Import #38 "a" "M": function import requires a callable`;
+  + local wasm → OK (SQLite 3.49.1).
+- So no code change broke it; the CDN moved to a newer release. The live site is affected too.
+
+### Justification
+
+- Bundling the wasm with Vite (`sql.js/dist/sql-wasm.wasm?url`) guarantees that JS
+  and wasm come from the same installed version and removes the external
+  dependency. Alternative (pinning a versioned CDN URL) would still need an
+  external host and manual sync with `package.json`.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/database.js` | Header comment; wasm imported via `?url`, exported as `SQL_WASM_URL`; JSDoc for `initDatabase` / `getDatabase` |
+| `src/utils/database.test.js` | Test: `SQL_WASM_URL` is the bundled package file, not a CDN |
+| `src/classes/CurrentDB.test.ts` | New: `CurrentDB` loads all tables of every sample database |
+| `package.json` | Version bump |
+| `changelog.md` | Added v1.0.13 |
+| `docs/app_state.md` | Version, configuration, tests, known issues updated |
+
+### Versioning
+
+`1.0.12 → 1.0.13`
+
+### Content Record
+
+- Tests: 31 tests, OK; build OK (bundles `sql-wasm-*.wasm`, 659.81 kB).
+- Caveat: not verified in a real browser by Claude; user asked to reload and check.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: bundle sql.js wasm instead of loading it from sql.js.org (v1.0.13)
+
+- sql.js.org now serves a newer wasm that does not fit sql.js 1.13.0
+  (LinkError in the browser), so no database could be opened
+- Import the wasm from the installed package via Vite ?url
+- Add tests: bundled wasm URL, CurrentDB loads every sample database
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.13] - 2026-11-30
+
+### Fixed
+
+- Databases load again: the SQLite engine (sql.js wasm) is now bundled with the app
+  instead of being downloaded from sql.js.org, whose newer version no longer fitted
+  (tables were not shown, errors in the browser console)
+
+### Changed
+
+- The app no longer needs sql.js.org; it works without that external download
+
 ## [v1.0.12] - 2026-11-30
 
 ### Fixed

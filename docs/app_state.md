@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.12** (source of truth: `package.json`)
+- Version: **1.0.13** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -71,7 +71,7 @@ Classes in [src/classes/](../src/classes/):
 
 - No environment variables.
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
-- The `sql.js` WebAssembly file is loaded from `https://sql.js.org/dist/` (internet needed).
+- The `sql.js` WebAssembly file is bundled by Vite from `node_modules/sql.js` (no CDN).
 - Install `npm install`; dev server `npm run dev`; build `npm run build` (output `dist/`);
   tests `npm test`.
 - Deployment: the built app is served from the `gh-pages` branch (GitHub Pages).
@@ -89,11 +89,14 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 19 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
+- Last run 2026-11-30: 31 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
-- Covered: MS Access conversion functions in `database.js`, version consistency,
-  source sanity (no URL pasted as a statement).
-  Not covered: Vue components, classes, query execution.
+- Covered: MS Access conversion functions in `database.js`, local wasm URL, version
+  consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
+  sample database.
+- No browser tests: the v1.0.13 wasm fix was verified in Node (CDN wasm → LinkError,
+  bundled wasm → OK), not yet in a real browser.
+  Not covered: Vue components, query execution.
 
 ## Work in progress
 
@@ -104,5 +107,6 @@ Classes in [src/classes/](../src/classes/):
 - `package.json` name is still `vite-vue-starter`.
 - `package-lock.json` is listed in `.gitignore`, so dependency versions are not locked in git.
 - `npm audit` reports vulnerabilities in dev dependencies (not reviewed).
+- Build warns that sql.js imports Node modules (`fs`, `path`, `crypto`; harmless in the browser).
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.

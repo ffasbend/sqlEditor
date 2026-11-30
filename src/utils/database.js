@@ -1,13 +1,26 @@
 // src/utils/database.js
+// In-browser SQLite database (sql.js) and the MS Access → SQLite query conversions.
 import initSqlJs from 'sql.js';
+// The wasm binary is bundled by Vite from the installed sql.js package, so it always
+// matches the sql.js JavaScript code. Loading it from https://sql.js.org/dist/ broke
+// the app: that CDN serves the newest release, whose wasm does not fit sql.js 1.13
+// (LinkError on WebAssembly.instantiate → no database, empty table panels).
+import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
+
+/** URL of the bundled sql.js wasm binary (exported for tests). */
+export const SQL_WASM_URL = sqlWasmUrl;
 
 let db = null;
 
+/**
+ * Creates a new in-memory SQLite database and runs the given SQL script in it.
+ * @param {string} sql - SQL script that creates and fills the tables.
+ * @returns {Promise<object>} The sql.js Database object (also kept for getDatabase()).
+ * @throws {Error} If sql.js cannot be loaded or the SQL script fails.
+ */
 export const initDatabase = async (sql) => {
   const SQL = await initSqlJs({
-    // Required to load the wasm binary asynchronously. Of course, you can host it wherever you want
-    // You can omit locateFile completely when running in node
-    locateFile: (file) => `https://sql.js.org/dist/${file}`,
+    locateFile: () => SQL_WASM_URL,
   });
   db = new SQL.Database();
 
@@ -17,6 +30,10 @@ export const initDatabase = async (sql) => {
   return db;
 };
 
+/**
+ * Returns the current database.
+ * @returns {object|null} The sql.js Database, or null if none was created yet.
+ */
 export const getDatabase = () => db;
 
 
