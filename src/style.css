@@ -1080,3 +1080,132 @@ table {
     background: #0047d1
 }
 
+
+/* ---------------------------------------------------------------------------
+   Resizable PC layout (ResizeHandle.vue, layout.js). The dividers have no width of
+   their own: a transparent 8 px grab area lies over the existing border lines.
+   Dragged sizes come as CSS variables and are used only in the PC layout.
+   --------------------------------------------------------------------------- */
+.resize-handle {
+    position: relative;
+    z-index: 5;
+    flex: 0 0 0;
+    touch-action: none;
+}
+
+.resize-handle::before {
+    content: '';
+    position: absolute;
+    transition: background-color .15s;
+}
+
+.resize-handle--vertical::before {
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    width: 8px;
+    cursor: col-resize;
+}
+
+.resize-handle--horizontal {
+    height: 0;
+}
+
+.resize-handle--horizontal::before {
+    left: 0;
+    right: 0;
+    top: -4px;
+    height: 8px;
+    cursor: row-resize;
+}
+
+/* Highlight while hovering, dragging or focused with the keyboard */
+.resize-handle:hover::before,
+.resize-handle--active::before,
+.resize-handle:focus-visible::before {
+    background-color: var(--primary-color);
+    opacity: .5;
+}
+
+.resize-handle:focus {
+    outline: none;
+}
+
+/* The ◀ / ▶ collapse buttons sit on the divider lines: keep them clickable above
+   the grab area */
+.shrink-btn {
+    z-index: 6;
+}
+
+/* While dragging: keep the cursor and do not select text */
+body.is-resizing-vertical, body.is-resizing-vertical * {
+    cursor: col-resize !important;
+    user-select: none;
+}
+
+body.is-resizing-horizontal, body.is-resizing-horizontal * {
+    cursor: row-resize !important;
+    user-select: none;
+}
+
+@media screen and (min-width: 1120px) {
+    .sql-section {
+        min-width: 300px;
+    }
+
+    /* A dragged side width is kept; the middle column takes the rest. */
+    .sql-content.has-left-width > .table-info__wrapper {
+        flex: 0 1 var(--left-width);
+        width: var(--left-width);
+        min-width: 150px;
+    }
+
+    .sql-content.has-right-width > .available-table__wrapper {
+        flex: 0 1 var(--right-width);
+        width: var(--right-width);
+        min-width: 150px;
+    }
+
+    .sql-content.has-left-width > .sql-section,
+    .sql-content.has-right-width > .sql-section {
+        flex: 1 1 0;
+        width: auto;
+    }
+
+    .sql-content.has-editor-height .sql-editor__area {
+        height: var(--editor-height);
+    }
+
+    .sql-content.has-editor-height .output-wrapper {
+        height: calc(100% - var(--editor-height));
+    }
+
+    /* The Monaco editor fills its area (elsewhere it is 180 px high, see
+       SqlEditor.vue), so the editor/output divider really resizes the editor. */
+    .sql-content .sql-editor__area {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Top bar and message keep their height, the editor gets the rest */
+    .sql-content .sql-editor-input__area {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sql-content .sql-editor-input__area .sql-editor {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sql-content .sql-editor-input__area .editor-container {
+        flex: 1 1 auto;
+        min-height: 60px;
+        height: auto;
+    }
+}

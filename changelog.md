@@ -17,6 +17,8 @@ All notable changes to this project will be documented in this file.
   date ± number gives a date (`DATE() - 15`, `#12/31/2024# + 1`); also with times
 - `DATE()` and `TIME()` (current local date / time)
 - NULL is shown greyed out in result and table views, so it can be told apart from an empty text `''`
+- PC layout: drag the dividing lines to resize the side columns and the editor / output; double-click
+  resets, sizes are remembered; the editor now fills its area
 
 ### Changed
 

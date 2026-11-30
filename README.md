@@ -25,6 +25,9 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 
 - The left side bar shows info about all tables.
 - The right side bar shows all tables and records.
+- Drag the dividing lines to resize the side bars and the editor / output; double-click a
+  line to reset it. The sizes are remembered in the browser. The arrow buttons hide or show
+  the side bars.
 
 ## On iPad or Touchpad (smaller screen)
 

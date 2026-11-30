@@ -96,6 +96,12 @@
       <li>
         The latest query is automatically saved and restored across page reloads using localStorage.
       </li>  
+      <li>
+        On a wide screen, drag the dividing lines to resize the areas: the lines left and
+        right of the editor change the width of the side columns, the line between editor
+        and output changes their heights. Double-click a line to reset it; the sizes are
+        remembered. The arrow buttons (‹ ›) hide or show the side columns.
+      </li>
     </ul> 
 
     <h2>Support for MS Access</h2>
@@ -175,9 +181,10 @@
   </Drawer>
 
   <!-- Body -->
-  <div class="sql-content">
+  <div class="sql-content" ref="sqlContentEl" :class="layoutClasses" :style="layoutStyle">
     <!-- PC - Table Info (left side arrow) -->
-    <div id="left-side" class="table-info__wrapper pc-view">
+    <div id="left-side" ref="leftSideEl" class="pc-view"
+      :class="leftCollapsed ? 'hide-table-info__wrapper' : 'table-info__wrapper'">
       <div class="container">
         <TablesInfo 
           :tables="currentDb.tables"
@@ -185,17 +192,24 @@
       </div>
     </div>
 
+    <!-- PC - divider between table structure and editor -->
+    <ResizeHandle v-if="!leftCollapsed" class="pc-view" orientation="vertical"
+      label="Resize the table structure"
+      @start="startColumnDrag('left')" @move="(d) => moveColumn('left', d)"
+      @end="persistLayout" @reset="resetLayout('left')" />
+
     <!-- Middle section -->
-    <div class="sql-section">
+    <div class="sql-section" ref="middleEl">
 
       <!-- Editor section -->
-      <div class="sql-editor__area">
+      <div class="sql-editor__area" ref="editorAreaEl">
         <!-- Editor topbar -->
         <div class="editor-topbar">
-          <a @click="toggleTableInfo()"
+          <a @click="leftCollapsed = !leftCollapsed"
             id="shrink-btn-left"
-            class="shrink-btn shrink-btn--left pc-view"
-            title="shrink button"
+            class="shrink-btn pc-view"
+            :class="leftCollapsed ? 'shrink-btn--right-side' : 'shrink-btn--left'"
+            :title="leftCollapsed ? 'Show the table structure' : 'Hide the table structure'"
           >
             <svg
               width="16"
@@ -313,10 +327,11 @@
             >
               Run SQL 
             </button>
-            <a @click="toggleAvailableTables()"
+            <a @click="rightCollapsed = !rightCollapsed"
               id="shrink-btn-right"
-              class="shrink-btn shrink-btn--right pc-view"
-              title="shrink button"
+              class="shrink-btn pc-view"
+              :class="rightCollapsed ? 'shrink-btn--left-side' : 'shrink-btn--right'"
+              :title="rightCollapsed ? 'Show the available tables' : 'Hide the available tables'"
             >
               <svg
                 width="16"
@@ -358,6 +373,12 @@
           </div>
         </div>
       </div>
+
+      <!-- PC - divider between editor and output -->
+      <ResizeHandle class="pc-view" orientation="horizontal"
+        label="Resize the editor and the output"
+        @start="startEditorDrag" @move="moveEditor"
+        @end="persistLayout" @reset="resetLayout('editor')" />
 
       <!-- PC - Output section -->
       <div class="output-wrapper pc-view">
@@ -403,8 +424,15 @@
       </Tabs>
     </div>
 
+    <!-- PC - divider between editor and available tables -->
+    <ResizeHandle v-if="!rightCollapsed" class="pc-view" orientation="vertical"
+      label="Resize the available tables"
+      @start="startColumnDrag('right')" @move="(d) => moveColumn('right', d)"
+      @end="persistLayout" @reset="resetLayout('right')" />
+
     <!-- PC RIGHT SIDE - Available Tables Display -->
-    <div id="right-side" class="available-table__wrapper pc-view">
+    <div id="right-side" ref="rightSideEl" class="pc-view"
+      :class="rightCollapsed ? 'hide-available-table__wrapper' : 'available-table__wrapper'">
       <h2 class="section-table-title header-bar">Available Tables</h2>
       <div class="available-tables">
         <TablesDisplay 
@@ -435,6 +463,8 @@ import TablesInfo from './TablesInfo.vue';
 import ResultDisplay from './ResultDisplay.vue';
 import LiveIndicator from './LiveIndicator.vue';
 import SqlEditor from './SqlEditor.vue';
+import ResizeHandle from './ResizeHandle.vue';
+import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout.js';
 
 /**
  * Settings drawer component and control
@@ -694,46 +724,107 @@ const loadInitialTables = () => {
   executeDebouncedQuery();
 };
 
-/**
- * Hide/Show the table info section.
- */
-const toggleTableInfo = () => {
-  let elem = document.getElementById("shrink-btn-left");
-  const leftSide = document.getElementById("left-side");
-  if (elem.classList.contains("shrink-btn--left")) {
-    // left-side shown, hide it
-    elem.classList.remove("shrink-btn--left");
-    elem.classList.add("shrink-btn--right-side");
-    leftSide.classList.remove("table-info__wrapper");
-    leftSide.classList.add("hide-table-info__wrapper");
-  } else {
-    // left side hidden, show it
-    elem.classList.remove("shrink-btn--right-side");
-    elem.classList.add("shrink-btn--left");
-    leftSide.classList.add("table-info__wrapper");
-    leftSide.classList.remove("hide-table-info__wrapper");
+// ---------------------------------------------------------------------------
+// Resizable PC layout: left / right column width and editor height
+// (see src/utils/layout.js; the CSS uses the values only in the PC layout)
+// ---------------------------------------------------------------------------
+
+/** Window storage, or undefined when access to it is blocked. */
+const browserStorage = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
   }
 };
 
+// Whether the left (table structure) / right (available tables) column is collapsed
+// with the ◀ / ▶ buttons. Collapsing keeps the dragged width for reopening.
+const leftCollapsed = ref(false);
+const rightCollapsed = ref(false);
+
+/** Dragged sizes; null = default size from the CSS. */
+const layout = ref(loadLayout(browserStorage()));
+
+const sqlContentEl = ref(null);
+const leftSideEl = ref(null);
+const rightSideEl = ref(null);
+const middleEl = ref(null);
+const editorAreaEl = ref(null);
+
+/** Classes telling the CSS which sizes were set by dragging. */
+const layoutClasses = computed(() => ({
+  'has-left-width': layout.value.left !== null,
+  'has-right-width': layout.value.right !== null,
+  'has-editor-height': layout.value.editor !== null,
+}));
+
+/** CSS variables with the dragged sizes. */
+const layoutStyle = computed(() => ({
+  '--left-width': layout.value.left !== null ? `${layout.value.left}px` : undefined,
+  '--right-width': layout.value.right !== null ? `${layout.value.right}px` : undefined,
+  '--editor-height': layout.value.editor !== null ? `${layout.value.editor * 100}%` : undefined,
+}));
+
+// Sizes measured when a drag starts; moves are relative to them.
+let dragStart = null;
+
 /**
- * Hide/Show the available tables section.
+ * Measures the columns when a column divider drag starts.
+ * @param {'left'|'right'} side - The column being resized.
  */
-const toggleAvailableTables = () => {
-  let elem = document.getElementById("shrink-btn-right");
-  const rightSide = document.getElementById("right-side");
-  if (elem.classList.contains("shrink-btn--right")) {
-    // right-side shown, hide it
-    elem.classList.remove("shrink-btn--right");
-    elem.classList.add("shrink-btn--left-side");
-    rightSide.classList.remove("available-table__wrapper");
-    rightSide.classList.add("hide-available-table__wrapper");
-  } else {
-    // right side hidden, show it
-    elem.classList.remove("shrink-btn--left-side");
-    elem.classList.add("shrink-btn--right");
-    rightSide.classList.add("available-table__wrapper");
-    rightSide.classList.remove("hide-available-table__wrapper");
-  }
+const startColumnDrag = (side) => {
+  const own = side === 'left' ? leftSideEl.value : rightSideEl.value;
+  const other = side === 'left' ? rightSideEl.value : leftSideEl.value;
+  dragStart = {
+    size: own.getBoundingClientRect().width,
+    other: other.getBoundingClientRect().width,
+    container: sqlContentEl.value.getBoundingClientRect().width,
+  };
+};
+
+/**
+ * Resizes a column while its divider is dragged.
+ * @param {'left'|'right'} side - The column being resized.
+ * @param {number} delta - Px moved to the right since the drag started.
+ */
+const moveColumn = (side, delta) => {
+  if (!dragStart) return;
+  // The right column grows when its (left-hand) divider moves to the left.
+  const wanted = side === 'left' ? dragStart.size + delta : dragStart.size - delta;
+  layout.value = { ...layout.value, [side]: clampColumnWidth(wanted, dragStart.container, dragStart.other) };
+};
+
+/** Measures the editor and the middle column when the editor/output divider drag starts. */
+const startEditorDrag = () => {
+  dragStart = {
+    size: editorAreaEl.value.getBoundingClientRect().height,
+    container: middleEl.value.getBoundingClientRect().height,
+  };
+};
+
+/**
+ * Resizes the editor (and the output below it) while the divider is dragged.
+ * @param {number} delta - Px moved down since the drag started.
+ */
+const moveEditor = (delta) => {
+  if (!dragStart || dragStart.container <= 0) return;
+  layout.value = { ...layout.value, editor: clampEditorRatio((dragStart.size + delta) / dragStart.container) };
+};
+
+/** Remembers the sizes after a drag. */
+const persistLayout = () => {
+  dragStart = null;
+  saveLayout(browserStorage(), layout.value);
+};
+
+/**
+ * Double-click on a divider: back to the default size.
+ * @param {'left'|'right'|'editor'} part - The size to reset.
+ */
+const resetLayout = (part) => {
+  layout.value = { ...layout.value, [part]: null };
+  saveLayout(browserStorage(), layout.value);
 };
 
 

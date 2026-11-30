@@ -70,6 +70,11 @@ Classes in [src/classes/](../src/classes/):
 - **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output.
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer**: usage notes, GitHub link, version.
+- **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.js](../src/utils/layout.js)):
+  drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
+  between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
+  double-click resets; ‹ › buttons collapse the side columns (dragged width kept). Only ≥ 1120 px;
+  there the Monaco editor fills its area (180 px fixed on tablet / mobile).
 - Result and table cells show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
   decimal numbers are shown with at most 12 significant digits ([formatCell.js](../src/utils/formatCell.js)), values are not rounded.
 - **Settings drawer** ("Logger Settings"): log level toggles.
@@ -77,7 +82,8 @@ Classes in [src/classes/](../src/classes/):
 ## Configuration
 
 - No environment variables.
-- `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
+- `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off),
+  `layoutSizes` (dragged PC sizes; reading/writing errors are ignored).
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
@@ -116,13 +122,15 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 301 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 317 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), source sanity (no URL pasted as a statement), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
-- No browser tests: the bundled wasm (sql.js 1.17.0) was verified in Node only.
+- No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
+  scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
+  no overlap, tablet/mobile unchanged, no console errors.
 - Not covered: Vue components (e.g. `runQuery` wiring in `SqlExercise.vue`).
 - The new Access conversions were not yet tried in a real browser.
 

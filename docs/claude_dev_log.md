@@ -1028,3 +1028,67 @@ FIX: show decimal numbers with 12 significant digits (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Resizable PC layout (column and editor/output dividers)
+
+### Context
+
+The user asked whether the vertical lines separating the three PC areas could be dragged to
+resize them. Options discussed: A PrimeVue Splitter (percent sizes, DOM/CSS rebuild, collapse
+buttons and tablet/mobile to adapt) or B own drag handles on the existing lines. The user
+chose B, plus a divider between editor and output (idea of the old `sqlEditor_with_splitter_test`).
+
+### Analysis
+
+- PC layout (≥ 1120 px) is a flex row: left column (min 203 px), middle 50 % + grow, right
+  `calc(50% - 203px)`; ◀/▶ buttons collapsed columns by swapping classes through the DOM.
+- The Monaco editor had a fixed 180 px height, so a taller editor area only added grey space,
+  and the old input-area height formula ignored the message bar.
+- Headless Chromium check found the grab area covering the ◀ button (same line): fixed with
+  a higher z-index for `.shrink-btn`.
+
+### Justification
+
+- Zero-width handles with an 8 px transparent grab area keep the look and the existing
+  borders; sizes travel as CSS variables used only inside the PC media query, so tablet and
+  mobile are untouched. Pixel widths for the side columns (not percent) keep their size when
+  the window changes; the middle column takes the rest.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ResizeHandle.vue` | New: separator with pointer capture drag, arrow keys (20 px), double-click reset, events start/move/end/reset |
+| `src/utils/layout.js` | New: limits (`clampColumnWidth`, `clampEditorRatio`), `loadLayout` / `saveLayout` (`layoutSizes`, errors ignored) |
+| `src/utils/layout.test.js` | New: 16 tests |
+| `src/components/SqlExercise.vue` | Three handles; layout state, classes and CSS variables; collapse buttons now Vue state (`leftCollapsed`, `rightCollapsed`) instead of DOM class swapping, with descriptive titles; help text |
+| `src/style.css` | Handle styles, PC rules for dragged sizes, Monaco fills its area on PC (flex column), `.shrink-btn` above the grab area |
+| `README.md` | Howto: dividers |
+| `changelog.md` | v1.1.0 Added entry |
+| `docs/app_state.md` | User interface, configuration (`layoutSizes`), tests |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 317 tests, OK; build OK.
+- Headless Chromium (Playwright from the scratchpad): left +120 → 323 px, right wider → 617 px,
+  editor 32 %, left dragged far left → 150 px minimum, sizes survive reload, collapse → 40 px
+  and reopen → 150 px, double-click → default 203 px, editor no longer overlaps "Output",
+  tablet/mobile: no handles, editor 180 px; no console errors.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: resizable PC layout with draggable dividers (v1.1.0)
+
+- drag the lines left/right of the editor to resize the side columns and
+  the line between editor and output to resize their heights
+- double-click resets, arrow keys move a focused line, sizes are remembered
+- the editor now fills its area on PC; collapse buttons use Vue state
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
