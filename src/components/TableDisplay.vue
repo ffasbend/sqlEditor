@@ -22,7 +22,7 @@
             <td v-for="(cell, cellIndex) in row" :key="cellIndex">
               <!-- NULL is shown greyed out, so it differs from an empty text '' -->
               <span v-if="cell === null" class="null-value">NULL</span>
-              <template v-else>{{ cell }}</template>
+              <template v-else>{{ formatCell(cell) }}</template>
             </td>
           </tr>
         </tbody>
@@ -35,7 +35,9 @@
 </template>
 
 <script setup>
-// Shows the records of one database table; NULL values are shown greyed out.
+// Shows the records of one database table; NULL values are shown greyed out,
+// decimal numbers with at most 15 significant digits (formatCell).
+import { formatCell } from '../utils/formatCell.js';
 
 /**
  * Props:

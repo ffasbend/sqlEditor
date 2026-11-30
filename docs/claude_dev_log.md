@@ -929,3 +929,51 @@ ADD: show NULL greyed out in result and table views (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Show decimal numbers with at most 15 significant digits
+
+### Context
+
+The user reported that multiplying a field by 1.1 showed results like 36.30000000000004.
+
+### Analysis
+
+- Binary floating point cannot store 1.1 exactly; SQLite returns 36.300000000000004 and
+  the views printed the full JavaScript number. MS Access and the SQLite shell show at
+  most 15 significant digits.
+
+### Justification
+
+- Formatting only the display (not ROUND in the query) keeps values and calculations
+  exact and needs no change by the user; 15 digits is what Access shows for a Double.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/formatCell.js` | New: `formatCell` (non-integer numbers → `toPrecision(15)`, trailing zeros removed) |
+| `src/utils/formatCell.test.js` | New: 13 tests |
+| `src/components/ResultDisplay.vue`, `src/components/TableDisplay.vue` | Cells use `formatCell` |
+| `src/components/SqlExercise.vue` | Help: decimal display |
+| `changelog.md` | v1.1.0 Changed entry |
+| `docs/app_state.md` | User interface, tests |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 298 tests, OK; build OK. Not yet checked in a browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: show decimal numbers with at most 15 significant digits (v1.1.0)
+
+- 33 * 1.1 showed 36.300000000000004 (binary floating point)
+- result and table views now show 36.3, like MS Access; values are not rounded
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
