@@ -145,6 +145,48 @@ devel_start() {
   exec npm run dev
 }
 
+# Prints the PIDs of Vite servers (dev or preview) started from this project.
+# Matches node processes running vite whose working directory is $ROOT, so
+# Vite servers of other projects are left alone.
+project_vite_pids() {
+  local pid cwd
+  for pid in $(pgrep -f 'node .*vite' 2>/dev/null || true); do
+    cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"
+    [[ "$cwd" == "$ROOT" ]] && echo "$pid"
+  done
+  return 0
+}
+
+# Prints the TCP ports a process listens on (space separated).
+listen_ports() {
+  lsof -a -p "$1" -iTCP -sTCP:LISTEN -Fn 2>/dev/null | sed -n 's/^n.*://p' | sort -u | paste -sd ' ' -
+}
+
+# devel stop — stops the dev / preview servers of this project.
+devel_stop() {
+  local pids pid i
+  pids="$(project_vite_pids)"
+  if [[ -z "$pids" ]]; then
+    ok "No dev server of this project is running."
+    return 0
+  fi
+  for pid in $pids; do
+    info "Stopping Vite server (PID $pid, port $(listen_ports "$pid"))"
+    kill "$pid" 2>/dev/null || true
+  done
+  # Give the servers up to 5 s to shut down cleanly, then force them.
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    pids="$(project_vite_pids)"
+    [[ -z "$pids" ]] && break
+    sleep 0.5
+  done
+  for pid in $pids; do
+    warn "PID $pid did not stop, killing it."
+    kill -9 "$pid" 2>/dev/null || true
+  done
+  ok "Dev server stopped."
+}
+
 # devel test — runs the unit tests and a production build.
 devel_test() {
   check_node
@@ -295,6 +337,7 @@ Usage: ./app.sh <area> <command> [options]
 
   devel setup      New machine / fresh clone: npm ci, dist/ worktree, tests, build
   devel start      Start the dev server (installs dependencies if needed)
+  devel stop       Stop the dev / preview server(s) of this project
   devel test       Run unit tests and a production build
   devel preview    Build and serve the production build locally
 
@@ -313,6 +356,7 @@ main() {
   case "$area $cmd" in
     "devel setup")   devel_setup ;;
     "devel start")   devel_start ;;
+    "devel stop")    devel_stop ;;
     "devel test")    devel_test ;;
     "devel preview") devel_preview ;;
     "live status")   live_status ;;

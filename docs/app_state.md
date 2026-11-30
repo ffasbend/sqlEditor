@@ -73,7 +73,7 @@ Classes in [src/classes/](../src/classes/):
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
-- Helper script `./app.sh`: `devel setup|start|test|preview`, `live status|deploy`
+- Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
   (see README). Plain npm: `npm install`, `npm run dev`, `npm run build`, `npm test`.
 - Requirements: Node `^20.19` or `>=22.12` (`engines`), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs tests + build on push to `main` / pull requests (no deploy).
@@ -93,7 +93,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 31 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 25.2.1); build OK. No type check
+- Last run 2026-11-30: 31 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: MS Access conversion functions in `database.js`, local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
@@ -109,7 +109,6 @@ Classes in [src/classes/](../src/classes/):
 
 - Live site still runs v1.0.10 until the next `./app.sh live deploy`.
 - CI workflow not yet run on GitHub (added in v1.0.16).
-- Local Node is 25.2.1 (Homebrew), end-of-life since 2026-06-01; CI uses Node 26 (Active LTS).
 - `npm audit`: 0 vulnerabilities.
 - `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
   therefore an explicit devDependency (Vite 8 no longer brings it).

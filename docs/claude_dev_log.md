@@ -583,3 +583,52 @@ CHORE: run CI on Node 26 LTS, warn about non-LTS Node in app.sh (v1.0.16)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — app.sh devel stop
+
+### Context
+
+The user asked for a command to stop the dev server.
+
+### Analysis
+
+- Vite servers run as `node …/vite` processes; `pgrep -f vite` also matched another
+  project's shell (`myCards.lu`), so matching must be narrowed.
+- Selecting `node .*vite` processes whose working directory (via `lsof -d cwd`) is the
+  project root stops only this project's dev and preview servers.
+
+### Justification
+
+- The working directory identifies the project reliably without PID files, also for
+  servers started outside `app.sh`. SIGTERM first, SIGKILL only after 5 s.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `app.sh` | `devel stop` (`project_vite_pids`, `listen_ports`, `devel_stop`); usage text |
+| `README.md`, `CLAUDE.md`, `docs/app_state.md` | `devel stop` listed |
+| `changelog.md` | v1.0.16 entry (unreleased) lists `devel stop` |
+| `docs/app_state.md` | Local Node now 26.13.1 (user upgraded); EOL note removed |
+
+### Versioning
+
+No version change (v1.0.16 not yet released).
+
+### Content Record
+
+- Tested: `devel stop` stopped the running server (PID 51225, port 5174); second call
+  reports none running; `devel start` started it again (HTTP 200 on port 5174).
+- The user had upgraded Node to 26.13.1; the non-LTS warning correctly no longer appears.
+- Tests: 31 tests, OK.
+
+### VCS
+
+```
+ADD: app.sh devel stop stops this project's dev/preview servers (v1.0.16)
+
+- Finds node vite processes by working directory, other projects untouched
+- SIGTERM, then SIGKILL after 5 s if needed
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

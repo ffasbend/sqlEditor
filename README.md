@@ -44,6 +44,7 @@ Use the helper script from the project root (`./app.sh help` lists all commands)
 |---|---|
 | `./app.sh devel setup` | New machine / fresh clone: `npm ci`, `dist/` as `gh-pages` worktree, tests, build |
 | `./app.sh devel start` | Start the dev server (installs dependencies if needed) |
+| `./app.sh devel stop` | Stop the dev / preview server(s) of this project (other projects are not touched) |
 | `./app.sh devel test` | Unit tests (Vitest) and a production build |
 | `./app.sh devel preview` | Build and serve the production build locally |
 | `./app.sh live status` | Local version vs GitHub vs the live site |
