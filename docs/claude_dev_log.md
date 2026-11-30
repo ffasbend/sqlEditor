@@ -632,3 +632,75 @@ ADD: app.sh devel stop stops this project's dev/preview servers (v1.0.16)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — MS Access translation rewritten on a tokenizer, 147 new tests (v1.1.0)
+
+### Context
+
+The user asked to check the code and add unit tests, especially for the MS Access
+conversions. After a discussion of the findings they decided: tests and fixes; "…" is
+text as in Access; accept more date formats and reject invalid dates; further Access
+functions (IIf, Nz, …) later.
+
+### Analysis
+
+Probing the old regex conversions against real SQLite showed: `#yyyy-mm-dd#` and dates
+with a time gave syntax errors; `#13/40/2023#` ran silently; date literals and `Day(…)`
+inside text were rewritten (syntax error); `YEAR(MAX(d))` broke (`[^)]+`); LIKE patterns
+in "…" or with `''` were not converted; `[A-C]`, `#` unsupported; YES/NO not converted in
+`ON`; `t.No` / "No" replaced. Code reading: parameter values `12,5` and `O'Brien` produced
+broken SQL; `[text]` in strings prompted; Cancel left `[x]` in the query; `--` inside
+text was stripped; `WITH` queries got "row(s) affected". Serious: live updates checked
+only the first keyword, and `db.exec` runs every statement, so typing
+`SELECT …; DELETE FROM t WHERE …` deleted rows before the WHERE was typed.
+
+### Justification
+
+- Most bugs share one cause: regexes over the whole query. A tokenizer (code, '…', "…",
+  […], comments) lets each conversion touch only plain code; a same-length mask allows
+  bracket-aware scanning (nested function calls) with original indexes.
+- LIKE → GLOB with both letter cases spelled out supports Access classes and `#`, keeps
+  Access semantics (`%` `_` literal) and stays case-insensitive (GLOB ignores NOCASE).
+- Parameter, comment and live-check logic moved out of `SqlExercise.vue` into the pure
+  module, so it is unit-testable (prompt and known names are passed in).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.js` | New: tokenizer, stripComments, isSingleStatement, isSelectQuery, liveBlockReason, parseAccessDate, date literals, "…" text, LIKE → GLOB, YES/NO, date functions, toSqlite, parameters |
+| `src/utils/accessSql.test.js` | New: 175 tests incl. 16 end-to-end on the "Exercice 2" sample DB |
+| `src/utils/database.js` | Old conversion functions removed (incl. unused convertDecimalCommaToDot) |
+| `src/utils/database.test.js` | Conversion tests moved to accessSql.test.js |
+| `src/components/SqlExercise.vue` | Uses accessSql.js; live block reasons incl. multiple statements; parameters asked once, Cancel → "Query cancelled."; conversion errors shown; help text updated |
+| `package.json` | Version bump |
+| `changelog.md` | v1.1.0; `devel stop` moved out of the released v1.0.16 entry (tag v1.0.16 = ebd9f0b, before that commit) |
+| `docs/app_state.md` | Version, features, business rules, tests updated |
+
+### Versioning
+
+`1.0.16 → 1.1.0`
+
+### Content Record
+
+- Tests: 178 tests, OK (was 31); build OK. The regression tests fail with the old
+  functions (checked against the previous `database.js`) and pass with the new module.
+- Not tried in a real browser yet.
+- `changelog.md` and `docs/app_state.md` updated.
+- docs/todo.md (outside this repo): "Catch Cancel button in parameter queries",
+  "MS Access dates can be 1-4 digits" and the YEAR regex item are covered.
+
+### VCS
+
+```
+ADD: rewrite MS Access translation on a tokenizer, add 147 tests (v1.1.0)
+
+- New src/utils/accessSql.js: conversions only touch code, never text/[names]/comments
+- LIKE → case-insensitive GLOB with * ? # [a-c] [!a-c]; "…" text; more date formats,
+  invalid dates reported; nested YEAR/MONTH/DAY; NOW() local time
+- Fix: live updates ran a second statement (SELECT …; DELETE …) while typing
+- Parameters: asked once, Cancel stops the query, 12,5 / O'Brien / dates handled
+- Tests: 31 → 178, incl. end-to-end on a sample database
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -78,15 +78,17 @@
     <h2>General Info</h2>
     <ul>
       <li>
-        <strong>SELECT</strong> queries (except parameterized queries) are executed
+        A single <strong>SELECT</strong> query (except parameterized queries) is executed
         automatically with live updates, including error messages.
       </li>
       <li>
         All other queries (e.g. <strong>INSERT</strong>, <strong>UPDATE</strong>, <strong>DELETE</strong>, ...)
-        or parameterized queries must be executed using the <strong>RUN SQL</strong> button.
+        parameterized queries and several queries separated by <code>;</code> must be
+        executed using the <strong>RUN SQL</strong> button.
       </li>
       <li>
-        Decimal numbers only support dot (<code>.</code>) as decimal separators.
+        Decimal numbers in queries use a dot (<code>.</code>) as decimal separator;
+        parameter values may also use a comma (<code>12,5</code>).
       </li>
       <li>
         To manually enable or disable live updates, click the status indicator (🟢).
@@ -99,23 +101,32 @@
     <h2>Support for MS Access</h2>
     <ul>
       <li>
-        MS Access wildcards (<code>*</code> and <code>?</code>) are supported in
-        pattern-matching (<strong>LIKE</strong>) queries.
+        Text may be written in single or double quotes (<code>'Muller'</code> or
+        <code>"Muller"</code>); names may be written in brackets (<code>[Date de naissance]</code>).
       </li>
       <li>
-        MS Access date literals (<code>#mm/dd/yyyy#</code>) are supported and
-        automatically converted to the SQL date format.<br />
+        MS Access wildcards in <strong>LIKE</strong> patterns: <code>*</code> (any text),
+        <code>?</code> (one character), <code>#</code> (one digit), <code>[A-C]</code>
+        and <code>[!A-C]</code> (one character in / not in a range). Patterns are
+        case-insensitive.
+      </li>
+      <li>
+        MS Access date literals are converted to the SQL date format:
+        <code>#mm/dd/yyyy#</code> (month first, as in Access), <code>#yyyy-mm-dd#</code>,
+        optionally with a time (<code>#12/31/2024 14:30#</code>, <code>#12/31/2024 2:30 PM#</code>).<br />
         The year may be entered with 2 or 4 digits
-        (e.g. <code>#12/31/99#</code> or <code>#12/31/1999#</code>).<br />
-        Two-digit years &lt; 50 are interpreted as 20xx, and years ≥ 50 as 19xx.
+        (e.g. <code>#12/31/99#</code> or <code>#12/31/1999#</code>).
+        Two-digit years &lt; 50 are interpreted as 20xx, and years ≥ 50 as 19xx.<br />
+        Impossible dates (e.g. <code>#13/40/2023#</code>) are reported as an error.
       </li>
       <li>
-        MS Access date functions <code>YEAR()</code>, <code>MONTH()</code>, and
-        <code>DAY()</code> are supported.
+        MS Access date functions <code>YEAR()</code>, <code>MONTH()</code>,
+        <code>DAY()</code> and <code>NOW()</code> are supported.
       </li>
       <li>
-        MS Access parameter queries (<code>[...]</code>) are supported; parameter
-        values are entered via a popup dialog.
+        MS Access parameter queries (<code>[...]</code>) are supported; each parameter
+        is asked once via a popup dialog (Cancel stops the query). Numbers, dates
+        (<code>1/5/2024</code>) and text are recognised automatically.
       </li>
       <li>
         Accepts YES/NO as boolean values.
@@ -391,14 +402,16 @@
 
 <script setup>
 import { ref, onMounted, watch, computed } from 'vue';
-import { initDatabase, 
-    getDatabase, 
-    replaceMSAccessDateLiterals, 
-    convertAccessWildcardsToSQL, 
-    convertMSAccessDateFunctions, 
-    convertDecimalCommaToDot, 
-    replaceYesNoInSQL, 
-  } from '../utils/database';
+import { initDatabase, getDatabase } from '../utils/database';
+import {
+  stripComments,
+  liveBlockReason,
+  isSelectQuery,
+  findParameters,
+  askParameters,
+  fillParameters,
+  toSqlite,
+} from '../utils/accessSql';
 import VueSelect from "vue3-select-component";
 import TableDisplay from './TableDisplay.vue';
 import TablesDisplay from './TablesDisplay.vue';
@@ -551,17 +564,20 @@ const runQuery = (liveEnabled = false) => {
   // Live updates only support SELECT queries without parameters
   if (liveEnabled) {
     // check if query can be live executed (SELECT query without parameters)
-    if (blocksLiveExecution(query)) {
+    const blockReason = liveBlockReason(query, knownNames());
+    if (blockReason) {
       // disable live updates
-      logger.debug('Live updates auto-disabled due to non-SELECT or parameter query.', query);
+      logger.debug(`Live updates auto-disabled (${blockReason}).`, query);
       areLiveUpdatesAutoDisabled.value = true;
       userResult.value = null;
       syntaxError.value = false;
 
       if (areLiveUpdatesDisabledByUser.value) {
         message.value = 'Live updates manually disabled by user. Click "Run SQL".';
-      } else if (isParameterQuery(query)) {
+      } else if (blockReason === 'parameters') {
         message.value = 'Live updates do not support parameter queries. Click "Run SQL".';
+      } else if (blockReason === 'multiple-statements') {
+        message.value = 'Live updates only run a single query. Click "Run SQL".';
       } else {
         message.value = 'Live updates only support SELECT queries. Click "Run SQL".';
       }
@@ -578,19 +594,26 @@ const runQuery = (liveEnabled = false) => {
     } else if (!isDbSelected.value) {
       message.value = 'No Database selected';
     }
-  } else {
-    // Not live execution
-    // check for MS Access parameter query ([..])
-    if (isParameterQuery(query)) {
-      // ask for parameter values
-      query = updateParameterQuery(query);
-    }
   }
 
-  // Convert query from MS Access format to SQL/SQLite-ready format
-  query = normalizeQuery(query);
-
   try {
+    if (!liveEnabled) {
+      // MS Access parameter query ([..]): ask for each parameter once
+      const params = findParameters(query, knownNames());
+      if (params.length > 0) {
+        const values = askParameters(params, (name) => prompt(`${name}:`));
+        if (values === null) {
+          feedback.value = 'Query cancelled.';
+          feedbackClass.value = 'alert alert-warning';
+          return;
+        }
+        query = fillParameters(query, values, knownNames());
+      }
+    }
+
+    // Convert query from MS Access format to SQLite (may throw AccessSqlError)
+    query = toSqlite(query);
+
     const result = db.exec(query);
     logger.success(query);
     logger.debug("Query result", result);
@@ -598,7 +621,7 @@ const runQuery = (liveEnabled = false) => {
     lastValidResult.value = result;
     syntaxError.value = false;
     // check if SELECT query
-    if (!query.toLowerCase().startsWith('select')) {
+    if (!isSelectQuery(query)) {
       // show number of affected rows
       feedback.value = db.getRowsModified() + " row(s) affected";
       feedbackClass.value = 'alert alert-danger';
@@ -616,68 +639,21 @@ const runQuery = (liveEnabled = false) => {
 
 /**
  * Retrieves and sanitizes the current SQL query from the editor.
+ * - Removes -- and block comments (but not "--" inside text such as 'a--b').
  * - Trims leading/trailing spaces.
- * - Removes single-line comments starting with `--`.
  *
- * @returns Sanitized SQL query an empty string if no query is present.
+ * @returns {string} Sanitized SQL query, an empty string if no query is present.
  */
 const getSanitizedQuery = () => {
-  // sanitize query
-  // trim spaces and comments (to end of line)
-  //   --.* → matches -- followed by any characters on that line
-  //   (\n|$) → matches either a newline or the end of the string
-  //   gm → global + multiline mode (^ and $ match start/end of each line)
-  // Effect:
-  // - Removes any comment from -- to the end of the line, even if there’s no
-  //   newline at the end.
-  // - Works for the last line of the file too.
-  return sqlContent.value.replace(/--.*(\n|$)/gm, '').trim();
+  return stripComments(sqlContent.value).trim();
 };
 
 /**
- * Normalizes a SQL query for execution.
- * Convert query from MS Access format to SQL/SQLite-ready format
- * 
- * - Replaces MS Access date literals (#mm/dd/yyyy#) with standard SQL date format ('yyyy-mm-dd').
- * - Converts MS Access wildcards (*, ?) to SQL wildcards (% and _).
- * - Converts MS Access date functions (YEAR, MONTH, DAY) to SQLite equivalents.
- * - Converts decimal numbers with commas to dots.
- *
- * @param {string} query - The raw SQL query from the editor.
- * @returns {string} The normalized SQL query ready for execution.
+ * Lowercase names of all tables and columns of the current database; [names] in
+ * this set are not parameters.
+ * @returns {Set<string>} The names.
  */
-const normalizeQuery = (query) => {
-
-  // Replace MS Access date literals
-  query = replaceMSAccessDateLiterals(query);
-
-  // Convert MS Access wildcards (* → %, ? → _)
-  query = convertAccessWildcardsToSQL(query);
-
-  // Convert MS Access date functions to SQLite functions
-  query = convertMSAccessDateFunctions(query);
-
-  // replace YES/no in WHERE and HAVING clauses
-  query = replaceYesNoInSQL(query);
-
-  // Convert decimal commas to dots
-  // disabled, because it breaks INSERT statements with multiple values
-  // e.g. INSERT INTO table (col1, col2) VALUES (1,5, 'more text');
-  //query = convertDecimalCommaToDot(query);
-
-  return query;
-}
-
-/**
- * Checks if a SQL query is a mutating query (INSERT, UPDATE, DELETE, ...)
- *
- * @param {string} query - The SQL query string
- * @returns {boolean} True if query is INSERT, UPDATE, DELETE, ...
- */
-const blocksLiveExecution = (query) => {
-  // Check if query starts with INSERT, UPDATE, or DELETE
-  return /^\s*(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER|REPLACE|PRAGMA|VACUUM|ATTACH|DETACH|BEGIN|COMMIT|ROLLBACK|EXPLAIN)\b/i.test(query) || isParameterQuery(query);
-};
+const knownNames = () => currentDb.value.allTableAndColumnNames;
 
 const resetState = () => {
   sqlContent.value = '-- Write your SQL query here\nSELECT * FROM employees;';
@@ -743,84 +719,6 @@ const toggleAvailableTables = () => {
     rightSide.classList.remove("hide-available-table__wrapper");
   }
 };
-
-
-/**
- * Function to check if we have an MS Access parameter query. Table and Column names
- * between brackets are excluded.
- * @param {string} sqlExpression - The SQL expression to check.
- * @returns {boolean} True if the expression contains parameter queries, false otherwise.
- */
-const isParameterQuery = (sqlExpression) => {
-  // Regex to match text between brackets that are not part of an AS clause
-  const regex = /(?<!\bAS\s)\[([^\]]+)\]/gi;
-
-  // count nb of parameters
-  let counter = 0;
-  const updatedQuery = sqlExpression.replace(regex, (match, paramName) => {
-    // known table and column names are excluded from count
-    if (currentDb.value.allTableAndColumnNames.has(paramName.toLowerCase())) {
-      return match; // ignore column and table names
-    }
-    counter++;
-    return ' ';
-  });
-  return counter > 0;
-}
-
-/**
- * Function to replace parameter queries with user input. Table and Column names
- * between brackets are excluded.
- * @param {string} sqlExpression - The SQL expression to check.
- * @returns {string} the updated SQL expression.
- */
-const updateParameterQuery = (sqlExpression) => {
-  // Regex to match text between brackets that are not part of an AS clause
-  const regex = /(?<!\bAS\s)\[([^\]]+)\]/gi;
-  // (?<!\bAS\s): Is a negative lookbehind assertion, it ensures that the bracketed
-  //    text is not preceded by the word AS (case-insensitive) followed by whitespace.
-  // \b ensures that AS is a whole word (not part of another word like PASS).
-  // \[([^\]]+)\]: Matches text between brackets ([...]) and captures the text inside
-  //    the brackets as a group (paramName).
-  // g: Global flag to match all occurrences.
-  // i: Case-insensitive flag to handle AS in any case (e.g., AS, as, As).
-
-  // Replace each match with a popup prompt
-  const updatedQuery = sqlExpression.replace(regex, (match, paramName) => {
-    // known table and column names are excluded from replacement
-    if (currentDb.value.allTableAndColumnNames.has(paramName.toLowerCase())) {
-      return match; // Leave column and table names unchanged
-    }
-
-    // Prompt the user for input
-    const userInput = prompt(`${paramName}:`);
-    
-    // Regex to check for MS Access date literal: #MM/DD/YYYY#
-    const reDate = /^#(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/\d{2}(\d{2})?#$/;
-
-    // Regex to check for numbers:
-    // - integer: 123
-    // - decimal with dot: 12.34
-    // - decimal with comma: 12,34
-    // - optional negative sign
-    const reNumber = /^-?\d+([.,]\d+)?$/;
-
-    if (userInput === null) {
-      // console.log('null')
-      return match; // If user cancels, leave the original text unchanged
-    } else if (reDate.test(userInput.trim())) { // test for MS Access date literal
-      // console.log('date', userInput)
-      return userInput.trim(); // Valid MS Access date literal, If input is empty, replace with NULL
-    } else if (reNumber.test(userInput.trim())) {
-      // console.log('number', userInput);
-      return userInput.trim(); // Numeric value, leave as-is (no quotes)
-    } else {
-      return `'${userInput}'`; // Wrap the input in single quotes for SQL compatibility
-    }
-  });
-
-  return updatedQuery;
-}
 
 
 onMounted(async () => {

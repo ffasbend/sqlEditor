@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.16** (source of truth: `package.json`)
+- Version: **1.1.0** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -23,9 +23,12 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 - **Table info / table browser**: structure of all tables (primary keys bold and
   underlined, foreign keys red italic with a tooltip to the target table/column) and
   the records of all tables.
-- **MS Access compatibility**: `#M/D/YYYY#` date literals, `YEAR()`, `MONTH()`, `DAY()`,
-  `NOW()`, `*` / `?` LIKE wildcards, YES/NO booleans, `[...]` parameter queries
-  (values asked in a dialog), case-insensitive queries.
+- **MS Access compatibility** ([src/utils/accessSql.js](../src/utils/accessSql.js)):
+  `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
+  dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()` (local time);
+  LIKE `*` `?` `#` `[a-c]` `[!a-c]` (case-insensitive, via GLOB); YES/NO; `[...]`
+  parameter queries (asked once per name, Cancel stops the query); case-insensitive
+  queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, Date().
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
 - **Settings and logging**: settings drawer to turn log levels (success, error, info,
   debug) on or off; logs go to the browser console.
@@ -82,24 +85,31 @@ Classes in [src/classes/](../src/classes/):
 
 ## Business rules
 
-- Only SELECT queries without parameters run live; everything else needs **Run SQL**.
-- MS Access 2-digit years: < 50 → 20xx, >= 50 → 19xx.
-- YES/NO are replaced by 1/0 only in WHERE, HAVING, VALUES and SET clauses, never
-  inside string literals.
-- `*` / `?` are converted to `%` / `_` only inside `LIKE '...'` patterns.
-- Decimal comma → dot conversion is disabled (it broke multi-value INSERTs).
+- Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
+  else, including several statements, needs **Run SQL**.
+- All Access conversions only touch plain code: never text, [names] or comments.
+- Date literals are US order (month/day/year) as in Access; 2-digit years < 50 → 20xx,
+  >= 50 → 19xx; impossible dates raise an error.
+- `x LIKE '<pattern>'` becomes `x GLOB '<pattern>'` with both letter cases spelled out
+  (GLOB ignores COLLATE NOCASE); only patterns written as text right after LIKE.
+- YES/NO → 1/0 anywhere in code, except `t.No`, `[No]`, `NO ACTION`.
+- Parameter values: number (decimal comma allowed) → number, date (with or without #)
+  → 'YYYY-MM-DD', empty → NULL, other → text with escaped apostrophes.
+- Decimal commas inside queries are not converted (would break `VALUES (1,5)`).
 - The version is set only in `package.json`; it is injected as `__APP_VERSION__`
   at build time and must match the top entry of `changelog.md` (checked by a test).
 
 ## Tests
 
-- Last run 2026-11-30: 31 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 178 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
-- Covered: MS Access conversion functions in `database.js`, local wasm URL, version
+- Covered: `accessSql.js` (tokenizer, comments, live checks, dates, LIKE → GLOB, YES/NO,
+  date functions, parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
 - No browser tests: the bundled wasm (sql.js 1.17.0) was verified in Node only.
-- Not covered: Vue components, query execution.
+- Not covered: Vue components (e.g. `runQuery` wiring in `SqlExercise.vue`).
+- The new Access conversions were not yet tried in a real browser.
 
 ## Work in progress
 

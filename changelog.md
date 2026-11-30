@@ -2,11 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.1.0] - 2026-11-30
+
+### Added
+
+- MS Access LIKE patterns: `#` (one digit), `[A-C]` and `[!A-C]` character ranges, `[*]` / `[?]` / `[#]`
+- MS Access text in double quotes (`"Muller"`)
+- Date literals `#yyyy-mm-dd#`, with a time (`#12/31/2024 14:30#`, `2:30 PM`) or a time only
+- Impossible dates (e.g. `#13/40/2023#`) are reported as an error instead of returning no rows
+- Parameter queries: Cancel stops the query; each parameter is asked only once
+- `./app.sh devel stop` stops the dev / preview server
+
+### Changed
+
+- LIKE patterns are case-insensitive also for accented letters; `%` and `_` are ordinary characters (as in Access)
+- `NOW()` returns the local time instead of UTC
+
+### Fixed
+
+- Live updates no longer run a second statement while typing (`SELECT …; DELETE FROM t` deleted rows)
+- Date literals, `DAY(…)` or `[…]` inside text (e.g. `'#1/5/2023#'`, `'Day(1)'`, `'[x]'`) no longer break the query
+- `YEAR(MAX(d))` and other nested calls in `YEAR()` / `MONTH()` / `DAY()`
+- LIKE patterns in double quotes or with an apostrophe (`'O''Br*'`) are converted
+- YES / NO also work in `JOIN … ON` and `CASE`; `t.No`, `[No]` and `NO ACTION` are left alone
+- Parameter values: decimal comma (`12,5`), apostrophes (`O'Brien`), dates without `#`, empty value → NULL
+- `--` inside text (`'a--b'`) is no longer removed as a comment
+- `WITH … SELECT` queries are treated as SELECT (no "row(s) affected" message)
+
+### Removed
+
+- Unused, broken decimal-comma conversion of whole queries
+
 ## [v1.0.16] - 2026-11-30
 
 ### Added
 
-- Helper script `./app.sh` (`devel setup|start|stop|test|preview`, `live status|deploy`)
+- Helper script `./app.sh` (`devel setup|start|test|preview`, `live status|deploy`)
 - GitHub Actions CI: unit tests and build on every push to `main` and on pull requests (Node 26 LTS)
 - `app.sh` warns when Node is not an LTS release
 

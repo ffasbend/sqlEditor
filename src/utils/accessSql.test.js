@@ -1,0 +1,497 @@
+// src/utils/accessSql.test.js
+// Unit tests for the MS Access → SQLite translation in accessSql.js.
+// Text-level tests check the converted SQL; the "on SQLite" tests run Access
+// queries against a real sample database and compare them with plain SQLite SQL.
+import { describe, it, expect, beforeAll } from 'vitest'
+import initSqlJs from 'sql.js'
+import dbs from './dbs'
+import {
+  AccessSqlError,
+  tokenize,
+  stripComments,
+  isSingleStatement,
+  isSelectQuery,
+  liveBlockReason,
+  parseAccessDate,
+  convertDateLiterals,
+  convertDoubleQuotedStrings,
+  accessPatternToGlob,
+  convertLikePatterns,
+  convertYesNo,
+  convertDateFunctions,
+  toSqlite,
+  findParameters,
+  formatParameterValue,
+  askParameters,
+  fillParameters,
+} from './accessSql.js'
+
+// ---------------------------------------------------------------------------
+// Tokenizer and comments
+// ---------------------------------------------------------------------------
+
+describe('tokenize', () => {
+  it.each([
+    "SELECT * FROM t WHERE a = 'x' AND b = \"y\" -- c\nORDER BY [Name] /* d */",
+    "SELECT 'it''s', \"say \"\"hi\"\"\" FROM t",
+    "SELECT 'unterminated",
+    'SELECT [unterminated',
+    '/* unterminated',
+    '',
+  ])('joins back to the input: %s', (sql) => {
+    expect(tokenize(sql).map((t) => t.text).join('')).toBe(sql)
+  })
+
+  it('recognises code, strings, names and comments', () => {
+    const types = tokenize("SELECT [A], 'b', \"c\" -- d\n/* e */").map((t) => t.type)
+    expect(types).toEqual(['code', 'bracket', 'code', 'string', 'code', 'dstring', 'code', 'comment', 'code', 'comment'])
+  })
+
+  it('keeps doubled quotes inside one string token', () => {
+    const tokens = tokenize("x = 'O''Brien' AND")
+    expect(tokens[1]).toEqual({ type: 'string', text: "'O''Brien'", closed: true })
+  })
+
+  it('marks unterminated literals as not closed', () => {
+    expect(tokenize("x = 'abc").at(-1).closed).toBe(false)
+  })
+})
+
+describe('stripComments', () => {
+  it('removes -- comments to the end of the line', () => {
+    expect(stripComments('SELECT 1 -- comment\nFROM t')).toBe('SELECT 1 \nFROM t')
+  })
+
+  it('removes a -- comment on the last line', () => {
+    expect(stripComments('SELECT 1 -- comment')).toBe('SELECT 1 ')
+  })
+
+  it('removes block comments', () => {
+    expect(stripComments('SELECT /* all */ * FROM t')).toBe('SELECT   * FROM t')
+  })
+
+  it('keeps -- inside text (bug: \'a--b\' was cut off)', () => {
+    expect(stripComments("SELECT * FROM t WHERE x = 'a--b'")).toBe("SELECT * FROM t WHERE x = 'a--b'")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Live updates
+// ---------------------------------------------------------------------------
+
+describe('isSingleStatement', () => {
+  it.each([
+    ['SELECT 1', true],
+    ['SELECT 1;', true],
+    ['SELECT 1;  \n', true],
+    ["SELECT 'a;b'", true],
+    ['SELECT 1 -- x; y', true],
+    ['SELECT 1; DELETE FROM t', false],
+    ['SELECT 1;SELECT 2;', false],
+  ])('%s → %s', (sql, expected) => {
+    expect(isSingleStatement(sql)).toBe(expected)
+  })
+})
+
+describe('isSelectQuery', () => {
+  it.each([
+    ['SELECT * FROM t', true],
+    ['  select * from t', true],
+    ['(SELECT 1) UNION (SELECT 2)', true],
+    ['-- comment\nSELECT 1', true],
+    ['WITH x AS (SELECT 1) SELECT * FROM x', true],
+    ['WITH x AS (SELECT 1) DELETE FROM t', false],
+    ['INSERT INTO t VALUES (1)', false],
+    ['UPDATE t SET a = 1', false],
+    ["DELETE FROM t WHERE a = 'SELECT'", false],
+  ])('%s → %s', (sql, expected) => {
+    expect(isSelectQuery(sql)).toBe(expected)
+  })
+})
+
+describe('liveBlockReason', () => {
+  const known = new Set(['client', 'nom'])
+
+  it('allows a single SELECT', () => {
+    expect(liveBlockReason('SELECT [Nom] FROM Client', known)).toBeNull()
+  })
+
+  it('allows an empty query', () => {
+    expect(liveBlockReason('  -- nothing yet\n', known)).toBeNull()
+  })
+
+  it('blocks a second statement (bug: typing "SELECT 1; DELETE FROM t" deleted all rows live)', () => {
+    expect(liveBlockReason('SELECT 1; DELETE FROM Client', known)).toBe('multiple-statements')
+  })
+
+  it('blocks data changes', () => {
+    expect(liveBlockReason('DELETE FROM Client', known)).toBe('not-select')
+  })
+
+  it('blocks parameter queries', () => {
+    expect(liveBlockReason('SELECT * FROM Client WHERE Nom = [Enter a name]', known)).toBe('parameters')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Date literals
+// ---------------------------------------------------------------------------
+
+describe('parseAccessDate', () => {
+  it.each([
+    ['#1/5/2023#', '2023-01-05'],
+    ['#01/05/2023#', '2023-01-05'],
+    ['#12-31-1999#', '1999-12-31'],
+    ['#2023-01-05#', '2023-01-05'],
+    ['#2023/1/5#', '2023-01-05'],
+    ['#1/1/49#', '2049-01-01'],
+    ['#1/1/50#', '1950-01-01'],
+    ['#1/1/5#', '2005-01-01'],
+    ['#2/29/2024#', '2024-02-29'],
+    ['#2/29/2000#', '2000-02-29'],
+    ['# 1/5/2023 #', '2023-01-05'],
+    ['#1/5/2023 10:30#', '2023-01-05 10:30:00'],
+    ['#1/5/2023 10:30:15#', '2023-01-05 10:30:15'],
+    ['#1/5/2023 2:30 PM#', '2023-01-05 14:30:00'],
+    ['#1/5/2023 12:00 AM#', '2023-01-05 00:00:00'],
+    ['#1/5/2023 12:00 pm#', '2023-01-05 12:00:00'],
+    ['#2023-01-05 23:59#', '2023-01-05 23:59:00'],
+    ['#14:30#', '14:30:00'],
+  ])('%s → %s', (literal, expected) => {
+    expect(parseAccessDate(literal)).toBe(expected)
+  })
+
+  it.each([
+    ['#13/1/2023#', /month 13 does not exist/],
+    ['#0/1/2023#', /month 0 does not exist/],
+    ['#1/32/2023#', /day 32 does not exist/],
+    ['#2/29/2023#', /day 29 does not exist in month 2 of 2023/],
+    ['#2/29/1900#', /day 29 does not exist/],
+    ['#4/31/2023#', /day 31 does not exist/],
+    ['#13/40/2023#', /month 13/],
+    ['#1/1/123#', /1, 2 or 4 digits/],
+    ['#hello#', /not a date/],
+    ['##', /empty/],
+    ['#1/5/2023 25:00#', /not a valid time/],
+    ['#1/5/2023 10:60#', /not a valid time/],
+    ['#1/5/2023 13:00 PM#', /1–12/],
+  ])('%s is rejected', (literal, message) => {
+    expect(() => parseAccessDate(literal)).toThrow(AccessSqlError)
+    expect(() => parseAccessDate(literal)).toThrow(message)
+  })
+
+  it('shows the expected format in the error message', () => {
+    expect(() => parseAccessDate('#13/1/2023#')).toThrow(/#month\/day\/year#/)
+  })
+})
+
+describe('convertDateLiterals', () => {
+  it('replaces every literal in the query', () => {
+    expect(convertDateLiterals('d BETWEEN #1/1/2020# AND #2/1/2020#'))
+      .toBe("d BETWEEN '2020-01-01' AND '2020-02-01'")
+  })
+
+  it('leaves text that looks like a date alone (bug: \'#1/5/2023#\' broke the query)', () => {
+    expect(convertDateLiterals("WHERE name = '#1/5/2023#'")).toBe("WHERE name = '#1/5/2023#'")
+  })
+
+  it('leaves an unfinished literal alone while typing', () => {
+    expect(convertDateLiterals('WHERE d > #1/5/')).toBe('WHERE d > #1/5/')
+  })
+
+  it('throws for an invalid date', () => {
+    expect(() => convertDateLiterals('WHERE d = #13/40/2023#')).toThrow(AccessSqlError)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Text literals and LIKE
+// ---------------------------------------------------------------------------
+
+describe('convertDoubleQuotedStrings', () => {
+  it.each([
+    ['WHERE Nom = "Muller"', "WHERE Nom = 'Muller'"],
+    ['WHERE Nom = "O\'Brien"', "WHERE Nom = 'O''Brien'"],
+    ['WHERE x = "say ""hi"""', "WHERE x = 'say \"hi\"'"],
+    ["WHERE x = 'keep \"this\"'", "WHERE x = 'keep \"this\"'"],
+    ['WHERE x = "', 'WHERE x = "'],
+  ])('%s → %s', (sql, expected) => {
+    expect(convertDoubleQuotedStrings(sql)).toBe(expected)
+  })
+})
+
+describe('accessPatternToGlob', () => {
+  it.each([
+    ['A*', '[aA]*'],
+    ['?b', '?[bB]'],
+    ['Ann#', '[aA][nN][nN][0-9]'],
+    ['[A-C]*', '[A-Ca-c]*'],
+    ['[a-c]*', '[a-cA-C]*'],
+    ['[!A-C]*', '[^A-Ca-c]*'],
+    ['[0-9]', '[0-9]'],
+    ['[xy]', '[xXyY]'],
+    ['[*]', '[*]'],
+    ['[?]', '[?]'],
+    ['[#]', '[#]'],
+    ['50%', '50%'],
+    ['a_b', '[aA]_[bB]'],
+    ['é*', '[éÉ]*'],
+    ['[abc', '[[][aA][bB][cC]'],
+    ['a[]b', '[aA][bB]'],
+  ])('%s → %s', (pattern, glob) => {
+    expect(accessPatternToGlob(pattern)).toBe(glob)
+  })
+})
+
+describe('convertLikePatterns', () => {
+  it('turns LIKE into GLOB with a converted pattern', () => {
+    expect(convertLikePatterns("WHERE Nom LIKE 'A*'")).toBe("WHERE Nom GLOB '[aA]*'")
+  })
+
+  it('handles NOT LIKE and lowercase like', () => {
+    expect(convertLikePatterns("WHERE Nom not like '*x'")).toBe("WHERE Nom not GLOB '*[xX]'")
+  })
+
+  it('keeps escaped apostrophes (bug: \'O\'\'Br*\' was not converted)', () => {
+    expect(convertLikePatterns("WHERE Nom LIKE 'O''Br*'")).toBe("WHERE Nom GLOB '[oO]''[bB][rR]*'")
+  })
+
+  it('converts every LIKE in the query', () => {
+    expect(convertLikePatterns("a LIKE 'x*' OR b LIKE '?'")).toBe("a GLOB '[xX]*' OR b GLOB '?'")
+  })
+
+  it('leaves LIKE with a column on the right alone', () => {
+    expect(convertLikePatterns('WHERE a LIKE b')).toBe('WHERE a LIKE b')
+  })
+
+  it("leaves the word LIKE inside text alone", () => {
+    expect(convertLikePatterns("WHERE a = 'LIKE' AND b = 'x*'")).toBe("WHERE a = 'LIKE' AND b = 'x*'")
+  })
+})
+
+// ---------------------------------------------------------------------------
+// YES / NO and functions
+// ---------------------------------------------------------------------------
+
+describe('convertYesNo', () => {
+  it.each([
+    ['WHERE a = YES AND b = no', 'WHERE a = 1 AND b = 0'],
+    ['UPDATE t SET a = Yes', 'UPDATE t SET a = 1'],
+    ['INSERT INTO t VALUES (1, NO)', 'INSERT INTO t VALUES (1, 0)'],
+    ['JOIN t2 ON t1.flag = YES', 'JOIN t2 ON t1.flag = 1'],
+    ['SELECT CASE WHEN a = YES THEN 1 END', 'SELECT CASE WHEN a = 1 THEN 1 END'],
+    ['GROUP BY a HAVING MAX(b) = NO', 'GROUP BY a HAVING MAX(b) = 0'],
+  ])('%s → %s', (sql, expected) => {
+    expect(convertYesNo(sql)).toBe(expected)
+  })
+
+  it.each([
+    ["WHERE a = 'YES'"],
+    ['WHERE [No] = 7'],
+    ['WHERE t.No = 7'],
+    ['WHERE No.x = 7'],
+    ['SELECT NoTel, NoFax FROM Client'],
+    ['FOREIGN KEY (a) REFERENCES t (a) ON DELETE NO ACTION'],
+    ['SELECT YesNoField FROM t'],
+  ])('leaves %s alone', (sql) => {
+    expect(convertYesNo(sql)).toBe(sql)
+  })
+})
+
+describe('convertDateFunctions', () => {
+  it('converts YEAR, MONTH and DAY to integers', () => {
+    expect(convertDateFunctions('SELECT YEAR(d), month(d), Day(d) FROM t')).toBe(
+      "SELECT CAST(strftime('%Y', d) AS INTEGER), CAST(strftime('%m', d) AS INTEGER), CAST(strftime('%d', d) AS INTEGER) FROM t"
+    )
+  })
+
+  it('handles arguments with parentheses (bug: YEAR(MAX(d)) broke the query)', () => {
+    expect(convertDateFunctions('SELECT YEAR(MAX(d)) FROM t'))
+      .toBe("SELECT CAST(strftime('%Y', MAX(d)) AS INTEGER) FROM t")
+  })
+
+  it('handles nested calls', () => {
+    expect(convertDateFunctions('YEAR(MAX(MONTH(d)))'))
+      .toBe("CAST(strftime('%Y', MAX(CAST(strftime('%m', d) AS INTEGER))) AS INTEGER)")
+  })
+
+  it('handles a date literal as argument', () => {
+    expect(convertDateFunctions("YEAR('2023-01-05')")).toBe("CAST(strftime('%Y', '2023-01-05') AS INTEGER)")
+  })
+
+  it('ignores parentheses inside text in the argument', () => {
+    expect(convertDateFunctions("DAY(COALESCE(d, ':)'))")).toBe("CAST(strftime('%d', COALESCE(d, ':)')) AS INTEGER)")
+  })
+
+  it('converts NOW() to the local date and time', () => {
+    expect(convertDateFunctions('SELECT NOW()')).toBe("SELECT datetime('now', 'localtime')")
+  })
+
+  it.each([
+    ["WHERE name = 'Day(1)'"],
+    ['SELECT Year FROM t'],
+    ['SELECT birthday(x) FROM t'],
+    ['SELECT YEAR(d FROM t'],
+    ['SELECT [Year](x)'],
+  ])('leaves %s alone', (sql) => {
+    expect(convertDateFunctions(sql)).toBe(sql)
+  })
+})
+
+describe('toSqlite', () => {
+  it('applies all conversions', () => {
+    expect(toSqlite('SELECT YEAR(DateNaiss) FROM Client -- c\nWHERE Nom LIKE "M*" AND DateNaiss < #1/1/1980# AND BonClient = YES'))
+      .toBe("SELECT CAST(strftime('%Y', DateNaiss) AS INTEGER) FROM Client \nWHERE Nom GLOB '[mM]*' AND DateNaiss < '1980-01-01' AND BonClient = 1")
+  })
+
+  it('leaves plain SQLite queries unchanged', () => {
+    const sql = "SELECT Nom, COUNT(*) FROM Client WHERE Localité = 'Luxembourg' GROUP BY Nom ORDER BY 2 DESC"
+    expect(toSqlite(sql)).toBe(sql)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Parameter queries
+// ---------------------------------------------------------------------------
+
+describe('findParameters', () => {
+  const known = new Set(['client', 'nom', 'datenaiss'])
+
+  it('finds parameters in order, each name once', () => {
+    expect(findParameters('SELECT * FROM t WHERE a > [Min] AND a < [Max] OR b = [Min]', known))
+      .toEqual(['Min', 'Max'])
+  })
+
+  it('ignores table and column names, case-insensitive', () => {
+    expect(findParameters('SELECT [NOM] FROM [Client] WHERE [Nom] = [Name?]', known)).toEqual(['Name?'])
+  })
+
+  it('ignores aliases defined with AS, also where they are used later', () => {
+    expect(findParameters('SELECT Nom AS [Full name] FROM Client ORDER BY [Full name]', known)).toEqual([])
+    expect(findParameters('SELECT Nom AS  [x] FROM Client', known)).toEqual([])
+    expect(findParameters('SELECT YEAR(d) AS Yr FROM t ORDER BY [Yr]', known)).toEqual([])
+  })
+
+  it('ignores qualified names', () => {
+    expect(findParameters('SELECT [c].[x] FROM Client AS c', known)).toEqual([])
+  })
+
+  it('ignores [text] inside strings and comments (bug: it asked for a parameter)', () => {
+    expect(findParameters("SELECT * FROM Client WHERE Nom = '[test]' -- [note]", known)).toEqual([])
+  })
+})
+
+describe('formatParameterValue', () => {
+  it.each([
+    ['42', '42'],
+    ['-3', '-3'],
+    ['12.5', '12.5'],
+    ['12,5', '12.5'],
+    [' 7 ', '7'],
+    ['#1/5/2024#', "'2024-01-05'"],
+    ['1/5/2024', "'2024-01-05'"],
+    ['2024-01-05', "'2024-01-05'"],
+    ['1/5/2024 14:30', "'2024-01-05 14:30:00'"],
+    ['13/1/2024', "'13/1/2024'"],
+    ['Muller', "'Muller'"],
+    ["O'Brien", "'O''Brien'"],
+    ['', 'NULL'],
+    ['   ', 'NULL'],
+  ])('%s → %s', (input, expected) => {
+    expect(formatParameterValue(input)).toBe(expected)
+  })
+
+  it('rejects an invalid #date#', () => {
+    expect(() => formatParameterValue('#2/30/2024#')).toThrow(AccessSqlError)
+  })
+})
+
+describe('askParameters', () => {
+  it('asks once per name and formats the answers', () => {
+    const asked = []
+    const values = askParameters(['Min', 'Name'], (name) => {
+      asked.push(name)
+      return name === 'Min' ? '12,5' : "O'Brien"
+    })
+    expect(asked).toEqual(['Min', 'Name'])
+    expect(values).toEqual(new Map([['Min', '12.5'], ['Name', "'O''Brien'"]]))
+  })
+
+  it('returns null when the user cancels (todo: "Catch Cancel button")', () => {
+    const asked = []
+    const values = askParameters(['A', 'B'], (name) => (asked.push(name), null))
+    expect(values).toBeNull()
+    expect(asked).toEqual(['A']) // stops asking after a cancel
+  })
+})
+
+describe('fillParameters', () => {
+  it('replaces every occurrence and keeps names', () => {
+    const known = new Set(['prix'])
+    const values = new Map([['Min', '12.5']])
+    expect(fillParameters('SELECT [Prix] FROM t WHERE [Prix] > [Min] OR [Prix] = [Min]', values, known))
+      .toBe('SELECT [Prix] FROM t WHERE [Prix] > 12.5 OR [Prix] = 12.5')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// End to end on SQLite (sample database "Exercice 2 - Gestion des clients")
+// ---------------------------------------------------------------------------
+
+describe('on SQLite with the Client sample database', () => {
+  let db
+
+  beforeAll(async () => {
+    const SQL = await initSqlJs()
+    db = new SQL.Database()
+    db.run(dbs.find((d) => d.label.startsWith('Exercice 2')).value)
+  })
+
+  /** Runs a query and returns its rows (empty array if none). */
+  const rows = (sql) => db.exec(sql)[0]?.values ?? []
+
+  it.each([
+    ['date literal', 'SELECT Numéro FROM Client WHERE DateNaiss < #1/1/1980#',
+      "SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01'"],
+    ['ISO date literal', 'SELECT Numéro FROM Client WHERE DateNaiss >= #1980-01-01#',
+      "SELECT Numéro FROM Client WHERE DateNaiss >= '1980-01-01'"],
+    ['BETWEEN dates', 'SELECT Numéro FROM Client WHERE DateNaiss BETWEEN #1/1/1980# AND #12/31/1989#',
+      "SELECT Numéro FROM Client WHERE DateNaiss BETWEEN '1980-01-01' AND '1989-12-31'"],
+    ['YEAR in WHERE', 'SELECT Numéro FROM Client WHERE YEAR(DateNaiss) = 1986',
+      "SELECT Numéro FROM Client WHERE strftime('%Y', DateNaiss) = '1986'"],
+    ['MONTH in SELECT', 'SELECT Numéro, MONTH(DateNaiss) AS m FROM Client',
+      "SELECT Numéro, CAST(substr(DateNaiss, 6, 2) AS INTEGER) FROM Client"],
+    ['YEAR(MAX())', 'SELECT YEAR(MAX(DateNaiss)) FROM Client',
+      "SELECT CAST(substr(MAX(DateNaiss), 1, 4) AS INTEGER) FROM Client"],
+    ['LIKE with * (case-insensitive)', 'SELECT Numéro FROM Client WHERE Nom LIKE "m*"',
+      "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'"],
+    ['NOT LIKE', "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M*'",
+      "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M%'"],
+    ['LIKE with ?', "SELECT Numéro FROM Client WHERE Sexe LIKE '?'",
+      "SELECT Numéro FROM Client WHERE length(Sexe) = 1"],
+    ['LIKE with [A-C]', "SELECT Numéro FROM Client WHERE Nom LIKE '[A-C]*'",
+      "SELECT Numéro FROM Client WHERE upper(substr(Nom, 1, 1)) BETWEEN 'A' AND 'C'"],
+    ['LIKE with [!A-C]', "SELECT Numéro FROM Client WHERE Nom LIKE '[!A-C]*'",
+      "SELECT Numéro FROM Client WHERE NOT upper(substr(Nom, 1, 1)) BETWEEN 'A' AND 'C'"],
+    ['LIKE with # digit', "SELECT Numéro FROM Client WHERE Adresse LIKE '#*'",
+      "SELECT Numéro FROM Client WHERE substr(Adresse, 1, 1) BETWEEN '0' AND '9'"],
+    ['YES', 'SELECT Numéro FROM Client WHERE BonClient = YES',
+      'SELECT Numéro FROM Client WHERE BonClient = 1'],
+    ['NO with "…" text', 'SELECT Numéro FROM Client WHERE BonClient = NO AND Sexe = "F"',
+      "SELECT Numéro FROM Client WHERE BonClient = 0 AND Sexe = 'F'"],
+    ['YES in a JOIN … ON', 'SELECT a.Numéro FROM Client a JOIN Client b ON a.Numéro = b.Numéro AND b.BonClient = YES',
+      'SELECT a.Numéro FROM Client a JOIN Client b ON a.Numéro = b.Numéro AND b.BonClient = 1'],
+  ])('%s gives the same rows as plain SQLite', (_, accessSql, sqliteSql) => {
+    const expected = rows(sqliteSql)
+    expect(expected.length).toBeGreaterThan(0) // the case must actually match some rows
+    expect(rows(toSqlite(accessSql))).toEqual(expected)
+  })
+
+  it('runs a filled-in parameter query', () => {
+    const known = new Set(['client', 'nom', 'datenaiss', 'numéro'])
+    const sql = 'SELECT [Numéro] FROM Client WHERE DateNaiss < [Born before] AND Nom LIKE [Name pattern]'
+    const values = askParameters(findParameters(sql, known), (name) => (name === 'Born before' ? '1/1/1980' : 's*'))
+    expect(rows(toSqlite(fillParameters(sql, values, known))))
+      .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND Nom LIKE 's%'"))
+  })
+})
