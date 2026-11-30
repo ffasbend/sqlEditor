@@ -805,7 +805,7 @@
       return fn;
     }
     Event2.chain = chain;
-    const HaltChainable = Symbol("HaltChainable");
+    const HaltChainable = /* @__PURE__ */ Symbol("HaltChainable");
     class ChainableSynthesis {
       constructor() {
         this.steps = [];
@@ -5882,6 +5882,8 @@
               case 125:
                 chClass = hasOpenCurlyBracket ? 0 : 1;
                 break;
+              // The following three rules make it that ' or " or ` are allowed inside links
+              // only if the link is wrapped by some other quote character
               case 39:
               case 34:
               case 96:
@@ -12872,7 +12874,7 @@
   })(WorkspaceEdit || (WorkspaceEdit = {}));
   var TextEditChangeImpl = (
     /** @class */
-    function() {
+    (function() {
       function TextEditChangeImpl2(edits, changeAnnotations) {
         this.edits = edits;
         this.changeAnnotations = changeAnnotations;
@@ -12946,11 +12948,11 @@
         }
       };
       return TextEditChangeImpl2;
-    }()
+    })()
   );
   var ChangeAnnotations = (
     /** @class */
-    function() {
+    (function() {
       function ChangeAnnotations2(annotations) {
         this._annotations = annotations === void 0 ? /* @__PURE__ */ Object.create(null) : annotations;
         this._counter = 0;
@@ -12989,11 +12991,11 @@
         return this._counter.toString();
       };
       return ChangeAnnotations2;
-    }()
+    })()
   );
   var WorkspaceChange = (
     /** @class */
-    function() {
+    (function() {
       function WorkspaceChange2(workspaceEdit) {
         var _this = this;
         this._textEditChanges = /* @__PURE__ */ Object.create(null);
@@ -13156,7 +13158,7 @@
         }
       };
       return WorkspaceChange2;
-    }()
+    })()
   );
   var TextDocumentIdentifier;
   (function(TextDocumentIdentifier2) {
@@ -13599,7 +13601,7 @@
   })(TextDocument || (TextDocument = {}));
   var FullTextDocument = (
     /** @class */
-    function() {
+    (function() {
       function FullTextDocument3(uri, languageId, version, content) {
         this._uri = uri;
         this._languageId = languageId;
@@ -13701,7 +13703,7 @@
         configurable: true
       });
       return FullTextDocument3;
-    }()
+    })()
   );
   var Is;
   (function(Is2) {
@@ -14023,7 +14025,7 @@
   var localize22 = loadMessageBundle();
   var MultiLineStream = (
     /** @class */
-    function() {
+    (function() {
       function MultiLineStream2(source, position) {
         this.source = source;
         this.len = source.length;
@@ -14135,7 +14137,7 @@
         return this.position - posNow;
       };
       return MultiLineStream2;
-    }()
+    })()
   );
   var _BNG = "!".charCodeAt(0);
   var _MIN = "-".charCodeAt(0);
@@ -14473,7 +14475,7 @@
   }
   var Node2 = (
     /** @class */
-    function() {
+    (function() {
       function Node22(start, end, children, parent) {
         this.start = start;
         this.end = end;
@@ -14541,7 +14543,7 @@
         return this;
       };
       return Node22;
-    }()
+    })()
   );
   function parse(text) {
     var scanner = createScanner(text, void 0, void 0, true);
@@ -16934,7 +16936,7 @@
   }
   var HTMLDataProvider = (
     /** @class */
-    function() {
+    (function() {
       function HTMLDataProvider2(id, customData) {
         var _this = this;
         this.id = id;
@@ -17003,7 +17005,7 @@
         return values;
       };
       return HTMLDataProvider2;
-    }()
+    })()
   );
   function generateDocumentation(item, settings, doesSupportMarkdown) {
     if (settings === void 0) {
@@ -17143,7 +17145,7 @@
   };
   var PathCompletionParticipant = (
     /** @class */
-    function() {
+    (function() {
       function PathCompletionParticipant2(readDirectory) {
         this.readDirectory = readDirectory;
         this.atributeCompletions = [];
@@ -17226,7 +17228,7 @@
         });
       };
       return PathCompletionParticipant2;
-    }()
+    })()
   );
   var CharCode_dot = ".".charCodeAt(0);
   function stripQuotes(fullValue) {
@@ -17434,7 +17436,7 @@
   var localize3 = loadMessageBundle();
   var HTMLCompletion = (
     /** @class */
-    function() {
+    (function() {
       function HTMLCompletion2(lsOptions, dataManager) {
         this.lsOptions = lsOptions;
         this.dataManager = dataManager;
@@ -17998,7 +18000,7 @@
         return this.supportsMarkdown;
       };
       return HTMLCompletion2;
-    }()
+    })()
   );
   function isQuote(s) {
     return /^["']*$/.test(s);
@@ -18029,7 +18031,7 @@
   var localize4 = loadMessageBundle();
   var HTMLHover = (
     /** @class */
-    function() {
+    (function() {
       function HTMLHover2(lsOptions, dataManager) {
         this.lsOptions = lsOptions;
         this.dataManager = dataManager;
@@ -18282,7 +18284,7 @@
         return this.supportsMarkdown;
       };
       return HTMLHover2;
-    }()
+    })()
   );
   function trimQuotes(s) {
     if (s.length <= 1) {
@@ -21654,10 +21656,10 @@
       }, format: function(t3) {
         if (null === t3 || "object" != typeof t3)
           throw new TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof t3);
-        return function(t4, e3) {
+        return (function(t4, e3) {
           var r3 = e3.dir || e3.root, n2 = e3.base || (e3.name || "") + (e3.ext || "");
           return r3 ? r3 === e3.root ? r3 + n2 : r3 + "/" + n2 : n2;
-        }(0, t3);
+        })(0, t3);
       }, parse: function(t3) {
         e2(t3);
         var r3 = { root: "", dir: "", base: "", ext: "", name: "" };
@@ -21711,11 +21713,11 @@
             throw new Error('[UriError]: If a URI does not contain an authority component, then the path cannot begin with two slash characters ("//")');
         }
       }
-      var l = "", p = "/", g = /^(([^:/?#]+?):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/, d = function() {
+      var l = "", p = "/", g = /^(([^:/?#]+?):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/, d = (function() {
         function t3(t4, e3, r3, n2, o2, i2) {
-          void 0 === i2 && (i2 = false), "object" == typeof t4 ? (this.scheme = t4.scheme || l, this.authority = t4.authority || l, this.path = t4.path || l, this.query = t4.query || l, this.fragment = t4.fragment || l) : (this.scheme = /* @__PURE__ */ function(t5, e4) {
+          void 0 === i2 && (i2 = false), "object" == typeof t4 ? (this.scheme = t4.scheme || l, this.authority = t4.authority || l, this.path = t4.path || l, this.query = t4.query || l, this.fragment = t4.fragment || l) : (this.scheme = /* @__PURE__ */ (function(t5, e4) {
             return t5 || e4 ? t5 : "file";
-          }(t4, i2), this.authority = e3 || l, this.path = function(t5, e4) {
+          })(t4, i2), this.authority = e3 || l, this.path = (function(t5, e4) {
             switch (t5) {
               case "https":
               case "http":
@@ -21723,7 +21725,7 @@
                 e4 ? e4[0] !== p && (e4 = p + e4) : e4 = p;
             }
             return e4;
-          }(this.scheme, r3 || l), this.query = n2 || l, this.fragment = o2 || l, u(this, i2));
+          })(this.scheme, r3 || l), this.query = n2 || l, this.fragment = o2 || l, u(this, i2));
         }
         return t3.isUri = function(e3) {
           return e3 instanceof t3 || !!e3 && "string" == typeof e3.authority && "string" == typeof e3.fragment && "string" == typeof e3.path && "string" == typeof e3.query && "string" == typeof e3.scheme && "string" == typeof e3.fsPath && "function" == typeof e3.with && "function" == typeof e3.toString;
@@ -21761,7 +21763,7 @@
           }
           return e3;
         }, t3;
-      }(), v = n ? 1 : void 0, y = function(t3) {
+      })(), v = n ? 1 : void 0, y = (function(t3) {
         function e3() {
           var e4 = null !== t3 && t3.apply(this, arguments) || this;
           return e4._formatted = null, e4._fsPath = null, e4;
@@ -21774,7 +21776,7 @@
           var t4 = { $mid: 1 };
           return this._fsPath && (t4.fsPath = this._fsPath, t4._sep = v), this._formatted && (t4.external = this._formatted), this.path && (t4.path = this.path), this.scheme && (t4.scheme = this.scheme), this.authority && (t4.authority = this.authority), this.query && (t4.query = this.query), this.fragment && (t4.fragment = this.fragment), t4;
         }, e3;
-      }(d), m = ((a = {})[58] = "%3A", a[47] = "%2F", a[63] = "%3F", a[35] = "%23", a[91] = "%5B", a[93] = "%5D", a[64] = "%40", a[33] = "%21", a[36] = "%24", a[38] = "%26", a[39] = "%27", a[40] = "%28", a[41] = "%29", a[42] = "%2A", a[43] = "%2B", a[44] = "%2C", a[59] = "%3B", a[61] = "%3D", a[32] = "%20", a);
+      })(d), m = ((a = {})[58] = "%3A", a[47] = "%2F", a[63] = "%3F", a[35] = "%23", a[91] = "%5B", a[93] = "%5D", a[64] = "%40", a[33] = "%21", a[36] = "%24", a[38] = "%26", a[39] = "%27", a[40] = "%28", a[41] = "%29", a[42] = "%2A", a[43] = "%2B", a[44] = "%2C", a[59] = "%3B", a[61] = "%3D", a[32] = "%20", a);
       function b(t3, e3) {
         for (var r3 = void 0, n2 = -1, o2 = 0; o2 < t3.length; o2++) {
           var i2 = t3.charCodeAt(o2);
@@ -21839,7 +21841,7 @@
             !n2 && o2 in e3 || (n2 || (n2 = Array.prototype.slice.call(e3, 0, o2)), n2[o2] = e3[o2]);
         return t3.concat(n2 || Array.prototype.slice.call(e3));
       }, I = j.posix || j;
-      !function(t3) {
+      !(function(t3) {
         t3.joinPath = function(t4) {
           for (var e3 = [], r3 = 1; r3 < arguments.length; r3++)
             e3[r3 - 1] = arguments[r3];
@@ -21857,7 +21859,7 @@
         }, t3.extname = function(t4) {
           return I.extname(t4.path);
         };
-      }(P || (P = {}));
+      })(P || (P = {}));
     } }, e = {};
     function r(n) {
       if (e[n])
@@ -28453,7 +28455,7 @@
   };
   var HTMLDataManager = (
     /** @class */
-    function() {
+    (function() {
       function HTMLDataManager2(options) {
         this.dataProviders = [];
         this.setDataProviders(options.useDefaultDataProvider !== false, options.customDataProviders || []);
@@ -28470,7 +28472,7 @@
         return this.dataProviders;
       };
       return HTMLDataManager2;
-    }()
+    })()
   );
   var defaultLanguageServiceOptions = {};
   function getLanguageService(options) {

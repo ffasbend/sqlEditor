@@ -805,7 +805,7 @@
       return fn;
     }
     Event2.chain = chain;
-    const HaltChainable = Symbol("HaltChainable");
+    const HaltChainable = /* @__PURE__ */ Symbol("HaltChainable");
     class ChainableSynthesis {
       constructor() {
         this.steps = [];
@@ -5882,6 +5882,8 @@
               case 125:
                 chClass = hasOpenCurlyBracket ? 0 : 1;
                 break;
+              // The following three rules make it that ' or " or ` are allowed inside links
+              // only if the link is wrapped by some other quote character
               case 39:
               case 34:
               case 96:
@@ -78154,9 +78156,9 @@ ${lanes.join("\n")}
               const elem = getElaborationElementForJsxChild(child, childrenNameType, getInvalidTextualChildDiagnostic);
               if (elem) {
                 result = elaborateElementwise(
-                  function* () {
+                  (function* () {
                     yield elem;
-                  }(),
+                  })(),
                   source,
                   target,
                   relation,
@@ -156572,9 +156574,9 @@ ${lanes.join("\n")}
       "src/services/shims.ts"() {
         "use strict";
         init_ts4();
-        debugObjectHost = /* @__PURE__ */ function() {
+        debugObjectHost = /* @__PURE__ */ (function() {
           return this;
-        }();
+        })();
         ScriptSnapshotShimAdapter = class {
           constructor(scriptSnapshotShim) {
             this.scriptSnapshotShim = scriptSnapshotShim;
@@ -171242,7 +171244,7 @@ ${lanes.join("\n")}
                 return !!(symbol2.flags & 1920) && !((_a22 = symbol2.declarations) == null ? void 0 : _a22.every((d) => d.parent === node.parent));
               } : isRhsOfImportDeclaration ? (
                 // Any kind is allowed when dotting off namespace in internal import equals declaration
-                (symbol2) => isValidTypeAccess(symbol2) || isValidValueAccess(symbol2)
+                ((symbol2) => isValidTypeAccess(symbol2) || isValidValueAccess(symbol2))
               ) : isTypeLocation ? isValidTypeAccess : isValidValueAccess;
               for (const exportedSymbol of exportedSymbols) {
                 if (isValidAccess(exportedSymbol)) {

@@ -805,7 +805,7 @@
       return fn;
     }
     Event2.chain = chain;
-    const HaltChainable = Symbol("HaltChainable");
+    const HaltChainable = /* @__PURE__ */ Symbol("HaltChainable");
     class ChainableSynthesis {
       constructor() {
         this.steps = [];
@@ -5882,6 +5882,8 @@
               case 125:
                 chClass = hasOpenCurlyBracket ? 0 : 1;
                 break;
+              // The following three rules make it that ' or " or ` are allowed inside links
+              // only if the link is wrapped by some other quote character
               case 39:
               case 34:
               case 96:
@@ -13894,7 +13896,7 @@
   })(WorkspaceEdit || (WorkspaceEdit = {}));
   var TextEditChangeImpl = (
     /** @class */
-    function() {
+    (function() {
       function TextEditChangeImpl2(edits, changeAnnotations) {
         this.edits = edits;
         this.changeAnnotations = changeAnnotations;
@@ -13968,11 +13970,11 @@
         }
       };
       return TextEditChangeImpl2;
-    }()
+    })()
   );
   var ChangeAnnotations = (
     /** @class */
-    function() {
+    (function() {
       function ChangeAnnotations2(annotations) {
         this._annotations = annotations === void 0 ? /* @__PURE__ */ Object.create(null) : annotations;
         this._counter = 0;
@@ -14011,11 +14013,11 @@
         return this._counter.toString();
       };
       return ChangeAnnotations2;
-    }()
+    })()
   );
   var WorkspaceChange = (
     /** @class */
-    function() {
+    (function() {
       function WorkspaceChange2(workspaceEdit) {
         var _this = this;
         this._textEditChanges = /* @__PURE__ */ Object.create(null);
@@ -14178,7 +14180,7 @@
         }
       };
       return WorkspaceChange2;
-    }()
+    })()
   );
   var TextDocumentIdentifier;
   (function(TextDocumentIdentifier2) {
@@ -14621,7 +14623,7 @@
   })(TextDocument || (TextDocument = {}));
   var FullTextDocument = (
     /** @class */
-    function() {
+    (function() {
       function FullTextDocument3(uri, languageId, version, content) {
         this._uri = uri;
         this._languageId = languageId;
@@ -14723,7 +14725,7 @@
         configurable: true
       });
       return FullTextDocument3;
-    }()
+    })()
   );
   var Is;
   (function(Is2) {
@@ -15034,7 +15036,7 @@
   function loadMessageBundle(file) {
     return localize2;
   }
-  var __extends = /* @__PURE__ */ function() {
+  var __extends = /* @__PURE__ */ (function() {
     var extendStatics = function(d, b) {
       extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
         d2.__proto__ = b2;
@@ -15054,7 +15056,7 @@
       }
       d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
     };
-  }();
+  })();
   var localize22 = loadMessageBundle();
   var formats = {
     "color-hex": { errorMessage: localize22("colorHexFormatWarning", "Invalid color format. Use #RGB, #RGBA, #RRGGBB or #RRGGBBAA."), pattern: /^#([0-9A-Fa-f]{3,4}|([0-9A-Fa-f]{2}){3,4})$/ },
@@ -15068,7 +15070,7 @@
   };
   var ASTNodeImpl = (
     /** @class */
-    function() {
+    (function() {
       function ASTNodeImpl2(parent, offset, length) {
         if (length === void 0) {
           length = 0;
@@ -15088,11 +15090,11 @@
         return "type: " + this.type + " (" + this.offset + "/" + this.length + ")" + (this.parent ? " parent: {" + this.parent.toString() + "}" : "");
       };
       return ASTNodeImpl2;
-    }()
+    })()
   );
   var NullASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(NullASTNodeImpl2, _super);
       function NullASTNodeImpl2(parent, offset) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15101,11 +15103,11 @@
         return _this;
       }
       return NullASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var BooleanASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(BooleanASTNodeImpl2, _super);
       function BooleanASTNodeImpl2(parent, boolValue, offset) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15114,11 +15116,11 @@
         return _this;
       }
       return BooleanASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var ArrayASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(ArrayASTNodeImpl2, _super);
       function ArrayASTNodeImpl2(parent, offset) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15134,11 +15136,11 @@
         configurable: true
       });
       return ArrayASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var NumberASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(NumberASTNodeImpl2, _super);
       function NumberASTNodeImpl2(parent, offset) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15148,11 +15150,11 @@
         return _this;
       }
       return NumberASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var StringASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(StringASTNodeImpl2, _super);
       function StringASTNodeImpl2(parent, offset, length) {
         var _this = _super.call(this, parent, offset, length) || this;
@@ -15161,11 +15163,11 @@
         return _this;
       }
       return StringASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var PropertyASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(PropertyASTNodeImpl2, _super);
       function PropertyASTNodeImpl2(parent, offset, keyNode) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15182,11 +15184,11 @@
         configurable: true
       });
       return PropertyASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   var ObjectASTNodeImpl = (
     /** @class */
-    function(_super) {
+    (function(_super) {
       __extends(ObjectASTNodeImpl2, _super);
       function ObjectASTNodeImpl2(parent, offset) {
         var _this = _super.call(this, parent, offset) || this;
@@ -15202,7 +15204,7 @@
         configurable: true
       });
       return ObjectASTNodeImpl2;
-    }(ASTNodeImpl)
+    })(ASTNodeImpl)
   );
   function asSchema(schema2) {
     if (isBoolean(schema2)) {
@@ -15217,7 +15219,7 @@
   })(EnumMatch || (EnumMatch = {}));
   var SchemaCollector = (
     /** @class */
-    function() {
+    (function() {
       function SchemaCollector2(focusOffset, exclude) {
         if (focusOffset === void 0) {
           focusOffset = -1;
@@ -15239,11 +15241,11 @@
         return new SchemaCollector2(-1, this.exclude);
       };
       return SchemaCollector2;
-    }()
+    })()
   );
   var NoOpSchemaCollector = (
     /** @class */
-    function() {
+    (function() {
       function NoOpSchemaCollector2() {
       }
       Object.defineProperty(NoOpSchemaCollector2.prototype, "schemas", {
@@ -15265,11 +15267,11 @@
       };
       NoOpSchemaCollector2.instance = new NoOpSchemaCollector2();
       return NoOpSchemaCollector2;
-    }()
+    })()
   );
   var ValidationResult = (
     /** @class */
-    function() {
+    (function() {
       function ValidationResult2() {
         this.problems = [];
         this.propertiesMatches = 0;
@@ -15330,7 +15332,7 @@
         return this.propertiesMatches - other.propertiesMatches;
       };
       return ValidationResult2;
-    }()
+    })()
   );
   function newJSONDocument(root, diagnostics) {
     if (diagnostics === void 0) {
@@ -15352,7 +15354,7 @@
   }
   var JSONDocument = (
     /** @class */
-    function() {
+    (function() {
       function JSONDocument2(root, syntaxErrors, comments) {
         if (syntaxErrors === void 0) {
           syntaxErrors = [];
@@ -15414,7 +15416,7 @@
         return matchingSchemas.schemas;
       };
       return JSONDocument2;
-    }()
+    })()
   );
   function validate(n, schema2, validationResult, matchingSchemas) {
     if (!n || !matchingSchemas.include(n)) {
@@ -16332,7 +16334,7 @@
   var propertyCommitCharacters = [":"];
   var JSONCompletion = (
     /** @class */
-    function() {
+    (function() {
       function JSONCompletion2(schemaService, contributions, promiseConstructor, clientCapabilities) {
         if (contributions === void 0) {
           contributions = [];
@@ -17248,11 +17250,11 @@
         return this.supportsCommitCharacters;
       };
       return JSONCompletion2;
-    }()
+    })()
   );
   var JSONHover = (
     /** @class */
-    function() {
+    (function() {
       function JSONHover2(schemaService, contributions, promiseConstructor) {
         if (contributions === void 0) {
           contributions = [];
@@ -17344,7 +17346,7 @@
         });
       };
       return JSONHover2;
-    }()
+    })()
   );
   function toMarkdown(plain) {
     if (plain) {
@@ -17362,7 +17364,7 @@
   var localize4 = loadMessageBundle();
   var JSONValidation = (
     /** @class */
-    function() {
+    (function() {
       function JSONValidation2(jsonSchemaService, promiseConstructor) {
         this.jsonSchemaService = jsonSchemaService;
         this.promise = promiseConstructor;
@@ -17451,7 +17453,7 @@
         return { schemas: this.jsonSchemaService.getSchemaURIsForResource(textDocument.uri, jsonDocument) };
       };
       return JSONValidation2;
-    }()
+    })()
   );
   var idCounter = 0;
   function schemaAllowsComments(schemaRef) {
@@ -17561,7 +17563,7 @@
   }
   var JSONDocumentSymbols = (
     /** @class */
-    function() {
+    (function() {
       function JSONDocumentSymbols2(schemaService) {
         this.schemaService = schemaService;
       }
@@ -17818,7 +17820,7 @@
         return result;
       };
       return JSONDocumentSymbols2;
-    }()
+    })()
   );
   function getRange(document2, node) {
     return Range2.create(document2.positionAt(node.offset), document2.positionAt(node.offset + node.length));
@@ -18501,10 +18503,10 @@
       }, format: function(t3) {
         if (null === t3 || "object" != typeof t3)
           throw new TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof t3);
-        return function(t4, e3) {
+        return (function(t4, e3) {
           var r3 = e3.dir || e3.root, n2 = e3.base || (e3.name || "") + (e3.ext || "");
           return r3 ? r3 === e3.root ? r3 + n2 : r3 + "/" + n2 : n2;
-        }(0, t3);
+        })(0, t3);
       }, parse: function(t3) {
         e2(t3);
         var r3 = { root: "", dir: "", base: "", ext: "", name: "" };
@@ -18558,11 +18560,11 @@
             throw new Error('[UriError]: If a URI does not contain an authority component, then the path cannot begin with two slash characters ("//")');
         }
       }
-      var l = "", p = "/", g = /^(([^:/?#]+?):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/, d = function() {
+      var l = "", p = "/", g = /^(([^:/?#]+?):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/, d = (function() {
         function t3(t4, e3, r3, n2, o2, i2) {
-          void 0 === i2 && (i2 = false), "object" == typeof t4 ? (this.scheme = t4.scheme || l, this.authority = t4.authority || l, this.path = t4.path || l, this.query = t4.query || l, this.fragment = t4.fragment || l) : (this.scheme = /* @__PURE__ */ function(t5, e4) {
+          void 0 === i2 && (i2 = false), "object" == typeof t4 ? (this.scheme = t4.scheme || l, this.authority = t4.authority || l, this.path = t4.path || l, this.query = t4.query || l, this.fragment = t4.fragment || l) : (this.scheme = /* @__PURE__ */ (function(t5, e4) {
             return t5 || e4 ? t5 : "file";
-          }(t4, i2), this.authority = e3 || l, this.path = function(t5, e4) {
+          })(t4, i2), this.authority = e3 || l, this.path = (function(t5, e4) {
             switch (t5) {
               case "https":
               case "http":
@@ -18570,7 +18572,7 @@
                 e4 ? e4[0] !== p && (e4 = p + e4) : e4 = p;
             }
             return e4;
-          }(this.scheme, r3 || l), this.query = n2 || l, this.fragment = o2 || l, u(this, i2));
+          })(this.scheme, r3 || l), this.query = n2 || l, this.fragment = o2 || l, u(this, i2));
         }
         return t3.isUri = function(e3) {
           return e3 instanceof t3 || !!e3 && "string" == typeof e3.authority && "string" == typeof e3.fragment && "string" == typeof e3.path && "string" == typeof e3.query && "string" == typeof e3.scheme && "string" == typeof e3.fsPath && "function" == typeof e3.with && "function" == typeof e3.toString;
@@ -18608,7 +18610,7 @@
           }
           return e3;
         }, t3;
-      }(), v = n ? 1 : void 0, y = function(t3) {
+      })(), v = n ? 1 : void 0, y = (function(t3) {
         function e3() {
           var e4 = null !== t3 && t3.apply(this, arguments) || this;
           return e4._formatted = null, e4._fsPath = null, e4;
@@ -18621,7 +18623,7 @@
           var t4 = { $mid: 1 };
           return this._fsPath && (t4.fsPath = this._fsPath, t4._sep = v), this._formatted && (t4.external = this._formatted), this.path && (t4.path = this.path), this.scheme && (t4.scheme = this.scheme), this.authority && (t4.authority = this.authority), this.query && (t4.query = this.query), this.fragment && (t4.fragment = this.fragment), t4;
         }, e3;
-      }(d), m = ((a2 = {})[58] = "%3A", a2[47] = "%2F", a2[63] = "%3F", a2[35] = "%23", a2[91] = "%5B", a2[93] = "%5D", a2[64] = "%40", a2[33] = "%21", a2[36] = "%24", a2[38] = "%26", a2[39] = "%27", a2[40] = "%28", a2[41] = "%29", a2[42] = "%2A", a2[43] = "%2B", a2[44] = "%2C", a2[59] = "%3B", a2[61] = "%3D", a2[32] = "%20", a2);
+      })(d), m = ((a2 = {})[58] = "%3A", a2[47] = "%2F", a2[63] = "%3F", a2[35] = "%23", a2[91] = "%5B", a2[93] = "%5D", a2[64] = "%40", a2[33] = "%21", a2[36] = "%24", a2[38] = "%26", a2[39] = "%27", a2[40] = "%28", a2[41] = "%29", a2[42] = "%2A", a2[43] = "%2B", a2[44] = "%2C", a2[59] = "%3B", a2[61] = "%3D", a2[32] = "%20", a2);
       function b(t3, e3) {
         for (var r3 = void 0, n2 = -1, o2 = 0; o2 < t3.length; o2++) {
           var i2 = t3.charCodeAt(o2);
@@ -18686,7 +18688,7 @@
             !n2 && o2 in e3 || (n2 || (n2 = Array.prototype.slice.call(e3, 0, o2)), n2[o2] = e3[o2]);
         return t3.concat(n2 || Array.prototype.slice.call(e3));
       }, I = j.posix || j;
-      !function(t3) {
+      !(function(t3) {
         t3.joinPath = function(t4) {
           for (var e3 = [], r3 = 1; r3 < arguments.length; r3++)
             e3[r3 - 1] = arguments[r3];
@@ -18704,7 +18706,7 @@
         }, t3.extname = function(t4) {
           return I.extname(t4.path);
         };
-      }(P || (P = {}));
+      })(P || (P = {}));
     } }, e = {};
     function r(n) {
       if (e[n])
@@ -18814,7 +18816,7 @@
   var PATH_SEP = "/";
   var FilePatternAssociation = (
     /** @class */
-    function() {
+    (function() {
       function FilePatternAssociation2(pattern, uris) {
         this.globWrappers = [];
         try {
@@ -18855,11 +18857,11 @@
         return this.uris;
       };
       return FilePatternAssociation2;
-    }()
+    })()
   );
   var SchemaHandle = (
     /** @class */
-    function() {
+    (function() {
       function SchemaHandle2(service, uri, unresolvedSchemaContent) {
         this.service = service;
         this.uri = uri;
@@ -18893,11 +18895,11 @@
         return hasChanges;
       };
       return SchemaHandle2;
-    }()
+    })()
   );
   var UnresolvedSchema = (
     /** @class */
-    /* @__PURE__ */ function() {
+    /* @__PURE__ */ (function() {
       function UnresolvedSchema2(schema2, errors) {
         if (errors === void 0) {
           errors = [];
@@ -18906,11 +18908,11 @@
         this.errors = errors;
       }
       return UnresolvedSchema2;
-    }()
+    })()
   );
   var ResolvedSchema = (
     /** @class */
-    function() {
+    (function() {
       function ResolvedSchema2(schema2, errors) {
         if (errors === void 0) {
           errors = [];
@@ -18955,11 +18957,11 @@
         return void 0;
       };
       return ResolvedSchema2;
-    }()
+    })()
   );
   var JSONSchemaService = (
     /** @class */
-    function() {
+    (function() {
       function JSONSchemaService2(requestService, contextService, promiseConstructor) {
         this.contextService = contextService;
         this.requestService = requestService;
@@ -19373,7 +19375,7 @@
         });
       };
       return JSONSchemaService2;
-    }()
+    })()
   );
   var idCounter2 = 0;
   function normalizeId(id) {
