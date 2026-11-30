@@ -25,11 +25,12 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   the records of all tables.
 - **MS Access compatibility** ([src/utils/accessSql.js](../src/utils/accessSql.js)):
   `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
-  dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()` (local time);
+  dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()`, `DATE()`, `TIME()` (local time);
+  date arithmetic (date − date = days, date ± number = date, also with times);
   LIKE with Access `*` `?` `#` or SQL `%` `_` wildcards (not mixed), `[a-c]` `[!a-c]` `[^a-c]`
   (case-insensitive incl. accents; SQLite's like() replaced, query text unchanged); YES/NO; `[...]`
   parameter queries (asked once per name, Cancel stops the query); case-insensitive
-  queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, Date().
+  queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, DateAdd, DateSerial.
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
 - **Settings and logging**: settings drawer to turn log levels (success, error, info,
   debug) on or off; logs go to the browser console.
@@ -98,6 +99,12 @@ Classes in [src/classes/](../src/classes/):
 - LIKE wildcards: `*`/`%` any text, `?`/`_` one character, `#` one digit; a pattern
   may use the Access style (`*?#`) or the SQL style (`%_`), mixing raises an error;
   `[…]` content does not count (`[%]` = literal %). Before v1.1.0 `%`/`_` also worked.
+- Date arithmetic: every chain of `+`/`-` outside CREATE/ALTER/DROP is rewritten to
+  `coalesce(acc_calcN('ops', t1, …), original)`. The JS function computes only when an
+  operand is date text ('YYYY-MM-DD[ HH:MM[:SS]]' or 'HH:MM[:SS]') using Access serials
+  (days since 1899-12-30) and returns NULL otherwise, so SQLite keeps its own integer/real
+  rules (sql.js passes 10.0 to JS as 10). Operands are evaluated twice for non-date rows.
+  Chains of numbers only and chains of more than 16 terms are not rewritten.
 - YES/NO → 1/0 anywhere in code, except `t.No`, `[No]`, `NO ACTION`.
 - Parameter values: number (decimal comma allowed) → number, date (with or without #)
   → 'YYYY-MM-DD', empty → NULL, other → text with escaped apostrophes.
@@ -107,10 +114,10 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 212 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 285 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
-  date functions, parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
+  date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
 - No browser tests: the bundled wasm (sql.js 1.17.0) was verified in Node only.

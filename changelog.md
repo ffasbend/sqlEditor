@@ -13,6 +13,9 @@ All notable changes to this project will be documented in this file.
 - Impossible dates (e.g. `#13/40/2023#`) are reported as an error instead of returning no rows
 - Parameter queries: Cancel stops the query; each parameter is asked only once
 - `./app.sh devel stop` stops the dev / preview server
+- Date arithmetic as in MS Access: date − date gives days (`DATE() - EntréeService <= 15`),
+  date ± number gives a date (`DATE() - 15`, `#12/31/2024# + 1`); also with times
+- `DATE()` and `TIME()` (current local date / time)
 
 ### Changed
 

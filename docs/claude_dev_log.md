@@ -815,3 +815,68 @@ REFACTOR: evaluate LIKE with an Access-compatible like() instead of GLOB (v1.1.0
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Access date arithmetic, DATE() / TIME()
+
+### Context
+
+The user asked whether date arithmetic could be added. Course p. 92 (Exemple 2:
+`DATE()-EntréeService <= 15`, `EntréeService >= DATE()-15`) silently gave wrong results:
+SQLite stores dates as text, so `'2026-11-30' - '2026-11-15'` = 0. `DATE()` was SQLite's
+UTC date. The user chose option B (runtime) with `DATE()` in local time.
+
+### Analysis
+
+- Access: date − date = days, date ± number = date, number + date = date, fractions = time.
+- sql.js passes 10.0 to JavaScript as 10 and has no variadic functions (checked), so JS
+  cannot reproduce SQLite's integer/real arithmetic. Hence a fallback:
+  `coalesce(acc_calcN('ops', t1, …, tN), t1 op … tN)`; the JS function returns NULL unless
+  an operand is date text, and SQLite then computes the original expression.
+- A small expression scanner finds operands with SQLite precedence (`|| * / %` inside an
+  operand; comparisons, AND/OR, commas, keywords end it), handles names, t.c, t.*,
+  function calls with FILTER/OVER, (…), CASE … END and unary signs; anything it does not
+  understand is copied unchanged. CREATE/ALTER/DROP statements are skipped; number-only
+  chains are not rewritten.
+
+### Justification
+
+- Option A (column types from the schema) fails for aliases, subqueries and computed
+  columns; option B needs no schema and works for any expression.
+- Cost: non-date operands are evaluated twice (coalesce fallback); irrelevant for the
+  sample DBs.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.js` | `DATE()`/`TIME()` → local; new section: `parseDateValue`, `accessCalc`, `lexSql`, `ArithmeticRewriter`, `convertDateArithmetic`; `registerAccessFunctions` registers `acc_calc2…16`; `toSqlite` runs the rewrite last |
+| `src/utils/accessSql.test.js` | 73 new tests: serial parsing, Access semantics, rewrite text, parity with plain SQLite (values and typeof), UPDATE, Employé DB p. 92, concert times |
+| `src/components/SqlExercise.vue` | Help: DATE()/TIME(), date arithmetic |
+| `changelog.md` | v1.1.0 Added entries |
+| `docs/app_state.md` | Features, business rules, tests updated |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Tests: 285 tests, OK; build OK. All 258 course queries converted: 8 use + / −; the
+  SQL of each runs (3 code blocks contain trailing course prose and fail with and
+  without the rewrite).
+- Not included: DateDiff, DateAdd, DateSerial (later, with IIf, Nz, …).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: MS Access date arithmetic, DATE() and TIME() in local time (v1.1.0)
+
+- date - date gives days, date +/- number gives a date, also with times
+  (course p. 92: DATE()-EntréeService <= 15 now works)
+- + / - chains become coalesce(acc_calcN(...), original): JS computes only
+  for date values, otherwise SQLite keeps its own integer/real arithmetic
+- DATE() and TIME() return the local date / time instead of UTC
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

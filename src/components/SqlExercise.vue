@@ -123,7 +123,14 @@
       </li>
       <li>
         MS Access date functions <code>YEAR()</code>, <code>MONTH()</code>,
-        <code>DAY()</code> and <code>NOW()</code> are supported.
+        <code>DAY()</code>, <code>DATE()</code>, <code>TIME()</code> and <code>NOW()</code>
+        are supported (local time).
+      </li>
+      <li>
+        Date arithmetic works as in MS Access: date − date gives the number of days
+        (<code>DATE() - EntréeService &lt;= 15</code>), date ± number gives a date
+        (<code>EntréeService &gt;= DATE() - 15</code>, <code>#12/31/2024# + 1</code>).
+        A fraction of a day adds a time (<code>NOW() - 0.5</code> = 12 hours ago).
       </li>
       <li>
         MS Access parameter queries (<code>[...]</code>) are supported; each parameter

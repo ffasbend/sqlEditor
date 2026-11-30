@@ -21,6 +21,9 @@ import {
   checkLikePatterns,
   convertYesNo,
   convertDateFunctions,
+  parseDateValue,
+  accessCalc,
+  convertDateArithmetic,
   toSqlite,
   findParameters,
   formatParameterValue,
@@ -342,6 +345,14 @@ describe('convertDateFunctions', () => {
     expect(convertDateFunctions('SELECT NOW()')).toBe("SELECT datetime('now', 'localtime')")
   })
 
+  it('converts DATE() and TIME() to the local date and time (SQLite would use UTC)', () => {
+    expect(convertDateFunctions('SELECT Date(), TIME ( )')).toBe("SELECT date('now', 'localtime'), time('now', 'localtime')")
+  })
+
+  it('leaves date() and time() with arguments to SQLite', () => {
+    expect(convertDateFunctions("SELECT date(d, '+1 day'), time(t), t.Date()")).toBe("SELECT date(d, '+1 day'), time(t), t.Date()")
+  })
+
   it.each([
     ["WHERE name = 'Day(1)'"],
     ['SELECT Year FROM t'],
@@ -546,5 +557,191 @@ describe('on SQLite with the Client sample database', () => {
     const values = askParameters(findParameters(sql, known), (name) => (name === 'Born before' ? '1/1/1980' : 's*'))
     expect(rows(toSqlite(fillParameters(sql, values, known))))
       .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND lower(substr(Nom, 1, 1)) = 's'"))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Date arithmetic
+// ---------------------------------------------------------------------------
+
+describe('parseDateValue', () => {
+  it.each([
+    ['1899-12-30', 0, false],
+    ['1899-12-31', 1, false],
+    ['2026-11-30', 46356, false],
+    ['2026-11-30 12:00:00', 46356.5, true],
+    ['2026-11-30T06:00', 46356.25, true],
+    ['18:00:00', 0.75, true],
+    ['06:00', 0.25, true],
+  ])('%s → serial %s', (text, serial, hasTime) => {
+    const d = parseDateValue(text)
+    expect(d.serial).toBeCloseTo(serial, 9)
+    expect(d.hasTime).toBe(hasTime)
+  })
+
+  it.each([['2026-02-30'], ['2026-13-01'], ['25:00'], ['12'], ['abc'], [''], [46356], [null]])(
+    'returns null for %s', (value) => {
+      expect(parseDateValue(value)).toBeNull()
+    })
+})
+
+describe('accessCalc', () => {
+  it.each([
+    ['date - date = days', '-', ['2026-11-30', '2026-11-15'], 15],
+    ['date - earlier date = negative days', '-', ['2026-11-15', '2026-11-30'], -15],
+    ['date - number = date', '-', ['2026-11-30', 15], '2026-11-15'],
+    ['date + number = date', '+', ['2026-11-30', 2], '2026-12-02'],
+    ['number + date = date', '+', [31, '2026-11-30'], '2026-12-31'],
+    ['leap year', '+', ['2024-02-28', 1], '2024-02-29'],
+    ['across years', '-', ['2027-01-01', 1], '2026-12-31'],
+    ['fraction of a day gives a time', '+', ['2026-11-30', 0.5], '2026-11-30 12:00:00'],
+    ['date with time stays date and time', '-', ['2026-11-30 08:30:00', 1], '2026-11-29 08:30:00'],
+    ['datetime - datetime = fractional days', '-', ['2026-11-30 18:00:00', '2026-11-30 06:00:00'], 0.5],
+    ['time - time = fraction of a day', '-', ['21:00:00', '19:00:00'], 1 / 12],
+    ['time + time = time', '+', ['19:00:00', '02:30:00'], '21:30:00'],
+    ['numeric text counts as number', '+', ['2026-11-30', '3'], '2026-12-03'],
+    ['chain left to right', '-+', ['2026-11-30', '2026-11-15', 5], 20],
+    ['chain number + number + date', '++', [1, 2, '2026-11-30'], '2026-12-03'],
+  ])('%s', (_, ops, values, expected) => {
+    const result = accessCalc(ops, ...values)
+    if (typeof expected === 'number') expect(result).toBeCloseTo(expected, 9)
+    else expect(result).toBe(expected)
+  })
+
+  it.each([
+    ['no date: SQLite computes', '+', [1, 2]],
+    ['text that is no date', '-', ['abc', 1]],
+    ['NULL operand', '-', ['2026-11-30', null]],
+    ['NULL date', '+', [null, 1]],
+  ])('returns null: %s', (_, ops, values) => {
+    expect(accessCalc(ops, ...values)).toBeNull()
+  })
+})
+
+describe('convertDateArithmetic', () => {
+  it('rewrites a subtraction', () => {
+    expect(convertDateArithmetic('SELECT a - b FROM t'))
+      .toBe("SELECT coalesce(acc_calc2('-', a, b), a - b) FROM t")
+  })
+
+  it('keeps * / % || inside the operands', () => {
+    expect(convertDateArithmetic('SELECT a - b * 2 + c / 3 FROM t'))
+      .toBe("SELECT coalesce(acc_calc3('-+', a, b * 2, c / 3), a - b * 2 + c / 3) FROM t")
+  })
+
+  it('stops at comparisons, AND, commas and keywords', () => {
+    expect(convertDateArithmetic('WHERE d >= DATE()-15 AND x+1 < 3, y'))
+      .toBe("WHERE d >= coalesce(acc_calc2('-', DATE(), 15), DATE()-15) AND coalesce(acc_calc2('+', x, 1), x+1) < 3, y")
+  })
+
+  it('handles qualified names, function calls, unary minus and parentheses', () => {
+    expect(convertDateArithmetic('SELECT -(t.a - [b c].d) + max(x - 1)'))
+      .toBe("SELECT coalesce(acc_calc2('+', -(coalesce(acc_calc2('-', t.a, [b c].d), t.a - [b c].d)), max(coalesce(acc_calc2('-', x, 1), x - 1))), -(coalesce(acc_calc2('-', t.a, [b c].d), t.a - [b c].d)) + max(coalesce(acc_calc2('-', x, 1), x - 1)))")
+  })
+
+  it('handles CASE and window functions as operands', () => {
+    expect(convertDateArithmetic('SELECT CASE WHEN a THEN b END - SUM(x) OVER (ORDER BY y) FROM t'))
+      .toBe("SELECT coalesce(acc_calc2('-', CASE WHEN a THEN b END, SUM(x) OVER (ORDER BY y)), CASE WHEN a THEN b END - SUM(x) OVER (ORDER BY y)) FROM t")
+  })
+
+  it.each([
+    ['numbers only', 'SELECT 1 + 2 * (3 - 1) LIMIT 5 - 1'],
+    ['unary minus alone', 'SELECT -x FROM t'],
+    ['text containing operators', "SELECT 'a - b' FROM t"],
+    ['names containing a dash', 'SELECT [a-b] FROM t'],
+    ['SELECT *', 'SELECT * FROM t'],
+    ['COUNT(*)', 'SELECT COUNT(*) FROM t'],
+    ['an expression still being typed', 'SELECT a -'],
+    ['CREATE TABLE', 'CREATE TABLE t (a INTEGER CHECK (a - 1 > 0))'],
+  ])('leaves %s alone', (_, sql) => {
+    expect(convertDateArithmetic(sql)).toBe(sql)
+  })
+
+  it('rewrites the statements after a CREATE TABLE', () => {
+    expect(convertDateArithmetic('CREATE TABLE t (a DEFAULT (1 + x)); SELECT a - 1 FROM t'))
+      .toBe("CREATE TABLE t (a DEFAULT (1 + x)); SELECT coalesce(acc_calc2('-', a, 1), a - 1) FROM t")
+  })
+})
+
+describe('date arithmetic on SQLite', () => {
+  let db
+
+  beforeAll(async () => {
+    const SQL = await initSqlJs()
+    db = registerAccessFunctions(new SQL.Database())
+    db.run(dbs.find((d) => d.label.includes('Employé')).value)
+    db.run(dbs.find((d) => d.label.startsWith('Exercice 3')).value)
+    db.run('CREATE TABLE Nums (i INTEGER, r REAL, t TEXT); ' +
+      "INSERT INTO Nums VALUES (7, 10.0, '12'), (-3, 2.5, 'abc'), (NULL, NULL, NULL), (0, 0.1, '1e2')")
+  })
+
+  /** Runs a query and returns its rows (empty array if none). */
+  const rows = (sql) => db.exec(sql)[0]?.values ?? []
+
+  it.each([
+    ['(r + 1) / 4'],
+    ['i + 1 - r'],
+    ['i - -r * 2'],
+    ['t + 1'],
+    ['t - i'],
+    ['i + NULL'],
+    ["'x' || i + 1"],
+    ['i * 2 + 3 % 2 - r / 2'],
+    ['(i + 1) / 2'],
+    ['CAST(i AS REAL) + 1'],
+    ['CASE WHEN i > 0 THEN i ELSE r END - 1'],
+    ['(SELECT MAX(i) FROM Nums) - i'],
+    ['SUM(i) OVER (ORDER BY r) - 1'],
+    ['9007199254740 + i'],
+  ])('ordinary arithmetic %s gives the same values and types as SQLite', (expr) => {
+    const plain = `SELECT ${expr}, typeof(${expr}) FROM Nums ORDER BY rowid`
+    expect(rows(toSqlite(plain))).toEqual(rows(plain))
+  })
+
+  it('aggregates and GROUP BY expressions still work', () => {
+    const plain = 'SELECT i + 1, COUNT(*) - 1 FROM Nums GROUP BY i + 1 ORDER BY 1'
+    expect(rows(toSqlite(plain))).toEqual(rows(plain))
+  })
+
+  it('UPDATE with arithmetic works', () => {
+    db.run(toSqlite('UPDATE Nums SET i = i + 1 WHERE r = 10'))
+    expect(rows('SELECT i FROM Nums WHERE r = 10')).toEqual([[8]])
+  })
+
+  // Course p. 92, Exemple 2, with a fixed "today" instead of DATE()
+  it('date - column = days (employees hired at most 15 days ago)', () => {
+    const access = 'SELECT Numéro FROM Employé WHERE #11/30/2026# - EntréeService <= 15 ORDER BY Numéro'
+    const plain = "SELECT Numéro FROM Employé WHERE julianday('2026-11-30') - julianday(EntréeService) <= 15 ORDER BY Numéro"
+    expect(rows(toSqlite(access))).toEqual(rows(plain))
+  })
+
+  it('column >= date - number (the same, the other way round)', () => {
+    const access = 'SELECT Numéro FROM Employé WHERE EntréeService >= #11/30/2026# - 15 ORDER BY Numéro'
+    const plain = "SELECT Numéro FROM Employé WHERE EntréeService >= date('2026-11-30', '-15 days') ORDER BY Numéro"
+    expect(rows(toSqlite(access))).toEqual(rows(plain))
+  })
+
+  it('DATE() - column gives whole days', () => {
+    const [[access, plain]] = rows(toSqlite(
+      "SELECT DATE() - EntréeService, julianday(date('now', 'localtime')) - julianday(EntréeService) FROM Employé LIMIT 1"))
+    expect(access).toBe(plain)
+    expect(Number.isInteger(access)).toBe(true)
+  })
+
+  it('date + number and number + date give dates', () => {
+    expect(rows(toSqlite("SELECT #11/30/2026# + 2, 31 + #11/30/2026#, #2/28/2024# + 1"))).toEqual([['2026-12-02', '2026-12-31', '2024-02-29']])
+  })
+
+  it('NOW() - 0.5 gives date and time', () => {
+    const [[value]] = rows(toSqlite('SELECT NOW() - 0.5'))
+    expect(value).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+  })
+
+  it('time - time gives a fraction of a day (concert length)', () => {
+    expect(rows(toSqlite("SELECT (#23:00# - Début) * 24 FROM Concert WHERE Début = '19:00:00' LIMIT 1"))).toEqual([[4]])
+  })
+
+  it('NULL dates give NULL', () => {
+    expect(rows(toSqlite('SELECT r - #1/1/2020# FROM Nums WHERE r IS NULL'))).toEqual([[null]])
   })
 })

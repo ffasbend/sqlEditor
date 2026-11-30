@@ -14,7 +14,9 @@
 // - LIKE: SQLite's like() is replaced (registerAccessFunctions), so LIKE keeps its
 //   text but follows Access rules: MS Access * ? # or SQL % _ wildcards (not mixed
 //   in one pattern), [a-c], [!a-c] / [^a-c], case-insensitive also for accents
-// - YEAR(), MONTH(), DAY() (also nested, e.g. YEAR(MAX(d))), NOW()
+// - YEAR(), MONTH(), DAY() (also nested, e.g. YEAR(MAX(d))), NOW(), DATE(), TIME()
+//   (local time)
+// - date arithmetic: date - date = days, date ± number = date (convertDateArithmetic)
 // - YES / NO → 1 / 0
 // - [Parameter] prompts: detection, value formatting, filling in
 // Not supported yet: IIf, Nz, Left/Mid/Len, UCase/LCase, & concatenation, DateDiff, …
@@ -410,6 +412,14 @@ export const accessLike = (pattern, value) => {
  */
 export const registerAccessFunctions = (db) => {
   db.create_function('like', (pattern, value) => accessLike(pattern, value));
+  // acc_calc2 … acc_calc16 for date arithmetic (see convertDateArithmetic()).
+  // sql.js has no variadic functions and replaces a function registered twice
+  // under one name, so there is one name per number of values.
+  for (let n = 2; n <= MAX_CHAIN_TERMS; n++) {
+    const fn = (ops, ...values) => accessCalc(ops, ...values);
+    Object.defineProperty(fn, 'length', { value: n + 1 }); // sql.js uses length as nArg
+    db.create_function(`acc_calc${n}`, fn);
+  }
   return db;
 };
 
@@ -457,8 +467,8 @@ export const convertYesNo = (sql) =>
 const DATE_PARTS = { YEAR: '%Y', MONTH: '%m', DAY: '%d' };
 
 /**
- * Converts YEAR(x), MONTH(x), DAY(x) to CAST(strftime(…, x) AS INTEGER) and NOW()
- * to the local date and time. Arguments may contain parentheses (YEAR(MAX(d))).
+ * Converts YEAR(x), MONTH(x), DAY(x) to CAST(strftime(…, x) AS INTEGER) and NOW(),
+ * DATE(), TIME() to the local date and time. Arguments may contain parentheses (YEAR(MAX(d))).
  * Calls without a closing parenthesis (still being typed) are left unchanged.
  * @param {string} sql - The SQL query.
  * @returns {string} The converted query.
@@ -488,18 +498,410 @@ export const convertDateFunctions = (sql) => {
     if (!replaced) break;
   }
 
+  // NOW(), DATE() and TIME() without arguments: the current local date/time (SQLite's
+  // date('now') would be UTC). date(x) and time(x) with arguments stay SQLite calls.
+  const NO_ARG_CALLS = { NOW: "datetime('now', 'localtime')", DATE: "date('now', 'localtime')", TIME: "time('now', 'localtime')" };
   const mask = maskNonCode(result);
-  const nowCalls = [...mask.matchAll(/\bNOW\s*\(\s*\)/gi)].reverse();
-  for (const m of nowCalls) {
-    result = `${result.slice(0, m.index)}datetime('now', 'localtime')${result.slice(m.index + m[0].length)}`;
+  const calls = [...mask.matchAll(/(?<![.\w])\b(NOW|DATE|TIME)\s*\(\s*\)/gi)].reverse();
+  for (const m of calls) {
+    result = `${result.slice(0, m.index)}${NO_ARG_CALLS[m[1].toUpperCase()]}${result.slice(m.index + m[0].length)}`;
   }
   return result;
 };
 
+// ---------------------------------------------------------------------------
+// Date arithmetic
+// ---------------------------------------------------------------------------
+//
+// In Access a date is a number (days since 12/30/1899, the time as a fraction), so
+// DATE() - EntréeService gives days and DATE() - 15 gives a date. SQLite stores dates
+// as text: '2026-11-30' - 15 would compute 2026 - 15. Every chain of + and - is
+// therefore rewritten as
+//   coalesce(acc_calcN('-+', t1, t2, t3), t1 - t2 + t3)
+// acc_calcN (registerAccessFunctions) looks at the values while the query runs: if
+// one of them is a date it computes like Access, otherwise it returns NULL and SQLite
+// computes the original expression. The fallback is needed because sql.js passes
+// 10.0 to JavaScript as 10, so JavaScript cannot reproduce SQLite's integer/real rules.
+
+/** Most terms in one rewritten + / - chain (one function per term count). */
+const MAX_CHAIN_TERMS = 16;
+
+const DATE_TEXT = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/;
+const TIME_TEXT = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
+const MS_PER_DAY = 86400000;
+
+/**
+ * Returns the UTC milliseconds of a date and time (also for years 0–99, which
+ * Date.UTC would map to 1900–1999).
+ */
+const utcMs = (year, month, day, hour = 0, minute = 0, second = 0) => {
+  const d = new Date(0);
+  d.setUTCFullYear(year, month - 1, day);
+  d.setUTCHours(hour, minute, second, 0);
+  return d.getTime();
+};
+
+/** Day 0 of Access dates: 12/30/1899 (a time alone is a time on that day). */
+const ACCESS_EPOCH_MS = utcMs(1899, 12, 30);
+
+/**
+ * Recognizes a date/time value as SQLite stores it: 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM[:SS]'
+ * (also with T) or a time alone 'HH:MM[:SS]'.
+ * @param {*} value - A value passed from SQLite.
+ * @returns {{serial: number, hasTime: boolean, timeOnly: boolean}|null} The Access
+ *   serial number (days since 12/30/1899, time as fraction), or null if not a date.
+ */
+export const parseDateValue = (value) => {
+  if (typeof value !== 'string') return null;
+  const v = value.trim();
+  let m = DATE_TEXT.exec(v);
+  if (m) {
+    const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const [hour, minute, second] = [Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)];
+    if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
+    if (hour > 23 || minute > 59 || second > 59) return null;
+    const ms = utcMs(year, month, day, hour, minute, second);
+    return { serial: (ms - ACCESS_EPOCH_MS) / MS_PER_DAY, hasTime: m[4] !== undefined, timeOnly: false };
+  }
+  m = TIME_TEXT.exec(v);
+  if (m) {
+    const [hour, minute, second] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+    if (hour > 23 || minute > 59 || second > 59) return null;
+    return { serial: (hour * 3600 + minute * 60 + second) / 86400, hasTime: true, timeOnly: true };
+  }
+  return null;
+};
+
+/**
+ * Formats an Access serial number as SQLite date text.
+ * @param {number} serial - Days since 12/30/1899, time as fraction.
+ * @param {boolean} withTime - Always include the time.
+ * @param {boolean} timeOnly - Only the time when the date part is day 0.
+ * @returns {string} 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS'.
+ */
+const formatSerial = (serial, withTime, timeOnly) => {
+  const seconds = Math.round(serial * 86400); // round away float noise (0.1 day …)
+  const d = new Date(ACCESS_EPOCH_MS + seconds * 1000);
+  const time = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
+  if (timeOnly && seconds >= 0 && seconds < 86400) return time;
+  const date = `${String(d.getUTCFullYear()).padStart(4, '0')}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+  return withTime || seconds % 86400 !== 0 ? `${date} ${time}` : date;
+};
+
+/**
+ * Converts a non-date value to a number like SQLite does in arithmetic:
+ * numbers stay, text uses its leading number ('12abc' → 12, 'abc' → 0).
+ */
+const toNumber = (value) => {
+  if (typeof value === 'number') return value;
+  const m = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(String(value));
+  return m ? Number(m[0]) : 0;
+};
+
+/**
+ * Computes a chain of + and - like Access when at least one value is a date.
+ * Left to right: date - date → days (number), date ± number → date,
+ * number + date → date, date + date → date (serials added, as in Access).
+ * A date result includes the time when an operand had one or the result has a
+ * fraction of a day; a time alone ('14:30:00') ± time stays a time.
+ * @param {string} ops - The operators between the values, e.g. '-+'.
+ * @param {...*} values - The values from SQLite (one more than operators).
+ * @returns {string|number|null} The result, or null when a value is NULL or no
+ *   value is a date (SQLite then computes the expression itself).
+ */
+export const accessCalc = (ops, ...values) => {
+  if (values.some((v) => v === null || v === undefined)) return null;
+  const items = values.map((v) => {
+    const date = parseDateValue(v);
+    return date ? { ...date, isDate: true } : { serial: toNumber(v), isDate: false, hasTime: false, timeOnly: false };
+  });
+  const dates = items.filter((item) => item.isDate);
+  if (dates.length === 0) return null;
+
+  let { serial, isDate } = items[0];
+  for (let k = 1; k < items.length; k++) {
+    const b = items[k];
+    if (ops[k - 1] === '+') {
+      serial += b.serial;
+      isDate = isDate || b.isDate;
+    } else {
+      serial -= b.serial;
+      isDate = isDate && !b.isDate; // date - date = days
+    }
+  }
+  if (!isDate) {
+    // Dates have whole seconds: round to them, so 4 hours is exactly 1/6 day.
+    return Math.round(serial * 86400) / 86400;
+  }
+  return formatSerial(serial, dates.some((d) => d.hasTime), dates.every((d) => d.timeOnly));
+};
+
+// --- Expression scanner for the rewrite -------------------------------------
+
+/** Keywords that end an operand (they are never a value or a function name). */
+const KEYWORDS = new Set(`
+  ABORT ACTION ADD ALL ALTER ALWAYS AND AS ASC BETWEEN BY CASCADE CASE CHECK COLLATE
+  COLUMN CONFLICT CONSTRAINT CREATE CROSS CURRENT DEFAULT DELETE DESC DISTINCT DO
+  DROP ELSE END ESCAPE EXCEPT EXCLUDE EXISTS FAIL FILTER FIRST FOLLOWING FOR FOREIGN
+  FROM FULL GLOB GROUP GROUPS HAVING IF IGNORE IN INDEX INNER INSERT INTERSECT INTO
+  IS ISNULL JOIN KEY LAST LEFT LIKE LIMIT MATCH NATURAL NO NOT NOTHING NOTNULL NULLS
+  OF OFFSET ON OR ORDER OTHERS OUTER OVER PARTITION PRECEDING PRIMARY RANGE RECURSIVE
+  REFERENCES REGEXP REPLACE RESTRICT RETURNING RIGHT ROLLBACK ROW ROWS SELECT SET
+  TABLE TEMP THEN TIES TO TOP TRIGGER UNBOUNDED UNION UNIQUE UPDATE USING VALUES
+  VIEW WHEN WHERE WINDOW WITH WITHOUT
+`.trim().split(/\s+/));
+
+/** Keywords that are also function names when followed by "(". */
+const CALL_KEYWORDS = new Set(['CAST', 'REPLACE', 'LEFT', 'RIGHT']);
+
+/** Splits plain code into whitespace, numbers, names, operators and punctuation. */
+const CODE_LEX = /\s+|0[xX][0-9a-fA-F]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|[\p{L}_$][\p{L}\p{N}_$]*|`[^`]*`?|\|\||->>|->|<=|>=|<>|!=|==|<<|>>|[^]/gu;
+
+/**
+ * @typedef {object} LexToken
+ * @property {'ws'|'num'|'ident'|'name'|'str'|'op'} kind - name: [x], `x` or "x";
+ *   str: '…'; op: operators and punctuation.
+ * @property {string} text - Source text.
+ */
+
+/**
+ * Splits a query into scanner tokens (strings and [names] stay one token).
+ * @param {string} sql - The SQL query (comments already removed).
+ * @returns {LexToken[]} The tokens.
+ */
+const lexSql = (sql) => {
+  const out = [];
+  for (const t of tokenize(sql)) {
+    if (t.type === 'string') out.push({ kind: 'str', text: t.text });
+    else if (t.type === 'bracket' || t.type === 'dstring') out.push({ kind: 'name', text: t.text });
+    else if (t.type === 'comment') out.push({ kind: 'ws', text: t.text });
+    else {
+      for (const [text] of t.text.matchAll(CODE_LEX)) {
+        const kind = /^\s/.test(text) ? 'ws'
+          : /^(\d|\.\d)/.test(text) ? 'num'
+          : /^[\p{L}_$]/u.test(text) ? 'ident'
+          : text.startsWith('`') ? 'name'
+          : 'op';
+        out.push({ kind, text });
+      }
+    }
+  }
+  return out;
+};
+
+/**
+ * Rewrites the + / - chains of a token list (see the section comment).
+ * Precedence as in SQLite: || * / % bind tighter than + -, which bind tighter than
+ * comparisons, AND, OR, commas and keywords. Anything the scanner does not
+ * understand is copied unchanged.
+ */
+class ArithmeticRewriter {
+  /** @param {LexToken[]} tokens - The tokens of the whole query. */
+  constructor(tokens) {
+    this.T = tokens;
+  }
+
+  /** Source text of tokens [a, b). */
+  raw(a, b) {
+    return this.T.slice(a, b).map((t) => t.text).join('');
+  }
+
+  /** Index of the first non-whitespace token at or after i (hi if none). */
+  skipWs(i, hi) {
+    while (i < hi && this.T[i].kind === 'ws') i++;
+    return i;
+  }
+
+  /** Index of the ")" matching the "(" at i, or -1. */
+  matchParen(i, hi) {
+    let depth = 0;
+    for (let j = i; j < hi; j++) {
+      if (this.T[j].kind !== 'op') continue;
+      if (this.T[j].text === '(') depth++;
+      else if (this.T[j].text === ')' && --depth === 0) return j;
+    }
+    return -1;
+  }
+
+  /** Index of the END matching the CASE at i, or -1. */
+  matchEnd(i, hi) {
+    let depth = 0;
+    for (let j = i; j < hi; j++) {
+      if (this.T[j].kind !== 'ident') continue;
+      const up = this.T[j].text.toUpperCase();
+      if (up === 'CASE') depth++;
+      else if (up === 'END' && --depth === 0) return j;
+    }
+    return -1;
+  }
+
+  /**
+   * Reads a value: number, text, name (also t.c, t.*), function call (with
+   * FILTER/OVER), (…) or CASE … END. Inner expressions are rewritten.
+   * @returns {{end: number, text: string}|null} null if no value starts at k.
+   */
+  readPrimary(k, hi) {
+    const t = this.T[k];
+    if (!t || k >= hi) return null;
+    if (t.kind === 'num' || t.kind === 'str') return { end: k + 1, text: t.text };
+    if (t.kind === 'op' && t.text === '(') {
+      const c = this.matchParen(k, hi);
+      return c < 0 ? null : { end: c + 1, text: `(${this.rewrite(k + 1, c)})` };
+    }
+    if (t.kind !== 'ident' && t.kind !== 'name') return null;
+    const upper = t.kind === 'ident' ? t.text.toUpperCase() : '';
+    if (upper === 'CASE') {
+      const e = this.matchEnd(k, hi);
+      return e < 0 ? null : { end: e + 1, text: `${t.text}${this.rewrite(k + 1, e)}${this.T[e].text}` };
+    }
+    const n = this.skipWs(k + 1, hi);
+    const isCall = n < hi && this.T[n].text === '(' && (!KEYWORDS.has(upper) || CALL_KEYWORDS.has(upper));
+    if (isCall) {
+      const c = this.matchParen(n, hi);
+      if (c < 0) return null;
+      let text = `${t.text}${this.raw(k + 1, n)}(${this.rewrite(n + 1, c)})`;
+      let end = c + 1;
+      // Aggregate/window suffixes belong to the call: SUM(x) FILTER (…) OVER (…).
+      for (;;) {
+        const w = this.skipWs(end, hi);
+        const up = w < hi && this.T[w].kind === 'ident' ? this.T[w].text.toUpperCase() : '';
+        if (up !== 'FILTER' && up !== 'OVER') break;
+        const p = this.skipWs(w + 1, hi);
+        if (p < hi && this.T[p].text === '(') {
+          const c2 = this.matchParen(p, hi);
+          if (c2 < 0) return null;
+          text += `${this.raw(end, p)}(${this.rewrite(p + 1, c2)})`;
+          end = c2 + 1;
+        } else if (up === 'OVER' && p < hi && ['ident', 'name'].includes(this.T[p].kind)) {
+          text += this.raw(end, p + 1); // OVER window_name
+          end = p + 1;
+        } else {
+          return null;
+        }
+      }
+      return { end, text };
+    }
+    if (KEYWORDS.has(upper) || upper === 'CAST') return null; // a keyword, not a value
+    // Qualified name: t.c, [t].[c], t.*
+    let end = k + 1;
+    for (;;) {
+      const d = this.skipWs(end, hi);
+      if (d >= hi || this.T[d].text !== '.') break;
+      const m = this.skipWs(d + 1, hi);
+      if (m >= hi || !(['ident', 'name'].includes(this.T[m].kind) || this.T[m].text === '*')) break;
+      end = m + 1;
+    }
+    return { end, text: this.raw(k, end) };
+  }
+
+  /** Reads a value with unary + - ~ signs in front. */
+  readFactor(i, hi) {
+    const start = this.skipWs(i, hi);
+    let k = start;
+    while (k < hi && this.T[k].kind === 'op' && ['+', '-', '~'].includes(this.T[k].text)) k = this.skipWs(k + 1, hi);
+    const p = this.readPrimary(k, hi);
+    return p ? { start, end: p.end, text: this.raw(start, k) + p.text } : null;
+  }
+
+  /**
+   * Reads one operand of + / -: factors joined by || * / %.
+   * @returns {{start: number, end: number, text: string}|null}
+   */
+  readTerm(i, hi) {
+    const first = this.readFactor(i, hi);
+    if (!first) return null;
+    let { end, text } = first;
+    for (;;) {
+      const o = this.skipWs(end, hi);
+      if (o >= hi || this.T[o].kind !== 'op' || !['*', '/', '%', '||'].includes(this.T[o].text)) break;
+      const next = this.readFactor(o + 1, hi);
+      if (!next) break;
+      text += this.raw(end, next.start) + next.text;
+      end = next.end;
+    }
+    return { start: first.start, end, text };
+  }
+
+  /** True if tokens [a, b) contain only numbers and operators (e.g. 5 + 1). */
+  isNumericOnly(a, b) {
+    return this.T.slice(a, b).every((t) => t.kind === 'ws' || t.kind === 'num' || t.kind === 'op');
+  }
+
+  /**
+   * Rewrites tokens [lo, hi) and returns the new text.
+   * @param {number} lo - First token.
+   * @param {number} hi - End (exclusive).
+   * @returns {string} The rewritten text.
+   */
+  rewrite(lo, hi) {
+    let out = '';
+    let i = lo;
+    while (i < hi) {
+      if (this.T[i].kind === 'ws') {
+        out += this.T[i].text;
+        i++;
+        continue;
+      }
+      const first = this.readTerm(i, hi);
+      if (!first) {
+        out += this.T[i].text;
+        i++;
+        continue;
+      }
+      const terms = [first];
+      const ops = [];
+      let fallback = first.text;
+      for (;;) {
+        const prev = terms[terms.length - 1];
+        const o = this.skipWs(prev.end, hi);
+        if (o >= hi || this.T[o].kind !== 'op' || !['+', '-'].includes(this.T[o].text)) break;
+        const next = this.readTerm(o + 1, hi);
+        if (!next) break;
+        ops.push(this.T[o].text);
+        fallback += this.raw(prev.end, next.start) + next.text;
+        terms.push(next);
+      }
+      const last = terms[terms.length - 1];
+      if (terms.length < 2 || terms.length > MAX_CHAIN_TERMS || this.isNumericOnly(first.start, last.end)) {
+        out += fallback;
+      } else {
+        const args = terms.map((t) => t.text.trim()).join(', ');
+        out += `coalesce(acc_calc${terms.length}('${ops.join('')}', ${args}), ${fallback})`;
+      }
+      i = last.end;
+    }
+    return out;
+  }
+}
+
+/**
+ * Rewrites + and - so that date arithmetic works like in Access (see the section
+ * comment). CREATE / ALTER / DROP statements are left unchanged (their CHECK and
+ * DEFAULT expressions must not call app functions).
+ * @param {string} sql - The SQL query (after the other conversions).
+ * @returns {string} The rewritten query.
+ */
+export const convertDateArithmetic = (sql) => {
+  const tokens = lexSql(sql);
+  const rw = new ArithmeticRewriter(tokens);
+  let out = '';
+  let start = 0;
+  for (let i = 0; i <= tokens.length; i++) {
+    if (i < tokens.length && !(tokens[i].kind === 'op' && tokens[i].text === ';')) continue;
+    const firstWord = tokens.slice(start, i).find((t) => t.kind !== 'ws');
+    const isDdl = firstWord && /^(CREATE|ALTER|DROP)$/i.test(firstWord.text);
+    out += isDdl ? rw.raw(start, i) : rw.rewrite(start, i);
+    if (i < tokens.length) out += ';';
+    start = i + 1;
+  }
+  return out;
+};
+
 /**
  * Translates an MS Access query into SQLite SQL (parameters must be filled first).
- * Order: comments, "…" text, date literals, LIKE pattern check, YES/NO, date functions.
- * LIKE itself is evaluated by the function from registerAccessFunctions().
+ * Order: comments, "…" text, date literals, LIKE pattern check, YES/NO, date
+ * functions, date arithmetic. LIKE and date arithmetic are evaluated by the functions
+ * from registerAccessFunctions().
  * @param {string} sql - The Access query.
  * @returns {string} The SQLite query.
  * @throws {AccessSqlError} For an invalid date literal or a LIKE pattern that
@@ -512,6 +914,7 @@ export const toSqlite = (sql) => {
   q = checkLikePatterns(q);
   q = convertYesNo(q);
   q = convertDateFunctions(q);
+  q = convertDateArithmetic(q);
   return q;
 };
 
