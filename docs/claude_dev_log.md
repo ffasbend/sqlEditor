@@ -394,3 +394,44 @@ DOCS: describe dist/ gh-pages worktree with relative paths
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Sourcetree and relative worktrees
+
+### Context
+
+Sourcetree showed an error on the repository after `dist/` was relinked with relative paths.
+
+### Analysis
+
+- Sourcetree's bundled git is 2.46.0 (`Sourcetree.app/Contents/Resources/git_local/bin/git`);
+  it fails with `fatal: unknown repository extension found: relativeworktrees`.
+- System git `/usr/bin/git` is 2.54.0 and works.
+
+### Justification
+
+- The user chose to switch Sourcetree to System Git (keeps relative paths, folder stays
+  movable) instead of reverting to absolute worktree paths.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `CLAUDE.md` | "Git repository": git ≥ 2.48 required; Sourcetree uses System Git |
+
+### Versioning
+
+No version change (documentation only).
+
+### Content Record
+
+- Sourcetree → Settings → Git → Use System Git (`/usr/bin/git`).
+
+### VCS
+
+```
+DOCS: note that Sourcetree must use System Git for relative worktrees
+
+- Sourcetree's bundled git 2.46 cannot read the relativeWorktrees extension
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
