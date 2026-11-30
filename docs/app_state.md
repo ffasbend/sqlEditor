@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.0.13** (source of truth: `package.json`)
+- Version: **1.0.14** (source of truth: `package.json`)
 - Last update: 2026-11-30
 
 ## What the app does
@@ -94,9 +94,8 @@ Classes in [src/classes/](../src/classes/):
 - Covered: MS Access conversion functions in `database.js`, local wasm URL, version
   consistency, source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
-- No browser tests: the v1.0.13 wasm fix was verified in Node (CDN wasm → LinkError,
-  bundled wasm → OK), not yet in a real browser.
-  Not covered: Vue components, query execution.
+- No browser tests: the bundled wasm (sql.js 1.17.0) was verified in Node only.
+- Not covered: Vue components, query execution.
 
 ## Work in progress
 
@@ -105,8 +104,8 @@ Classes in [src/classes/](../src/classes/):
 ## Open decisions and known issues
 
 - `package.json` name is still `vite-vue-starter`.
-- `package-lock.json` is listed in `.gitignore`, so dependency versions are not locked in git.
-- `npm audit` reports vulnerabilities in dev dependencies (not reviewed).
+- `npm audit`: 0 vulnerabilities in runtime dependencies; 5 remain in dev tooling
+  (vite 5 / esbuild, vitest 3 / tinypool), fixed only by the major upgrade to vite 8 / vitest 4.
 - Build warns that sql.js imports Node modules (`fs`, `path`, `crypto`; harmless in the browser).
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.

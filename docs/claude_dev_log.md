@@ -220,3 +220,60 @@ FIX: bundle sql.js wasm instead of loading it from sql.js.org (v1.0.13)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — Dependency updates within semver ranges (v1.0.14)
+
+### Context
+
+The user asked to check package and include versions; agreed plan: in-range updates,
+fix dependency declarations and commit `package-lock.json` now; major tool upgrades
+(vite, vitest, plugin-vue) in a separate commit.
+
+### Analysis
+
+- `npm outdated` / `npm audit`: 11 vulnerabilities (2 critical), all in dev tooling
+  except `vue` ≤ 3.5.41 (via `@vue/server-renderer`).
+- `src/main.js` imports `@primeuix/themes`, which was only present as a dependency of
+  the deprecated `@primevue/themes`.
+- `vue3-select-component` is used at runtime but was a devDependency.
+- `package-lock.json` was git-ignored, so versions were not reproducible.
+- External include: Euclid Circular A font from fonts.cdnfonts.com (reachable, unversioned).
+
+### Justification
+
+- In-range updates and `npm audit fix` are low-risk and remove all runtime findings.
+- sql.js could be updated safely because its wasm is now bundled with the same version.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json` | `@primevue/themes` → `@primeuix/themes` ^2.0.3; `vue3-select-component` moved to dependencies; ranges raised (vue ^3.5.46, primevue ^4.5.5, sql.js ^1.17.0, vite-plugin-monaco-editor-esm ^2.0.3); version bump |
+| `package-lock.json` | Now tracked in git |
+| `.gitignore` | Removed `package-lock.json` |
+| `changelog.md` | Added v1.0.14 |
+| `docs/app_state.md` | Version, tests, known issues updated |
+
+### Versioning
+
+`1.0.13 → 1.0.14`
+
+### Content Record
+
+- `npm audit --omit=dev`: 0 vulnerabilities. Remaining 5 (2 moderate, 1 high, 2 critical)
+  are in vite 5 / esbuild and vitest 3 / tinypool.
+- sql.js 1.17.0 + bundled wasm verified in Node (SQLite 3.54.1); built wasm 688.28 kB.
+- Tests: 31 tests, OK; build OK. `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: update dependencies within semver ranges, commit lockfile (v1.0.14)
+
+- vue 3.5.46, primevue 4.5.5, sql.js 1.17.0, monaco plugin 2.0.3, npm audit fix
+- Replace deprecated @primevue/themes with @primeuix/themes (imported in main.js)
+- Move vue3-select-component to dependencies (used at runtime)
+- Track package-lock.json for reproducible installs
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

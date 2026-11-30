@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.14] - 2026-11-30
+
+### Changed
+
+- Updated libraries: Vue 3.5.46, PrimeVue 4.5.5, sql.js 1.17.0 (SQLite 3.54.1),
+  vite-plugin-monaco-editor-esm 2.0.3; security fixes from `npm audit fix`
+- Replaced the deprecated `@primevue/themes` with `@primeuix/themes`
+- `vue3-select-component` is now a regular (runtime) dependency
+- `package-lock.json` is now committed, so installs use the same versions everywhere
+
 ## [v1.0.13] - 2026-11-30
 
 ### Fixed

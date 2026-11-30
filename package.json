@@ -1,7 +1,7 @@
 {
   "name": "vite-vue-starter",
   "private": true,
-  "version": "1.0.13",
+  "version": "1.0.14",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -11,17 +11,17 @@
   },
   "dependencies": {
     "@monaco-editor/loader": "^1.5.0",
-    "@primevue/themes": "^4.2.5",
+    "@primeuix/themes": "^2.0.3",
     "monaco-editor": "^0.47.0",
-    "primevue": "^4.5.3",
-    "sql.js": "^1.13.0",
-    "vue": "^3.5.11"
+    "primevue": "^4.5.5",
+    "sql.js": "^1.17.0",
+    "vue": "^3.5.46",
+    "vue3-select-component": "^0.9.1"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.1.4",
     "vite": "^5.4.8",
-    "vite-plugin-monaco-editor-esm": "^2.0.2",
-    "vitest": "^3.2.7",
-    "vue3-select-component": "^0.9.1"
+    "vite-plugin-monaco-editor-esm": "^2.0.3",
+    "vitest": "^3.2.7"
   }
 }
