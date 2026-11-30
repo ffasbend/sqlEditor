@@ -7,7 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Helper script `./app.sh` (`devel setup|start|test|preview`, `live status|deploy`)
-- GitHub Actions CI: unit tests and build on every push to `main` and on pull requests
+- GitHub Actions CI: unit tests and build on every push to `main` and on pull requests (Node 26 LTS)
+- `app.sh` warns when Node is not an LTS release
 
 ### Changed
 

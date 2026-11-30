@@ -60,6 +60,10 @@ check_node() {
   if (( major < 20 || (major == 20 && minor < 19) || (major == 22 && minor < 12) || major == 21 )); then
     die "Node $v is too old: Vite 8 needs ^20.19.0 or >=22.12.0."
   fi
+  # Odd major versions never become LTS and reach end-of-life after ~8 months.
+  if (( major % 2 == 1 )); then
+    warn "Node $v is not an LTS release (odd major version). Use an even LTS version, e.g. Node 26."
+  fi
 }
 
 # Installs dependencies with "npm ci" when node_modules is missing or older

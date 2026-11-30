@@ -533,3 +533,53 @@ CHORE: add CI workflow, app.sh helper script and tidy up (v1.0.16)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — CI on Node 26 (Active LTS), non-LTS warning in app.sh
+
+### Context
+
+The user asked whether Node 25 is an LTS version.
+
+### Analysis
+
+- Official schedule (nodejs.org / nodejs/Release `schedule.json`): Node 25 was never LTS
+  and is end-of-life since 2026-06-01; Node 26 "Lithium" is Active LTS since 2026-10-28
+  (end 2029-04-30); Node 24 "Krypton" is Maintenance LTS since 2026-10-20.
+- The previous session statement "Node 24 is the current LTS" was outdated.
+- Local Node is 25.2.1 from Homebrew; Volta is not installed.
+
+### Justification
+
+- CI should test on the Active LTS; a warning in `app.sh` makes a non-LTS local Node visible
+  without blocking work. v1.0.16 is not released yet, so its changelog entry was extended
+  instead of bumping the version.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `.github/workflows/ci.yml` | `node-version: 24` → `26` |
+| `app.sh` | `check_node` warns on odd (non-LTS) major versions |
+| `CLAUDE.md`, `README.md` | Node 26 mentioned as CI / recommended version |
+| `changelog.md` | v1.0.16 entry extended (unreleased) |
+| `docs/app_state.md` | CI Node version; known issue: local Node 25 is EOL |
+
+### Versioning
+
+No version change (v1.0.16 not yet released).
+
+### Content Record
+
+- Recommendation to the user: install Node 26 locally (e.g. `brew install node@26`), user's choice.
+- Tests: 31 tests, OK; build OK (with the new non-LTS warning on Node 25.2.1).
+
+### VCS
+
+```
+CHORE: run CI on Node 26 LTS, warn about non-LTS Node in app.sh (v1.0.16)
+
+- Node 25 is end-of-life; Node 26 is the Active LTS since 2026-10-28
+- app.sh warns when the local Node major version is odd (never LTS)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
