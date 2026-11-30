@@ -1,0 +1,107 @@
+# App state — Online SQL Editor
+
+## Version and date
+
+- Version: **1.0.11** (source of truth: `package.json`)
+- Last update: 2026-11-30
+
+## What the app does
+
+A browser-only SQL editor for students (1GCG). The student picks a sample
+database and writes SQL (including MS Access syntax), which runs in an in-browser
+SQLite database (`sql.js`). There is no backend; the app is static and hosted on
+GitHub Pages: https://ffasbend.github.io/sqlEditor/
+
+## Features
+
+- **Database selection**: choose one of the sample databases from a select box (top bar).
+- **SQL editor and live queries**: Monaco editor with SQL highlighting; SELECT queries
+  run live (debounced) with error messages; live updates can be switched off manually;
+  a status indicator and message show the live state.
+- **Query execution and results**: INSERT / UPDATE / DELETE and parameter queries run
+  with **Run SQL**; the number of affected rows is shown for INSERT / UPDATE / DELETE.
+- **Table info / table browser**: structure of all tables (primary keys bold and
+  underlined, foreign keys red italic with a tooltip to the target table/column) and
+  the records of all tables.
+- **MS Access compatibility**: `#M/D/YYYY#` date literals, `YEAR()`, `MONTH()`, `DAY()`,
+  `NOW()`, `*` / `?` LIKE wildcards, YES/NO booleans, `[...]` parameter queries
+  (values asked in a dialog), case-insensitive queries.
+- **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
+- **Settings and logging**: settings drawer to turn log levels (success, error, info,
+  debug) on or off; logs go to the browser console.
+- **Persistence**: the editor content survives page reloads (`localStorage`).
+- **Layouts**: PC (side bars), tablet (menu button + Output / Available Tables tabs),
+  mobile (*partial*: works, but limited usability).
+
+## Data model
+
+Sample databases (SQL scripts in [src/utils/dbs.js](../src/utils/dbs.js)), created in
+an in-memory SQLite DB on selection; no migrations:
+
+- Exercice 0 - Supermarché: Produit
+- Exercice 1 - Gestion de livres: Livre
+- Exercice 2 - Gestion des clients: Client
+- Exercice 3 - Gestion de concerts: Concert
+- Exercice 4 - Assurance bagages: Agent, Client, Contrat
+- Exercice 5 - Commandes: Article, Client, Commande, Concerner
+- Exercice 6 - Bibliothèque: Auteur, Livre, Exemplaire, AuteurLivre, Membre, Prêt
+- Cours p. 80 ... 95 - Employé: Employé
+- Cours p. 96 ... 109 - Livre: Livre
+- Cours p. 131 ... 135 - Compte Banque: Client, Compte
+- Cours p. 136 ... 149 - Agence: Agence, Client, Compte
+
+Classes in [src/classes/](../src/classes/):
+
+- `CurrentDB`: the selected database and its schema (tables, columns, keys).
+- `Table`: one table with its columns and foreign keys.
+- `TableColumn`: one column (name, type, primary key flag).
+- `ForeignKey`: a foreign key from a column to a target table/column.
+- `Logger`: level-based console logger, levels stored in `localStorage` (`loggerLevels`).
+
+## User interface
+
+- **Top bar**: app title, database select box, help button, settings button.
+- **Left side bar (PC) / menu drawer (tablet, mobile)**: table structures.
+- **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output.
+- **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
+- **Help drawer**: usage notes, GitHub link, version.
+- **Settings drawer** ("Logger Settings"): log level toggles.
+
+## Configuration
+
+- No environment variables.
+- `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default all off).
+- The `sql.js` WebAssembly file is loaded from `https://sql.js.org/dist/` (internet needed).
+- Install `npm install`; dev server `npm run dev`; build `npm run build` (output `dist/`);
+  tests `npm test`.
+- Deployment: the built app is served from the `gh-pages` branch (GitHub Pages).
+
+## Business rules
+
+- Only SELECT queries without parameters run live; everything else needs **Run SQL**.
+- MS Access 2-digit years: < 50 → 20xx, >= 50 → 19xx.
+- YES/NO are replaced by 1/0 only in WHERE, HAVING, VALUES and SET clauses, never
+  inside string literals.
+- `*` / `?` are converted to `%` / `_` only inside `LIKE '...'` patterns.
+- Decimal comma → dot conversion is disabled (it broke multi-value INSERTs).
+- The version is set only in `package.json`; it is injected as `__APP_VERSION__`
+  at build time and must match the top entry of `changelog.md` (checked by a test).
+
+## Tests
+
+- Last run 2026-11-30: 18 tests, OK (Vitest 3.2.7, Node 25.2.1); build OK. No type check
+  (no `tsconfig.json`). Nothing skipped.
+- Covered: MS Access conversion functions in `database.js`, version consistency.
+  Not covered: Vue components, classes, query execution.
+
+## Work in progress
+
+- None.
+
+## Open decisions and known issues
+
+- `package.json` name is still `vite-vue-starter`.
+- `package-lock.json` is listed in `.gitignore`, so dependency versions are not locked in git.
+- `npm audit` reports vulnerabilities in dev dependencies (not reviewed).
+- Build warns that the main chunk is larger than 500 kB (Monaco editor).
+- Mobile layout has limited usability.

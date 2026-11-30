@@ -35,3 +35,12 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 ## On Mobile (very small screen)
 
 - Idem to touchpad, but limited usability.
+
+# Development
+
+- Install: `npm install`
+- Dev server: `npm run dev`
+- Build: `npm run build` (output in `dist/`)
+- Tests: `npm test` (Vitest, tests are `src/**/*.test.js` next to the code)
+- Version: set it only in `package.json`; it is shown in the help section and must
+  match the newest entry in `changelog.md` (checked by `src/version.test.js`).

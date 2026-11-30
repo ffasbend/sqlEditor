@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.0.11] - 2026-11-30
+
+### Changed
+
+- The version shown in the help section now comes from `package.json` (single source of truth)
+
+### Added
+
+- Unit tests (Vitest) for the MS Access → SQLite conversions and for version consistency
+
 ## [v1.0.10] - 2026-04-19
 
 ### Fixed

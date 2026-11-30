@@ -67,7 +67,7 @@
   </header>
   
   <!-- Help -->
-  <Drawer v-model:visible="visibleHelp" header="Online SQL Editor Help (v1.0.10)" position="top" style="height: auto" class="help-section">
+  <Drawer v-model:visible="visibleHelp" :header="`Online SQL Editor Help (v${appVersion})`" position="top" style="height: auto" class="help-section">
   <a 
     href="https://github.com/ffasbend/sqlEditor"
     target="_blank"
@@ -448,6 +448,9 @@ import { CurrentDB } from "../classes/CurrentDB";
 // Reactive variables to show the left side panel or the help section
 const visibleLeft = ref(false)
 const visibleHelp = ref(false)
+
+// App version, injected at build time from package.json (see vite.config.js)
+const appVersion = __APP_VERSION__
 
 // SQL Editor content
 const sqlContent = ref(localStorage.getItem('sqlQuery') 
