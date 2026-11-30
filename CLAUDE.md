@@ -23,9 +23,8 @@ no backend, no API and no server-side database. MS Access syntax (date literals,
 Keep `docs/app_state.md` as a snapshot of the
 app **as it is now**. The dev log records history; this file records the present.
 Update it at the end of every piece of work that changes behaviour, data model,
-setup or version, in the same session and before proposing the commit
-message. Rewrite the affected sections in place; never append history. If nothing
-relevant changed, leave it untouched. If the file does not exist yet, create it
+setup or version, in the same session and before committing. Rewrite the
+affected sections in place; never append history. If nothing relevant changed, leave it untouched. If the file does not exist yet, create it
 from the current code the first time it is needed.
 
 It must always contain these sections, in this order:
@@ -90,7 +89,7 @@ At the conclusion of each active session or conversation, update the file
 * **Delta**: List all modified or created files along with their respective structural changes.
 * **Versioning**: Record any version updates using the `old_version → new_version` format.
 * **Content Record**: Replicate the core text, code explanations, and technical caveats provided to the user within the chat for comprehensive log autonomy.
-* **VCS**: Provide the proposed git commit message formatted inside a fenced code block.
+* **VCS**: Provide the git commit message (as committed) formatted inside a fenced code block.
 
 ### Formatting Style
 Maintain consistency with the existing file architecture. Use H2 headers for session titles, H3 headers for sub-components, and standard Markdown tables or fenced code blocks for technical details.
@@ -114,8 +113,7 @@ existing code you touch:
 Keep `changelog.md` at the project root: a short record of the changes per version,
 for users and developers (the dev log is the detailed record of each session).
 
-- Update it with every version bump, in the same session, before proposing the
-  commit message.
+- Update it with every version bump, in the same session, before committing.
 - Newest version on top, one section per version, in the existing format:
   `## [vX.Y.Z] - YYYY-MM-DD`.
 - Group entries under `### Added`, `### Changed`, `### Fixed`, `### Removed`
@@ -149,14 +147,25 @@ is no type check (no `tsconfig.json`).
 ## Git repository
 The project root is already a git repository (branch `main`, remote
 `origin` = https://github.com/ffasbend/sqlEditor.git, deployment branch
-`gh-pages`). Change nothing about the repository setup. Staging, committing,
-pushing and deploying stay with the user (see "Commits").
+`gh-pages`). Change nothing about the repository setup. Committing is done by
+Claude (see "Commits"); pushing and deploying stay with the user.
 
 ## Commits
-After every piece of work is done, always propose a git commit message — text only, never
-run git commands to stage or commit.
+After every piece of work is done, commit it automatically on the current branch
+(`main`), without asking first:
+- Only once the work is complete: tests and build pass, and `changelog.md`,
+  `docs/app_state.md` and `docs/claude_dev_log.md` are updated (the dev log entry
+  holds the same commit message).
+- Stage only the files changed for that piece of work, by name (`git add <files>`),
+  never `git add -A` / `git add .`. Never commit secrets; leave unrelated changes
+  the user made unstaged.
+- One commit per piece of work. Never amend, rebase, reset or force anything, and
+  never push — pushing and deploying stay with the user.
+- If tests or the build fail, do not commit: report the failure instead.
+- After committing, show the user the commit hash and message.
 Format: one subject line (`TYPE: short description (vX.Y.Z)`) + a blank line +
-a short bullet-point body explaining what changed and why.
+a short bullet-point body explaining what changed and why, followed by a blank
+line and the `Co-Authored-By:` attribution line.
 Types: `ADD` (new feature), `FIX` (bug fix), `REFACTOR`, `DOCS`, `CHORE`.
 
 ## Versioning

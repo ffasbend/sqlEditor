@@ -59,3 +59,49 @@ CHORE: add Vitest and use package.json as single version source (v1.0.11)
 - Show the injected version in the help drawer instead of a hard-coded string
 - Add CLAUDE.md, docs/app_state.md, docs/claude_dev_log.md and a README development section
 ```
+
+## 2026-11-30 — Auto-commit rule in CLAUDE.md
+
+### Context
+
+The user asked that Claude commits its work automatically instead of only
+proposing a commit message.
+
+### Analysis
+
+- The "Commits" and "Git repository" sections of `CLAUDE.md` forbade running git
+  commands; "Current state file", "Changelog" and the dev log VCS item referred to
+  "proposing" the commit message.
+
+### Justification
+
+- Commits stay local and reversible; pushing and deploying (which publish to
+  GitHub / GitHub Pages) stay with the user.
+- Staging files by name avoids committing unrelated user changes or secrets.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `CLAUDE.md` | "Commits": auto-commit rules; "Git repository": committing by Claude, push by user; wording "before committing" |
+| `docs/claude_dev_log.md` | This entry |
+
+### Versioning
+
+No version change (documentation only). `changelog.md` and `docs/app_state.md` unchanged.
+
+### Content Record
+
+- Claude commits each finished piece of work on `main`, only after tests and build
+  pass, staging files by name; never amends, rebases, resets, force-pushes or pushes.
+
+### VCS
+
+```
+DOCS: let Claude commit finished work automatically (v1.0.11)
+
+- CLAUDE.md: Claude commits each finished piece of work after tests and build pass
+- Files are staged by name; no amend/rebase/reset; pushing stays with the user
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
