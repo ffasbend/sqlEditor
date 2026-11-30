@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- MS Access LIKE patterns: `#` (one digit), `[A-C]` and `[!A-C]` character ranges, `[*]` / `[?]` / `[#]`
+- LIKE patterns: `#` (one digit), `[A-C]`, `[!A-C]` / `[^A-C]` ranges, `[*]` `[%]` … for literal characters
+- LIKE patterns accept MS Access (`*` `?` `#`) or SQL (`%` `_`) wildcards; mixing both in one pattern is reported as an error
 - MS Access text in double quotes (`"Muller"`)
 - Date literals `#yyyy-mm-dd#`, with a time (`#12/31/2024 14:30#`, `2:30 PM`) or a time only
 - Impossible dates (e.g. `#13/40/2023#`) are reported as an error instead of returning no rows
@@ -15,7 +16,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- LIKE patterns are case-insensitive also for accented letters; `%` and `_` are ordinary characters (as in Access)
+- LIKE patterns are case-insensitive also for accented letters
 - `NOW()` returns the local time instead of UTC
 
 ### Fixed

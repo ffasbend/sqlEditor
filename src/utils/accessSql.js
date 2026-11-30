@@ -11,8 +11,9 @@
 // - date literals #m/d/yyyy#, #m-d-yyyy#, #yyyy-m-d#, with optional time
 //   (#12/31/2024 14:30#, #1/5/2024 2:30 PM#) or time only (#14:30#); invalid dates
 //   raise an AccessSqlError
-// - LIKE patterns with * ? # [a-c] [!a-c] → GLOB with the same meaning,
-//   case-insensitive like Access
+// - LIKE patterns → case-insensitive GLOB with the same meaning; both wildcard
+//   styles work: MS Access * ? # or SQL % _ (not mixed in one pattern), plus
+//   [a-c], [!a-c] / [^a-c]
 // - YEAR(), MONTH(), DAY() (also nested, e.g. YEAR(MAX(d))), NOW()
 // - YES / NO → 1 / 0
 // - [Parameter] prompts: detection, value formatting, filling in
@@ -315,7 +316,7 @@ const caseless = (ch) => {
  */
 const convertCharClass = (body) => {
   let negate = false;
-  if (body.startsWith('!')) {
+  if (body.startsWith('!') || body.startsWith('^')) { // Access [!a-c], SQL [^a-c]
     negate = true;
     body = body.slice(1);
   }
@@ -339,18 +340,33 @@ const convertCharClass = (body) => {
 };
 
 /**
- * Converts an Access LIKE pattern to an equivalent, case-insensitive GLOB pattern.
- * Access: * any text, ? one character, # one digit, [a-c] / [!a-c] classes,
- * [*] [?] [#] literal characters; % and _ are ordinary characters.
+ * Converts a LIKE pattern to an equivalent, case-insensitive GLOB pattern.
+ * Both wildcard styles are accepted, but not mixed in one pattern:
+ * - MS Access (ANSI-89): * any text, ? one character, # one digit
+ * - SQL / Access ANSI-92: % any text, _ one character
+ * In both styles: [a-c] one character in a range, [!a-c] or [^a-c] not in it, and
+ * [*] [?] [#] [%] [_] a literal wildcard character.
  * @param {string} pattern - The pattern (without quotes, quotes not escaped).
  * @returns {string} The GLOB pattern (without quotes, quotes not escaped).
+ * @throws {AccessSqlError} If the pattern mixes both wildcard styles.
  */
 export const accessPatternToGlob = (pattern) => {
+  // Characters inside [...] are literal or part of a class: they do not count.
+  const outsideClasses = pattern.replace(/\[[^\]]*\]/g, '');
+  if (/[*?#]/.test(outsideClasses) && /[%_]/.test(outsideClasses)) {
+    throw new AccessSqlError(
+      `Do not mix MS Access wildcards (* ? #) and SQL wildcards (% _) in one pattern: '${pattern}'. ` +
+      'Use one style, e.g. \'A*\' or \'A%\'; write [%] or [*] for a literal character.'
+    );
+  }
+
   let glob = '';
   for (let i = 0; i < pattern.length; i++) {
     const ch = pattern[i];
-    if (ch === '*' || ch === '?') {
-      glob += ch;
+    if (ch === '*' || ch === '%') {
+      glob += '*';
+    } else if (ch === '?' || ch === '_') {
+      glob += '?';
     } else if (ch === '#') {
       glob += '[0-9]';
     } else if (ch === '[') {
@@ -371,10 +387,11 @@ export const accessPatternToGlob = (pattern) => {
 };
 
 /**
- * Rewrites "x LIKE '<access pattern>'" as "x GLOB '<glob pattern>'".
+ * Rewrites "x LIKE '<pattern>'" as "x GLOB '<glob pattern>'" (see accessPatternToGlob).
  * Only patterns written as a text literal right after LIKE are converted.
  * @param {string} sql - The SQL query ("…" literals already converted to '…').
  * @returns {string} The converted query.
+ * @throws {AccessSqlError} If a pattern mixes Access and SQL wildcards.
  */
 export const convertLikePatterns = (sql) => {
   const tokens = tokenize(sql);
@@ -458,7 +475,8 @@ export const convertDateFunctions = (sql) => {
  * Order: comments, "…" text, date literals, LIKE patterns, YES/NO, date functions.
  * @param {string} sql - The Access query.
  * @returns {string} The SQLite query.
- * @throws {AccessSqlError} If the query contains an invalid date literal.
+ * @throws {AccessSqlError} For an invalid date literal or a LIKE pattern that
+ *   mixes Access and SQL wildcards.
  */
 export const toSqlite = (sql) => {
   let q = stripComments(sql);

@@ -26,7 +26,8 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 - **MS Access compatibility** ([src/utils/accessSql.js](../src/utils/accessSql.js)):
   `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
   dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()` (local time);
-  LIKE `*` `?` `#` `[a-c]` `[!a-c]` (case-insensitive, via GLOB); YES/NO; `[...]`
+  LIKE with Access `*` `?` `#` or SQL `%` `_` wildcards (not mixed), `[a-c]` `[!a-c]` `[^a-c]`
+  (case-insensitive, via GLOB); YES/NO; `[...]`
   parameter queries (asked once per name, Cancel stops the query); case-insensitive
   queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, Date().
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
@@ -92,6 +93,9 @@ Classes in [src/classes/](../src/classes/):
   >= 50 → 19xx; impossible dates raise an error.
 - `x LIKE '<pattern>'` becomes `x GLOB '<pattern>'` with both letter cases spelled out
   (GLOB ignores COLLATE NOCASE); only patterns written as text right after LIKE.
+- LIKE wildcards: `*`/`%` any text, `?`/`_` one character, `#` one digit; a pattern
+  may use the Access style (`*?#`) or the SQL style (`%_`), mixing raises an error;
+  `[…]` content does not count (`[%]` = literal %). Before v1.1.0 `%`/`_` also worked.
 - YES/NO → 1/0 anywhere in code, except `t.No`, `[No]`, `NO ACTION`.
 - Parameter values: number (decimal comma allowed) → number, date (with or without #)
   → 'YYYY-MM-DD', empty → NULL, other → text with escaped apostrophes.
@@ -101,7 +105,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 178 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-11-30: 195 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, LIKE → GLOB, YES/NO,
   date functions, parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version

@@ -105,10 +105,12 @@
         <code>"Muller"</code>); names may be written in brackets (<code>[Date de naissance]</code>).
       </li>
       <li>
-        MS Access wildcards in <strong>LIKE</strong> patterns: <code>*</code> (any text),
-        <code>?</code> (one character), <code>#</code> (one digit), <code>[A-C]</code>
-        and <code>[!A-C]</code> (one character in / not in a range). Patterns are
-        case-insensitive.
+        <strong>LIKE</strong> patterns accept MS Access wildcards <code>*</code> (any text),
+        <code>?</code> (one character), <code>#</code> (one digit) or SQL wildcards
+        <code>%</code> (any text), <code>_</code> (one character), but not both styles
+        in one pattern. <code>[A-C]</code> and <code>[!A-C]</code> / <code>[^A-C]</code>
+        match one character in / not in a range; <code>[%]</code>, <code>[*]</code>, …
+        match the character itself. Patterns are case-insensitive.
       </li>
       <li>
         MS Access date literals are converted to the SQL date format:

@@ -233,13 +233,24 @@ describe('accessPatternToGlob', () => {
     ['[*]', '[*]'],
     ['[?]', '[?]'],
     ['[#]', '[#]'],
-    ['50%', '50%'],
-    ['a_b', '[aA]_[bB]'],
+    ['A%', '[aA]*'],
+    ['_b', '?[bB]'],
+    ['a_b%', '[aA]?[bB]*'],
+    ['[^A-C]%', '[^A-Ca-c]*'],
+    ['[%]', '[%]'],
+    ['50[%]', '50[%]'],
+    ['A*[_]', '[aA]*[_]'],
+    ['[_]%', '[_]*'],
     ['é*', '[éÉ]*'],
     ['[abc', '[[][aA][bB][cC]'],
     ['a[]b', '[aA][bB]'],
   ])('%s → %s', (pattern, glob) => {
     expect(accessPatternToGlob(pattern)).toBe(glob)
+  })
+
+  it.each([['A*_'], ['%x?'], ['Ann#%'], ['_*']])('rejects mixed wildcard styles: %s', (pattern) => {
+    expect(() => accessPatternToGlob(pattern)).toThrow(AccessSqlError)
+    expect(() => accessPatternToGlob(pattern)).toThrow(/Do not mix/)
   })
 })
 
@@ -254,6 +265,14 @@ describe('convertLikePatterns', () => {
 
   it('keeps escaped apostrophes (bug: \'O\'\'Br*\' was not converted)', () => {
     expect(convertLikePatterns("WHERE Nom LIKE 'O''Br*'")).toBe("WHERE Nom GLOB '[oO]''[bB][rR]*'")
+  })
+
+  it('accepts SQL wildcards % and _', () => {
+    expect(convertLikePatterns("WHERE Nom LIKE 'M%'")).toBe("WHERE Nom GLOB '[mM]*'")
+  })
+
+  it('allows different styles in different patterns of one query', () => {
+    expect(convertLikePatterns("a LIKE 'x*' AND b LIKE 'y%'")).toBe("a GLOB '[xX]*' AND b GLOB '[yY]*'")
   })
 
   it('converts every LIKE in the query', () => {
@@ -465,6 +484,12 @@ describe('on SQLite with the Client sample database', () => {
       "SELECT CAST(substr(MAX(DateNaiss), 1, 4) AS INTEGER) FROM Client"],
     ['LIKE with * (case-insensitive)', 'SELECT Numéro FROM Client WHERE Nom LIKE "m*"',
       "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'"],
+    ['LIKE with SQL %', "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'",
+      "SELECT Numéro FROM Client WHERE Nom LIKE 'm%'"],
+    ['LIKE with SQL _', "SELECT Numéro FROM Client WHERE Sexe LIKE '_'",
+      "SELECT Numéro FROM Client WHERE length(Sexe) = 1"],
+    ['LIKE with [^A-C]%', "SELECT Numéro FROM Client WHERE Nom LIKE '[^A-C]%'",
+      "SELECT Numéro FROM Client WHERE NOT upper(substr(Nom, 1, 1)) BETWEEN 'A' AND 'C'"],
     ['NOT LIKE', "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M*'",
       "SELECT Numéro FROM Client WHERE Nom NOT LIKE 'M%'"],
     ['LIKE with ?', "SELECT Numéro FROM Client WHERE Sexe LIKE '?'",
@@ -485,6 +510,21 @@ describe('on SQLite with the Client sample database', () => {
     const expected = rows(sqliteSql)
     expect(expected.length).toBeGreaterThan(0) // the case must actually match some rows
     expect(rows(toSqlite(accessSql))).toEqual(expected)
+  })
+
+  it('matches a literal % or _ written in brackets', () => {
+    const SQLlocal = db.constructor
+    const t = new SQLlocal()
+    t.run("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('50%'), ('500'), ('a_b'), ('axb')")
+    const vals = (sql) => (t.exec(toSqlite(sql))[0]?.values ?? []).flat()
+    expect(vals("SELECT v FROM t WHERE v LIKE '50[%]'")).toEqual(['50%'])
+    expect(vals("SELECT v FROM t WHERE v LIKE '50%'")).toEqual(['50%', '500'])
+    expect(vals("SELECT v FROM t WHERE v LIKE 'a[_]b'")).toEqual(['a_b'])
+    expect(vals("SELECT v FROM t WHERE v LIKE 'a_b'")).toEqual(['a_b', 'axb'])
+  })
+
+  it('reports mixed wildcard styles as an error', () => {
+    expect(() => toSqlite("SELECT * FROM Client WHERE Nom LIKE 'M*_'")).toThrow(/Do not mix/)
   })
 
   it('runs a filled-in parameter query', () => {

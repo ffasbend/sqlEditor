@@ -704,3 +704,58 @@ ADD: rewrite MS Access translation on a tokenizer, add 147 tests (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 2026-11-30 — LIKE: accept Access and SQL wildcards, reject mixing (v1.1.0, unreleased)
+
+### Context
+
+The user pointed out that `%` and `_` act as placeholders in Access LIKE (ANSI-92 mode /
+ALIKE), while the v1.1.0 change had made them literal characters. Decision: both styles
+must work in the app; mixing them in one pattern should not be allowed.
+
+### Analysis
+
+- Access ANSI-89 (default) uses `* ? #`, ANSI-92 (option, ADO) and `ALIKE` use `% _`.
+- Before v1.1.0, `*` was converted to `%`, so `%`/`_` worked too; v1.1.0 broke `LIKE 'A%'`
+  (silently no rows) – a regression for students using standard SQL wildcards.
+- No LIKE examples in the repo's course material to tell which style is used.
+
+### Justification
+
+- Accepting both styles keeps the pre-1.1.0 behaviour for students; rejecting mixed
+  patterns avoids ambiguous patterns and gives a clear message. `[…]` classes work in
+  both styles; brackets give literal wildcard characters, as in Access. `[^a-c]`
+  (SQL negation) accepted besides `[!a-c]`. v1.1.0 is not deployed, so the fix is
+  folded into it.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.js` | `accessPatternToGlob`: `%`→`*`, `_`→`?`, mixing check (AccessSqlError), `[^…]` negation |
+| `src/utils/accessSql.test.js` | Pattern cases updated; mixing rejected; % / _ / [^A-C]% on the sample DB; literal [%] / [_] on SQLite |
+| `src/components/SqlExercise.vue` | Help text: both wildcard styles, no mixing, literal characters |
+| `changelog.md` | v1.1.0 entry adjusted (unreleased) |
+| `docs/app_state.md` | Features, business rules, tests updated |
+
+### Versioning
+
+No version change (v1.1.0 not yet released).
+
+### Content Record
+
+- Rules: `*`/`%` any text, `?`/`_` one character, `#` one digit (Access style); styles
+  not mixed in one pattern; `[…]` neutral; `[%]` `[_]` `[*]` `[?]` `[#]` literal.
+- Tests: 195 tests, OK; build OK. `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: accept Access (* ? #) and SQL (% _) LIKE wildcards, reject mixing (v1.1.0)
+
+- % and _ act as placeholders again (Access ANSI-92 / standard SQL), as before v1.1.0
+- Mixing both styles in one pattern raises a clear error
+- [^a-c] accepted as negation; [%] [_] match the literal character
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
