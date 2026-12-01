@@ -3085,3 +3085,37 @@ DOCS: record the check of the header and iPhone zoom fix (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the foreign keys
+
+### Context
+
+The user confirmed in the browser that the foreign key test queries on "Exercice 5 - Commandes" (INSERT
+with a missing customer, DELETE of a customer with orders, DELETE of an order with lines) are refused with
+the explanation.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Foreign keys recorded as checked |
+
+### Versioning
+
+No version change (v1.3.0, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 429 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the foreign keys (v1.3.0)
+
+- the user confirmed that inserts and deletes breaking a foreign key
+  are refused with the explanation
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

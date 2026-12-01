@@ -216,6 +216,8 @@ Classes in [src/classes/](../src/classes/):
   wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`; the
   select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). Confirmed by the
   user on 2026-12-01: desktop select box complete, no zoom on the iPhone after choosing a database.
-- Checked by the user in the browser on 2026-12-01: the parameter dialog (incl. keyboard on a phone),
+- Checked by the user in the browser on 2026-12-01: foreign keys (refused INSERT with a missing reference and
+  DELETE of a referenced row, with the explanation; duplicate key message),
+  the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server
   and production build, no "Could not create web worker" warning).
