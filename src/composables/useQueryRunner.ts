@@ -2,10 +2,11 @@
 // State and logic of running the user's SQL (used by SqlExercise.vue):
 // - live updates: a single SELECT without parameters runs while the user types
 //   (debounced); anything else waits for "Run SQL"
-// - MS Access → SQLite translation, parameter questions, affected rows
+// - MS Access → SQLite translation, parameter dialog (the last answers are offered
+//   again for the same query, in memory only), affected rows
 // - the status message above the editor and the coloured feedback below it
 // - the current database (selection, reload after a change of the data)
-// The database and the parameter question are passed in, so the logic can be tested
+// The database and the parameter dialog are passed in, so the logic can be tested
 // in Node without a browser.
 import { ref } from 'vue';
 import type { Database, QueryExecResult } from 'sql.js';
@@ -14,9 +15,10 @@ import {
   liveBlockReason,
   isSelectQuery,
   findParameters,
-  askParameters,
+  formatParameters,
   fillParameters,
   toSqlite,
+  type ParameterInputs,
 } from '../utils/accessSql';
 import { CurrentDB } from '../classes/CurrentDB';
 import debounce from '../utils/debounce';
@@ -42,8 +44,13 @@ export interface QueryRunnerOptions {
   getDatabase: () => Database | null;
   /** Creates the database from a sample SQL script (closes the previous one). */
   openDatabase: (sql: string) => Promise<Database>;
-  /** Asks the user for a parameter value; null = cancelled (in the app: window.prompt). */
-  ask: (name: string) => string | null;
+  /**
+   * Asks the user for all parameter values at once (in the app: ParameterDialog).
+   * @param names - The parameter names, each once, in query order.
+   * @param previous - The last answers for this same query, to fill in ({} if none).
+   * @returns What the user typed per name, or null if cancelled.
+   */
+  askParameters: (names: string[], previous: ParameterInputs) => Promise<ParameterInputs | null>;
   /** Delay of live updates after the last edit, in ms (default 500). */
   liveDelayMs?: number;
 }
@@ -54,7 +61,10 @@ export interface QueryRunnerOptions {
  * @returns Reactive state for the template and the actions.
  */
 export function useQueryRunner(options: QueryRunnerOptions) {
-  const { getSql, getDatabase, openDatabase, ask, liveDelayMs = 500 } = options;
+  const { getSql, getDatabase, openDatabase, askParameters, liveDelayMs = 500 } = options;
+
+  /** The last parameter answers and the query they were given for (memory only). */
+  let rememberedParameters: { query: string; inputs: ParameterInputs } | null = null;
 
   /** Message below the editor ('' = hidden) and its colour. */
   const feedback = ref('');
@@ -95,10 +105,12 @@ export function useQueryRunner(options: QueryRunnerOptions) {
   /**
    * Executes the current SQL query safely: checks whether it may run live, asks for
    * parameters (Run SQL only), translates MS Access syntax, runs it and reports the
-   * result, the affected rows or the error.
+   * result, the affected rows or the error. A live update never waits for anything,
+   * so it runs to the end at once.
    * @param live - True when triggered by typing (live update), false for "Run SQL".
+   * @returns Resolves when the query has run (after the parameter dialog, if any).
    */
-  const runQuery = (live = false) => {
+  const runQuery = async (live = false): Promise<void> => {
     const db = getDatabase();
     if (!db) {
       showFeedback('Database not initialized.', 'error');
@@ -142,15 +154,19 @@ export function useQueryRunner(options: QueryRunnerOptions) {
 
     try {
       if (!live) {
-        // MS Access parameter query ([..]): ask for each parameter once
+        // MS Access parameter query ([..]): ask for all parameters at once, each name
+        // once; the last answers are offered again for the same query (spacing ignored)
         const params = findParameters(query, knownNames());
         if (params.length > 0) {
-          const values = askParameters(params, ask);
-          if (values === null) {
+          const queryKey = query.replace(/\s+/g, ' ');
+          const previous = rememberedParameters?.query === queryKey ? rememberedParameters.inputs : {};
+          const inputs = await askParameters(params, previous);
+          if (inputs === null) {
             showFeedback('Query cancelled.', 'warning');
             return;
           }
-          query = fillParameters(query, values, knownNames());
+          rememberedParameters = { query: queryKey, inputs };
+          query = fillParameters(query, formatParameters(params, inputs), knownNames());
         }
       }
 
@@ -178,7 +194,7 @@ export function useQueryRunner(options: QueryRunnerOptions) {
   };
 
   /** Runs the query as a live update once the user stops typing. */
-  const scheduleLiveRun = debounce(() => runQuery(true), liveDelayMs);
+  const scheduleLiveRun = debounce(() => void runQuery(true), liveDelayMs);
 
   /** Rebuilds the table panels from the database and re-evaluates the query. */
   const reloadTables = () => {

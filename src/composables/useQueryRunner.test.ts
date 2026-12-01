@@ -27,7 +27,7 @@ afterEach(() => vi.useRealTimers())
 
 /**
  * Creates a runner with an editor text that the test can change.
- * @param overrides - Options to replace (e.g. `ask`).
+ * @param overrides - Options to replace (e.g. `askParameters`).
  * @returns The runner, a setter for the editor text and the database holder.
  */
 const setup = (overrides: Partial<QueryRunnerOptions> = {}) => {
@@ -42,7 +42,7 @@ const setup = (overrides: Partial<QueryRunnerOptions> = {}) => {
       db.run(script)
       return db
     },
-    ask: () => null,
+    askParameters: async () => null,
     liveDelayMs: 10,
     ...overrides,
   })
@@ -56,9 +56,9 @@ const setup = (overrides: Partial<QueryRunnerOptions> = {}) => {
 }
 
 describe('useQueryRunner', () => {
-  it('reports a missing database', () => {
+  it('reports a missing database', async () => {
     const { runner } = setup()
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.feedback.value).toBe('Database not initialized.')
     expect(runner.feedbackKind.value).toBe('error')
   })
@@ -98,7 +98,7 @@ describe('useQueryRunner', () => {
     const { runner, setSql } = setup()
     await runner.selectDatabase(SCRIPT)
     setSql("INSERT INTO Client VALUES (4, 'Klein', 'Lux')")
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.feedback.value).toBe('1 row(s) affected')
     expect(runner.feedbackKind.value).toBe('success')
     expect(runner.currentDb.value.tables[0].values).toHaveLength(4)
@@ -108,44 +108,63 @@ describe('useQueryRunner', () => {
     const { runner, setSql } = setup()
     await runner.selectDatabase(SCRIPT)
     setSql('  -- only a comment\n')
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.feedback.value).toBe('Query is empty.')
     expect(runner.feedbackKind.value).toBe('warning')
   })
 
-  it('asks each parameter once and runs the filled-in query', async () => {
-    const asked: string[] = []
-    const { runner, setSql } = setup({ ask: (name) => { asked.push(name); return 'Lux' } })
+  it('asks all parameters at once, each name once, and runs the filled-in query', async () => {
+    const asked: string[][] = []
+    const { runner, setSql } = setup({
+      askParameters: async (names) => { asked.push(names); return { Town: 'Lux' } },
+    })
     await runner.selectDatabase(SCRIPT)
     setSql('SELECT Nom FROM Client WHERE Ville = [Town] OR Ville = [Town] ORDER BY Nom')
-    runner.runQuery(false)
-    expect(asked).toEqual(['Town'])
+    await runner.runQuery(false)
+    expect(asked).toEqual([['Town']])
     expect(runner.userResult.value?.[0].values).toEqual([['Muller'], ['Weber']])
   })
 
   it('stops a parameter query when the user cancels', async () => {
-    const { runner, setSql } = setup({ ask: () => null })
+    const { runner, setSql } = setup({ askParameters: async () => null })
     await runner.selectDatabase(SCRIPT)
     setSql('SELECT Nom FROM Client WHERE Num = [Which number]')
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.feedback.value).toBe('Query cancelled.')
     expect(runner.feedbackKind.value).toBe('warning')
   })
 
   it('reports an error in red and can run the same query again with other values', async () => {
-    let answer = '#13/40/2023#' // impossible date → AccessSqlError
-    const { runner, setSql } = setup({ ask: () => answer })
+    let answer = '#13/40/2023#' // impossible date → AccessSqlError (the dialog normally catches it first)
+    const { runner, setSql } = setup({ askParameters: async () => ({ 'Which number': answer }) })
     await runner.selectDatabase(SCRIPT)
     setSql('SELECT Nom FROM Client WHERE Num = [Which number]')
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.queryError.value).toBe(true)
     expect(runner.feedbackKind.value).toBe('error')
     expect(runner.feedback.value).toMatch(/Invalid date/)
 
     answer = '2'
-    runner.runQuery(false)
+    await runner.runQuery(false)
     expect(runner.queryError.value).toBe(false)
     expect(runner.userResult.value?.[0].values).toEqual([['Schmit']])
+  })
+
+  it('offers the last values again for the same query only, in memory', async () => {
+    const previous: Record<string, string>[] = []
+    const { runner, setSql } = setup({
+      askParameters: async (_names, prev) => { previous.push(prev); return { Town: 'Esch' } },
+    })
+    await runner.selectDatabase(SCRIPT)
+    setSql('SELECT Nom FROM Client WHERE Ville = [Town]')
+    await runner.runQuery(false)
+    // same query, other spacing and a comment: still the same query
+    setSql('SELECT Nom  FROM Client\n-- my query\nWHERE Ville = [Town]')
+    await runner.runQuery(false)
+    // edited query: starts empty
+    setSql('SELECT Num FROM Client WHERE Ville = [Town]')
+    await runner.runQuery(false)
+    expect(previous).toEqual([{}, { Town: 'Esch' }, {}])
   })
 
   it('does not run live when the user switched live updates off; on runs again', async () => {

@@ -21,6 +21,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 - SELECT queries have live updates (with error messages).
 - INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**.
   After an error the button stays active, so a query (e.g. a parameter query) can be run again.
+- Parameter queries (`[Born before]`) ask for all values in one dialog when you click **RUN SQL**;
+  running the same query again fills in the last values (until the page is reloaded).
 
 ## On PC (wide window)
 

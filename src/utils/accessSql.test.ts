@@ -27,7 +27,8 @@ import {
   toSqlite,
   findParameters,
   formatParameterValue,
-  askParameters,
+  formatParameters,
+  parameterErrors,
   fillParameters,
 } from './accessSql'
 
@@ -444,22 +445,31 @@ describe('formatParameterValue', () => {
   })
 })
 
-describe('askParameters', () => {
-  it('asks once per name and formats the answers', () => {
-    const asked: string[] = []
-    const values = askParameters(['Min', 'Name'], (name) => {
-      asked.push(name)
-      return name === 'Min' ? '12,5' : "O'Brien"
-    })
-    expect(asked).toEqual(['Min', 'Name'])
-    expect(values).toEqual(new Map([['Min', '12.5'], ['Name', "'O''Brien'"]]))
+describe('formatParameters', () => {
+  it('formats the answers by parameter name', () => {
+    expect(formatParameters(['Min', 'Name'], { Min: '12,5', Name: "O'Brien" }))
+      .toEqual(new Map([['Min', '12.5'], ['Name', "'O''Brien'"]]))
   })
 
-  it('returns null when the user cancels (todo: "Catch Cancel button")', () => {
-    const asked: string[] = []
-    const values = askParameters(['A', 'B'], (name) => (asked.push(name), null))
-    expect(values).toBeNull()
-    expect(asked).toEqual(['A']) // stops asking after a cancel
+  it('treats a missing answer as empty (NULL)', () => {
+    expect(formatParameters(['A'], {})).toEqual(new Map([['A', 'NULL']]))
+  })
+
+  it('throws for an invalid date literal', () => {
+    expect(() => formatParameters(['D'], { D: '#13/40/2023#' })).toThrow(AccessSqlError)
+  })
+})
+
+describe('parameterErrors', () => {
+  it('returns no errors for valid answers', () => {
+    expect(parameterErrors(['N', 'D', 'T', 'E'], { N: '12,5', D: '1/5/2024', T: 's*', E: '' })).toEqual({})
+  })
+
+  // The dialog shows these under the field, so the user can fix the value before running.
+  it('reports an invalid date literal under its parameter name', () => {
+    const errors = parameterErrors(['Born before', 'Name'], { 'Born before': '#13/40/1980#', Name: 'x' })
+    expect(Object.keys(errors)).toEqual(['Born before'])
+    expect(errors['Born before']).toMatch(/Invalid date #13\/40\/1980#/)
   })
 })
 
@@ -567,8 +577,7 @@ describe('on SQLite with the Client sample database', () => {
   it('runs a filled-in parameter query', () => {
     const known = new Set(['client', 'nom', 'datenaiss', 'numéro'])
     const sql = 'SELECT [Numéro] FROM Client WHERE DateNaiss < [Born before] AND Nom LIKE [Name pattern]'
-    const values = askParameters(findParameters(sql, known), (name) => (name === 'Born before' ? '1/1/1980' : 's*'))
-    if (!values) throw new Error('askParameters was cancelled')
+    const values = formatParameters(findParameters(sql, known), { 'Born before': '1/1/1980', 'Name pattern': 's*' })
     expect(rows(toSqlite(fillParameters(sql, values, known))))
       .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND lower(substr(Nom, 1, 1)) = 's'"))
   })

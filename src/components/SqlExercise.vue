@@ -72,6 +72,9 @@
   <!-- Settings -->
   <SettingsDrawer ref="settingsDrawer" />
 
+  <!-- Parameter query values (opened by Run SQL) -->
+  <ParameterDialog ref="parameterDialog" />
+
   <!-- MOBILE - Table Info (left side drawer) -->
   <Drawer v-model:visible="visibleLeft" header="Table Infos">
     <TablesInfo 
@@ -176,7 +179,7 @@
               </li>
             </ul>
             <button 
-              @click="() => runQuery(false)"
+              @click="() => void runQuery(false)"
               :disabled="isRunSqlDisabled(liveDisabledByUser, liveAutoDisabled)"
               class="cta-btn" style=""
             >
@@ -320,6 +323,7 @@ import SqlEditor from './SqlEditor.vue';
 import ResizeHandle from './ResizeHandle.vue';
 import HelpDrawer from './HelpDrawer.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
+import ParameterDialog from './ParameterDialog.vue';
 import { initDatabase, getDatabase } from '../utils/database';
 import { isRunSqlDisabled } from '../utils/runButton';
 import { readItem, writeItem } from '../utils/storage';
@@ -338,6 +342,9 @@ const settingsDrawer = ref<InstanceType<typeof SettingsDrawer> | null>(null);
 const openSettings = () => {
   settingsDrawer.value?.open();
 };
+
+/** The parameter dialog, opened with its open() method. */
+const parameterDialog = ref<InstanceType<typeof ParameterDialog> | null>(null);
 
 /** The selected sample database in the select box (its SQL script). */
 const selected = ref('');
@@ -367,7 +374,9 @@ const {
   getSql: () => sqlContent.value,
   getDatabase,
   openDatabase: initDatabase,
-  ask: (name) => prompt(`${name}:`),
+  // not mounted yet: nothing to ask with, so the query counts as cancelled
+  askParameters: (names, previous) =>
+    parameterDialog.value?.open(names, previous) ?? Promise.resolve(null),
 });
 
 const {

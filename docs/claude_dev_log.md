@@ -2011,3 +2011,79 @@ CHORE: forbid any in TypeScript (ESLint no-explicit-any) (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Parameter dialog (v1.2.0)
+
+### Context
+
+The user asked for a dialog for MS Access parameter queries instead of one `prompt()` per value.
+A clickable mockup was made first (Claude Design canvas, not part of the project). Decisions:
+no per-field hint line; remember the last answers only for the same query; not across page
+reloads. Discussion: a bottom sheet on a phone is covered by the on-screen keyboard (iOS Safari
+does not shrink the layout; Chrome Android since v108 neither by default, and its
+`interactive-widget` setting is ignored by Safari) → option A: dialog at the top of the screen
+below the PC layout, plus `enterkeyhint` "next" / "go".
+
+### Analysis
+
+- `accessSql.ts`: the synchronous `askParameters(names, ask)` (one prompt per name) was replaced
+  by pure `formatParameters(names, inputs)` and `parameterErrors(names, inputs)` (invalid dates
+  per field), plus the type `ParameterInputs`.
+- `useQueryRunner`: option `askParameters(names, previous) → Promise<inputs | null>`;
+  `runQuery` is async (a live update never awaits, so it still runs at once). The last answers
+  are kept in memory with the query text as key (comments stripped, spacing collapsed) and
+  passed as `previous` only for the same query.
+- `ParameterDialog.vue`: PrimeVue `Dialog`, `open(names, previous)` via `defineExpose`, resolves
+  once (Run query → answers; Cancel / Esc / close / a new open → null). Errors from
+  `parameterErrors` under each field (`aria-invalid`, `aria-describedby`), focus on the first
+  invalid field. Fields found by id (refs in a `v-for` do not keep the list order); text is
+  selected on focus so a remembered value is replaced by typing. Position `top` when
+  `(max-width: 1119px)` (the tablet/mobile layout), else centred. Input font 16 px so iOS Safari
+  does not zoom in.
+- Styles in `style.css` (the dialog is rendered at the end of `<body>`, outside the scoped styles).
+- Not tried in a real browser (Playwright install was denied earlier in this session).
+
+### Justification
+
+One dialog shows all parameters together and lets a student fix a value without starting over;
+validating in the dialog keeps the error next to the field. Top position + Enter key hints avoid
+the keyboard problem without fragile `visualViewport` code.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ParameterDialog.vue` | New dialog |
+| `src/components/SqlExercise.vue` | Uses the dialog instead of `prompt()` |
+| `src/composables/useQueryRunner.ts`, `.test.ts` | Async parameter dialog, remembered answers per query; tests |
+| `src/utils/accessSql.ts`, `.test.ts` | `formatParameters`, `parameterErrors`, `ParameterInputs`; `askParameters` removed |
+| `src/style.css` | Dialog styles |
+| `src/components/HelpDrawer.vue`, `README.md` | Help text for the dialog |
+| `package.json` | Version bump |
+| `changelog.md` | v1.2.0 section |
+| `docs/app_state.md` | Version, features, UI, business rules, tests, open items |
+
+### Versioning
+
+1.1.2 → 1.2.0 (new feature; 1.1.2 was never released, its section stays).
+
+### Content Record
+
+- Lint OK; typecheck OK; 356 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Not checked in a browser: open the dialog on PC and on a phone (keyboard, Enter / "go", Esc,
+  invalid date, remembered values after a second Run SQL).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: parameter dialog for MS Access parameter queries (v1.2.0)
+
+- Run SQL asks for all parameters in one dialog instead of one prompt
+  per value; invalid dates are shown under their field
+- the last values are filled in again for the same query (memory only)
+- on tablets and phones the dialog opens at the top of the screen, and
+  the keyboard's Enter key moves to the next field / runs the query
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

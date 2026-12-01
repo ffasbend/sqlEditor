@@ -81,9 +81,12 @@
         not rounded. For a fixed number of decimals use <code>ROUND(x, 2)</code>.
       </li>
       <li>
-        MS Access parameter queries (<code>[...]</code>) are supported; each parameter
-        is asked once via a popup dialog (Cancel stops the query). Numbers, dates
-        (<code>1/5/2024</code>) and text are recognised automatically.
+        MS Access parameter queries (<code>[...]</code>) are supported: <strong>RUN SQL</strong>
+        opens a dialog with one field per parameter (each name once). Enter moves to the
+        next field and runs the query from the last one; Cancel or Esc stops the query.
+        Numbers, dates (<code>1/5/2024</code>) and text are recognised automatically; an
+        invalid date is shown under its field. Running the same query again fills in the
+        last values (until the page is reloaded).
       </li>
       <li>
         Accepts YES/NO as boolean values.

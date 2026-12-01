@@ -581,6 +581,78 @@ table tr td,table tr th {
     border-color: #fec84b;
 }
 
+/* Parameter dialog (ParameterDialog.vue; PrimeVue renders it at the end of <body>) */
+.parameter-dialog__intro {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #5c5f62;
+}
+
+.parameter-dialog__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.parameter-dialog__field label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #25265e;
+}
+
+.parameter-dialog__field input {
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid var(--primary-border-color);
+    border-radius: 4px;
+    /* 16px: smaller text makes iOS Safari zoom in when the field gets focus */
+    font-size: 16px;
+    color: #25265e;
+    font-family: inherit;
+}
+
+.parameter-dialog__field input:focus {
+    outline: 2px solid #0556f3;
+    outline-offset: 1px;
+}
+
+.parameter-dialog__field input.parameter-dialog__input--invalid {
+    border-color: #d92d20;
+}
+
+.parameter-dialog__error {
+    font-size: 13px;
+    color: #b42318;
+}
+
+.parameter-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.parameter-dialog__actions button {
+    min-height: 40px;
+    padding: 6px 14px;
+    margin-right: 0;
+}
+
+.parameter-dialog__cancel {
+    border: 1px solid var(--primary-border-color);
+    border-radius: 2px;
+    background: #fff;
+    color: #25265e;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.parameter-dialog__cancel:hover {
+    background: #f5f8ff;
+}
+
 .feedback--success {
     color: #067647;
     background: #ecfdf3;

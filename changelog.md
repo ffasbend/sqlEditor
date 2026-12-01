@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.2.0] - 2026-12-01
+
+### Added
+
+- Parameter queries ask for all values in one dialog instead of one popup per value; Enter moves to the
+  next field and runs the query from the last one, Cancel or Esc stops it
+- An invalid date in a parameter value is shown under its field before the query runs
+- Running the same parameter query again fills in the last values (until the page is reloaded)
+- On tablets and phones the parameter dialog opens at the top of the screen, so the keyboard does not cover it
+
 ## [v1.1.2] - 2026-12-01
 
 ### Fixed

@@ -18,7 +18,7 @@
 //   (local time)
 // - date arithmetic: date - date = days, date ± number = date (convertDateArithmetic)
 // - YES / NO → 1 / 0
-// - [Parameter] prompts: detection, value formatting, filling in
+// - [Parameter] queries: detection, checking and formatting the answers, filling in
 // Not supported yet: IIf, Nz, Left/Mid/Len, UCase/LCase, & concatenation, DateDiff, …
 
 import type { Database, SqlValue } from 'sql.js';
@@ -1034,31 +1034,44 @@ export const formatParameterValue = (input: string): string => {
   return `'${input.replace(/'/g, "''")}'`;
 };
 
+/** What the user typed per parameter name (from the parameter dialog). */
+export type ParameterInputs = Record<string, string>;
+
 /**
- * Asks the user for each parameter (once per name) and formats the answers.
+ * Formats the user's answers as SQL literals (see formatParameterValue()).
  * @param names - Parameter names from findParameters().
- * @param ask - Asks for one value; null = cancelled
- *   (in the app: window.prompt).
- * @returns Name → SQL literal, or null if the user cancelled.
- * @throws {AccessSqlError} If an answer is an invalid date literal.
+ * @param inputs - What the user typed per name; a missing answer counts as empty (NULL).
+ * @returns Name → SQL literal, for fillParameters().
+ * @throws {AccessSqlError} If an answer is an invalid date literal (check first
+ *   with parameterErrors()).
  */
-export const askParameters = (
-  names: string[],
-  ask: (name: string) => string | null | undefined
-): Map<string, string> | null => {
-  const values = new Map<string, string>();
+export const formatParameters = (names: string[], inputs: ParameterInputs): Map<string, string> =>
+  new Map(names.map((name) => [name, formatParameterValue(inputs[name] ?? '')]));
+
+/**
+ * Checks the user's answers before the query runs, so the dialog can show each
+ * problem under its field (currently: invalid date literals such as #13/40/2023#).
+ * @param names - Parameter names from findParameters().
+ * @param inputs - What the user typed per name.
+ * @returns Error message per parameter name; empty when all answers are valid.
+ */
+export const parameterErrors = (names: string[], inputs: ParameterInputs): Record<string, string> => {
+  const errors: Record<string, string> = {};
   for (const name of names) {
-    const input = ask(name);
-    if (input === null || input === undefined) return null;
-    values.set(name, formatParameterValue(input));
+    try {
+      formatParameterValue(inputs[name] ?? '');
+    } catch (error) {
+      if (!(error instanceof AccessSqlError)) throw error;
+      errors[name] = error.message;
+    }
   }
-  return values;
+  return errors;
 };
 
 /**
  * Replaces the parameters of a query with their SQL literals.
  * @param sql - The SQL query.
- * @param values - Name → SQL literal (from askParameters()).
+ * @param values - Name → SQL literal (from formatParameters()).
  * @param knownNames - Lowercase table and column names.
  * @returns The query with the parameters filled in.
  */

@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.1.2** (source of truth: `package.json`)
+- Version: **1.2.0** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -33,7 +33,7 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   date arithmetic (date − date = days, date ± number = date, also with times);
   LIKE with Access `*` `?` `#` or SQL `%` `_` wildcards (not mixed), `[a-c]` `[!a-c]` `[^a-c]`
   (case-insensitive incl. accents; SQLite's like() replaced, query text unchanged); YES/NO; `[...]`
-  parameter queries (asked once per name, Cancel stops the query); case-insensitive
+  parameter queries (one dialog for all values, each name once; Cancel / Esc stops the query); case-insensitive
   queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, DateAdd, DateSerial.
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
 - **Settings and logging**: settings drawer to turn log levels (success, error, info,
@@ -76,6 +76,10 @@ Classes in [src/classes/](../src/classes/):
   dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer** ([HelpDrawer.vue](../src/components/HelpDrawer.vue)): usage notes, GitHub link, version.
+- **Parameter dialog** ([ParameterDialog.vue](../src/components/ParameterDialog.vue)): opened by **Run SQL** for a
+  parameter query; one field per parameter, invalid dates shown under the field, Run query / Cancel (Esc);
+  keyboard Enter = next field, "go" on the last. PC: centred; below 1120 px (tablet, mobile): at the top of
+  the screen, so the on-screen keyboard does not cover it.
 - **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
   drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
@@ -127,6 +131,8 @@ Classes in [src/classes/](../src/classes/):
   rules (sql.js passes 10.0 to JS as 10). Operands are evaluated twice for non-date rows.
   Chains of numbers only and chains of more than 16 terms are not rewritten.
 - YES/NO → 1/0 anywhere in code, except `t.No`, `[No]`, `NO ACTION`.
+- Parameter answers are remembered in memory for the same query only (comments and spacing
+  ignored); an edited query or a page reload starts with empty fields.
 - Parameter values: number (decimal comma allowed) → number, date (with or without #)
   → 'YYYY-MM-DD', empty → NULL, other → text with escaped apostrophes.
 - Decimal commas inside queries are not converted (would break `VALUES (1,5)`).
@@ -135,8 +141,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 352 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+- Last run 2026-12-01 (v1.2.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 356 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -148,6 +154,7 @@ Classes in [src/classes/](../src/classes/):
   no overlap, tablet/mobile unchanged, no console errors.
 - Covered: [useQueryRunner](../src/composables/useQueryRunner.ts) on a real sql.js database (live vs Run SQL,
   blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
+  last answers offered for the same query only,
   live updates switched off/on).
 - Not covered: rendering of the Vue components (no component mounting tests).
 - The new Access conversions were not yet tried in a real browser.
@@ -158,13 +165,15 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.1.0 (deployed 2026-11-30); v1.1.1 and v1.1.2 are local until the next `./app.sh live deploy`.
+- Live site runs v1.1.0 (deployed 2026-11-30); v1.1.1, v1.1.2 and v1.2.0 are local until the next `./app.sh live deploy`.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
 - `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
   therefore an explicit devDependency (Vite 8 no longer brings it).
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.
+- Not yet tried in a real browser (no browser test in the session): the parameter dialog (v1.2.0,
+  incl. keyboard on a phone) and the component refactoring of v1.1.2 (DataTable, HelpDrawer, composables).
 - Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
   [database.ts](../src/utils/database.ts))? Currently not enforced (SQLite default).
 - `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),
