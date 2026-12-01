@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.2.1] - 2026-12-01
+
+### Changed
+
+- The SQL editor is updated (Monaco 0.58); only the SQL language is loaded
+- Development: tests run on Vitest 5; development needs Node `^22.13`, `^24` or `>=26` (Node 20 is no longer supported)
+
 ## [v1.2.0] - 2026-12-01
 
 ### Added
@@ -13,11 +20,6 @@ All notable changes to this project will be documented in this file.
 - On tablets and phones the parameter dialog opens at the top of the screen, so the keyboard does not cover it
 - A note above the editor when a table or column name in brackets stands where a value is expected
   (`Prix > [prix]` compares the column with itself; use a name like `[Prix minimum]` to be asked for a value)
-
-### Changed
-
-- The SQL editor is updated (Monaco 0.58); only the SQL language is loaded
-- Development: tests run on Vitest 5; development needs Node `^22.13`, `^24` or `>=26` (Node 20 is no longer supported)
 
 ## [v1.1.2] - 2026-12-01
 

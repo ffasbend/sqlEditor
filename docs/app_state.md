@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.2.0** (source of truth: `package.json`)
+- Version: **1.2.1** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -152,7 +152,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.2.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+- Last run 2026-12-01 (v1.2.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
   TypeScript 6.0.3, strict, all sources); 381 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
@@ -176,7 +176,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.1.0 (deployed 2026-11-30); v1.1.1, v1.1.2 and v1.2.0 are local until the next `./app.sh live deploy`.
+- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58) is local until the next `./app.sh live deploy`.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
 - Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped

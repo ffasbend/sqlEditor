@@ -2334,3 +2334,48 @@ CHORE: update the Monaco editor to 0.58 (v1.2.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Version fix: Vitest 5 and Monaco 0.58 are v1.2.1
+
+### Context
+
+After committing the Monaco update, a check showed that v1.2.0 had already been tagged and deployed
+by the user at 4ab049b (`gh-pages`: "Deploy build v1.2.0"). The two later commits (643bf6e Vitest 5,
+0b7a48d Monaco 0.58) were labelled v1.2.0 and added their changelog lines to the released v1.2.0
+section, against the CLAUDE.md rule not to rewrite released versions.
+
+### Analysis
+
+- Should have run `./app.sh live status` (or checked the tags) before continuing under v1.2.0.
+- Fix: version 1.2.1 (patch: dependency updates), the two changelog lines moved from v1.2.0 to a new
+  v1.2.1 section; `git diff v1.2.0 -- changelog.md` shows the released section unchanged again.
+  The subjects of 643bf6e and 0b7a48d keep "(v1.2.0)" (no amending allowed).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | 1.2.0 → 1.2.1 |
+| `changelog.md` | v1.2.1 section; v1.2.0 section back to its released text |
+| `docs/app_state.md` | Version, live site line |
+
+### Versioning
+
+1.2.0 → 1.2.1
+
+### Content Record
+
+- Lint OK; typecheck OK; 381 tests, OK; build OK (Node 26.13.1).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: Vitest 5 and Monaco 0.58 belong to v1.2.1 (v1.2.1)
+
+- v1.2.0 was already released at 4ab049b; the two dependency updates
+  after it had added their entries to the released v1.2.0 section
+- version 1.2.1, entries moved to their own changelog section
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
