@@ -73,7 +73,6 @@ export class CurrentDB {
         // add tableName to allTableAndColumnNames set
         this.allTableAndColumnNames.add(tableName.toLowerCase());
         // Get definition
-        // console.log(`Loading table: ${tableName}`);
         this.loadTable(tableName);
       }
     }
@@ -133,13 +132,9 @@ export class CurrentDB {
     // sql.js returns no result set at all (not an empty one) for an empty table
     const resultData = this.db.exec(`SELECT * FROM ${quoteIdentifier(tableName)};`);
     table.addValues(resultData.length > 0 ? resultData[0].values : []);
-    // console.log(`+ Adding ${resultData[0].values.length} table rows`);
 
     this.addTable(table);
 
-    //   currentTableAndColumnNames.value.push(tableName);
-    //   // push all field names as single elements (... = spread operator)
-    //   currentTableAndColumnNames.value.push(...result[0].columns);
   }
 
   /**
@@ -166,8 +161,6 @@ export class CurrentDB {
       `PRAGMA foreign_key_list(${quoteIdentifier(tableName)})`
     );
     if (resultForeignKeys.length > 0) {
-      const keys = [];
-
       for (const fk of resultForeignKeys[0].values) {
         // fk = [id, seq, table, from, to, on_update, on_delete, match]
         foreignKeys[fk[3]] = new ForeignKey(
@@ -177,10 +170,7 @@ export class CurrentDB {
           fk[5], // onUpdate
           fk[6] // onDelete
         );
-        keys.push(fk[3]);
       }
-
-      // console.log(`+ Foreign keys found for table ${tableName}: ` + keys.join(", "));
     }
 
     return foreignKeys;

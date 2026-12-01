@@ -13,10 +13,8 @@
 <script setup>
 // Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
 // error label passed in the "error" prop (e.g. "Query error") below the editor.
-//const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import * as monaco from 'monaco-editor';
-// import loader from '@monaco-editor/loader';
 
 const props = defineProps({
   modelValue: {
@@ -34,11 +32,8 @@ const editorContainer = ref(null);
 let editor = null;
 
 onMounted(() => {
-  // const editor = loader.init().then(monaco => {
-    // monaco.editor.create(editorContainer.value, {
-    editor = monaco.editor.create(editorContainer.value, {
+  editor = monaco.editor.create(editorContainer.value, {
     value: props.modelValue,
-    // plugins:[new MonacoWebpackPlugin()],
     language: 'sql',
     theme: 'vs',
     minimap: { enabled: false },
@@ -49,9 +44,8 @@ onMounted(() => {
     fontSize: 14,
     tabSize: 2,
     folding: false, 
-    autoClosingBrackets:true,
+    autoClosingBrackets: true,
   });
-// });
 
   editor.onDidChangeModelContent(() => {
     const value = editor.getValue();
@@ -88,11 +82,6 @@ onUnmounted(() => {
   /* background: #e9ecef; */
   /* border-bottom: 1px solid #dee2e6; */
   border-radius: 4px 4px 0 0;
-}
-
-.file-name {
-  font-family: monospace;
-  color: #495057;
 }
 
 .editor-container {

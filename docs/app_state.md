@@ -149,10 +149,14 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site still runs v1.0.10 until the next `./app.sh live deploy`.
+- Live site runs v1.1.0 (deployed 2026-11-30); v1.1.1 and v1.1.2 are local until the next `./app.sh live deploy`.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
 - `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
   therefore an explicit devDependency (Vite 8 no longer brings it).
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.
+- Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
+  [database.js](../src/utils/database.js))? Currently not enforced (SQLite default).
+- `src/utils/dbs.js` still holds commented-out sample databases (a Demo DB and empty templates),
+  kept as content.

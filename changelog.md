@@ -17,6 +17,10 @@ All notable changes to this project will be documented in this file.
 - Development: the code is checked with ESLint (`npm run lint`, also in CI and `./app.sh devel test`);
   development needs Node `^20.19`, `^22.13` or `>=24`
 
+### Removed
+
+- Development: unused code, commented-out code and unused CSS rules (no visible change)
+
 ## [v1.1.1] - 2026-12-01
 
 ### Fixed

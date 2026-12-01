@@ -27,7 +27,6 @@ defineProps({
   },
 });
 
-// const tables = defineModel()
 </script>
 
 <style scoped>

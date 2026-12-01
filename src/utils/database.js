@@ -50,7 +50,8 @@ export const initDatabase = async (sql) => {
   // MS Access rules for LIKE (wildcards * ? # or % _, [a-c], case-insensitive)
   registerAccessFunctions(db);
 
-  // db.run('PRAGMA foreign_keys = ON;'); // make sure foreign key constraints are enabled
+  // Foreign keys are not enforced (SQLite default). Enforcing them as MS Access does
+  // (PRAGMA foreign_keys = ON) is an open decision, see docs/app_state.md.
   db.run(sql);
 
   return db;

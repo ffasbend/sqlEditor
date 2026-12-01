@@ -1438,3 +1438,65 @@ CHORE: add ESLint and fix its findings (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Dead code cleanup (v1.1.2)
+
+### Context
+
+Second part of "linter and dead code cleanup" from the code review discussion: remove the dead
+code ESLint cannot see (commented-out code, values written but never read, unused CSS).
+
+### Analysis
+
+- Commented-out code: old theme imports (`main.js`), Monaco webpack/loader lines (`SqlEditor.vue`),
+  `console.log` lines and an old `currentTableAndColumnNames` block (`CurrentDB.ts`, plus the `keys`
+  array that only fed a commented log), `defineModel` line (`TablesDisplay.vue`), a commented
+  "more options" button with its SVG (`SqlExercise.vue`).
+- `lastValidResult` in `SqlExercise.vue` was written but never read.
+- CSS: every class in `style.css` checked against `src/`, `index.html` and the libraries
+  (PrimeVue, vue3-select-component) and classes built at runtime (`feedback--*`,
+  `is-resizing-*`, `resize-handle--*`); 15 unused classes, their rules removed (146 lines),
+  shared selector lists kept for the used part (`.editor-btn__wrapper`, `.shrink-btn`).
+  `.file-name` removed from `SqlEditor.vue`.
+- Kept on purpose: the commented sample databases in `dbs.js` (content, not code), the empty
+  `editor-header` div (it gives the editor its small top gap), the `PRAGMA foreign_keys` line,
+  now a comment naming the open decision.
+- `docs/app_state.md` corrected: the live site runs v1.1.0, not v1.0.10 (`./app.sh live status`).
+
+### Justification
+
+Only code with no effect was removed, so there is no visible change; content and open decisions stay.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/main.js`, `src/components/SqlEditor.vue`, `TablesDisplay.vue`, `SqlExercise.vue` | Commented-out code removed; `lastValidResult` removed; `.file-name` CSS removed |
+| `src/classes/CurrentDB.ts` | Commented logs and unused `keys` array removed |
+| `src/utils/database.js` | `PRAGMA foreign_keys` comment → note on the open decision |
+| `src/style.css` | Rules of 15 unused classes removed |
+| `changelog.md` | v1.1.2 Removed entry |
+| `docs/app_state.md` | Open decisions (foreign keys, dbs.js templates), live version corrected |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; 337 tests, OK; build OK (Node 26.13.1). `npm audit`: 0 vulnerabilities.
+- No visible change intended; not checked in a real browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: remove dead code and unused CSS (v1.1.2)
+
+- removed commented-out code, a result kept but never read and the
+  rules of 15 CSS classes used nowhere (no visible change)
+- the foreign keys PRAGMA is now a note on the open decision; the
+  commented sample databases in dbs.js are kept as content
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

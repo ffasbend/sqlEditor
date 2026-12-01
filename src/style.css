@@ -146,10 +146,6 @@
     stroke: var(--primary-svg-fill)
 }
 
-.svg-view-stroke-options {
-    stroke: var(--secondary-border-color)
-}
-
 header {
     display: flex;
     align-items: center;
@@ -205,42 +201,10 @@ header {
     position: relative
 }
 
-.editor-btn__wrapper, .options-list {
+.editor-btn__wrapper {
     display: flex;
     align-items: center;
     background-color: var(--primary-background)
-}
-
-.options-list {
-    top: 44px;
-    z-index: 1;
-    width: 71px;
-    height: 49px;
-    color: #000;
-    right: 126px;
-    position: absolute;
-    border-radius: 2px;
-    justify-content: center;
-    box-shadow: var(--primary-option-box-shadow)
-}
-
-.options-list ul {
-    width: 100%
-}
-
-.options-list ul li {
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 20px;
-    padding-left: 12px;
-    color: var(--seconday-color);
-    font-family: 'Euclid Circular A';
-    font-weight: 400;
-}
-
-.options-list ul li:hover {
-    cursor: pointer;
-    background-color: var(--hover-color)
 }
 
 .editor-btn-list {
@@ -291,19 +255,10 @@ header {
     cursor: pointer
 }
 
-.accordion-pointer,.shrink-btn {
+.shrink-btn {
     position: absolute;
     background-color: var(--primary-background);
     z-index: 1
-}
-
-.accordion-pointer {
-    width: 5.05px;
-    height: 5.05px;
-    left: 56px;
-    top: -3px;
-    -webkit-transform: matrix(.71,-.6,.83,.71,0,0);
-    transform: matrix(.71,-.6,.83,.71,0,0)
 }
 
 .shrink-btn svg {
@@ -362,10 +317,6 @@ textarea {
     border: 1px solid var(--primary-border-color)
 }
 
-.output-header__list {
-    display: flex
-}
-
 .output-header {
     margin-right: 24px;
     white-space: nowrap;
@@ -389,24 +340,6 @@ textarea {
 .output-header__container button {
     border-radius: 0pt;
     background-color: var(--output-header-color);
-}
-
-.output-header__active {
-    border-bottom: 1px solid;
-    border-color: var(--mob-view-border-color);
-    color: var(--mob-view-border-color);
-}
-
-.table-info__active {
-    border-bottom: 1px solid;
-    border-color: var(--secondary-border-color);
-    color: var(--secondary-border-color)
-}
-
-.available-table__active {
-    border-bottom: 1px solid;
-    border-color: var(--mob-view-border-color);
-    color: var(--mob-view-border-color)
 }
 
 .output-table {
@@ -476,21 +409,6 @@ table tr td,table tr th {
     padding: 0 16px 12px
 }
 
-.table-info__button {
-    border: 1px solid var(--secondary-text-color);
-    color: var(--secondary-text-color);
-    border-radius: 4px;
-    background-color: var(--primary-background);
-    cursor: pointer;
-    padding: 6px 33px 6px 34px;
-    text-align: center;
-    font-family: 'Euclid Circular A';
-    font-weight: 500;
-    font-style: normal;
-    font-size: 14px;
-    line-height: 20px
-}
-
 .table-info__content-details li {
     padding-top: 4px;
     font-size: 12px;
@@ -512,22 +430,6 @@ table tr td,table tr th {
 
 .table-info__content {
     padding-left: 6px
-}
-
-.plus-btn {
-    border: 1px solid var(--secondary-border-color);
-    color: var(--secondary-border-color);
-    font-size: 12px;
-    border-radius: 4px;
-    background-color: var(--plusbtn-background-color);
-    font-weight: 500;
-    line-height: 8px;
-    padding: 16px;
-    margin-top: 24px;
-    margin-left: -21px;
-    position: absolute;
-    display: none;
-    cursor: pointer
 }
 
 .table-info__content ul {
@@ -637,21 +539,8 @@ table tr td,table tr th {
     margin-bottom: 8px
 }
 
-.left-arrow-closer {
-    float: right;
-    padding: 23px 0 0 16px!important
-}
-
-.error-message {
-    padding: 2px
-}
-
 .success-message {
     padding: 20px
-}
-
-.EZDrawer .EZDrawer__container {
-    overflow-y: auto!important
 }
 
 .output-wrapper, .output__wrapper {
@@ -832,7 +721,6 @@ table {
     min-width: auto
 }
 
-
 @media screen and (max-width: 759px) {
     body {
         overflow:auto
@@ -852,9 +740,6 @@ table {
         height: 45%;
         background: var(--output-header-color)
     } */
-
-
-
 
     .pc-view {
         display:block!important
@@ -879,10 +764,6 @@ table {
 
     .header-style {
         height: 52px
-    }
-
-    .options-list {
-        right: 134px
     }
 
     .header-content {
@@ -987,11 +868,6 @@ table {
         height: calc(100% - 45px)
     }
 
-    .error-message {
-        padding: 22px;
-        font-size: 15px
-    }
-
     .editor-name {
         font-size: 20px;
         line-height: 16px;
@@ -1072,25 +948,6 @@ table {
     margin: 0
 }
 
-.svg-grey {
-    height: 15px
-}
-
-.close-pop-up-btn path {
-    opacity: .3;
-    fill-opacity: 1;
-    stroke-opacity: 1;
-    fill: var(--editor-text-color)
-}
-
-.close-pop-up-btn {
-    border: none;
-    padding: none;
-    margin: 0 20px 0 0;
-    background: transparent;
-    cursor: pointer
-}
-
 .run {
     border: none;
     z-index: 109;
@@ -1108,7 +965,6 @@ table {
 .run:hover {
     background: #0047d1
 }
-
 
 /* ---------------------------------------------------------------------------
    Resizable PC layout (ResizeHandle.vue, layout.js). The dividers have no width of
