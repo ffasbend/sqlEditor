@@ -3571,3 +3571,46 @@ CHORE: run devel start and preview in the background (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Exams overlay designed, postponed
+
+### Context
+
+The user proposed an "Exams…" entry in the database select box that opens an overlay to load an exam
+database from a folder. Discussed and designed; the user asked not to build it yet.
+
+### Analysis
+
+- A static site cannot list a folder at runtime; Vite's `import.meta.glob` finds the files at build time.
+- Everything on GitHub Pages and in the public repository is readable; options were A public folder, B add
+  shortly before exams, C encrypted files with a password, D load a local file. The user chose A (only old
+  exams, public on purpose).
+- Agreed: name from a `-- Exam: …` first line (file name as fallback); flat folder, no subfolders; search
+  field; order by file name newest first (convention `YYYY-MM-description.sql`, checked by a test); "Exam: …"
+  shown in the select box after loading; every exam file tested with foreign keys enforced.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Design recorded as planned work |
+
+### Versioning
+
+No version change (v1.3.2, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 448 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the planned "Exams…" overlay (v1.3.2)
+
+- design agreed with the user (public folder of old exams, comment line
+  names, flat list with search, newest first); not built yet
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

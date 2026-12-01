@@ -207,6 +207,14 @@ Classes in [src/classes/](../src/classes/):
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); option C (replace PrimeVue); mobile layout improvements (needs the user's input).
+- Planned (designed with the user on 2026-12-01, not started): **"Exams…"** as the last entry of the database
+  select box. Opens an overlay (PrimeVue Dialog like ParameterDialog, at the top on phones/tablets) with a search
+  field and one flat list of old exam databases; choosing one loads it, Esc / Cancel keeps the current database;
+  the select box then shows "Exam: <name>". Files: flat folder `src/databases/exams/*.sql`, found at build time
+  with `import.meta.glob` (each exam its own lazily loaded chunk), public on purpose (old exams only). Name from a
+  first line `-- Exam: …`, else the file name. Order: by file name, newest first; naming convention
+  `YYYY-MM-description.sql` with a test that flags files not following it. Every exam file is loaded in the tests
+  with foreign keys enforced (old MySQL/Access scripts may need small fixes). The exam files are not in the project yet.
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the
