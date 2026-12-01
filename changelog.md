@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.1.2] - 2026-12-01
+
+### Fixed
+
+- Switching databases no longer uses more and more memory (the previous database is closed, sql.js is loaded only once)
+
 ## [v1.1.1] - 2026-12-01
 
 ### Fixed

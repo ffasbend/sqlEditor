@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.1.1** (source of truth: `package.json`)
+- Version: **1.1.2** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -87,6 +87,8 @@ Classes in [src/classes/](../src/classes/):
   `layoutSizes` (dragged PC sizes; reading/writing errors are ignored).
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
+- sql.js is loaded once per page; selecting a database closes the previous one
+  ([database.js](../src/utils/database.js)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
   (see README). Plain npm: `npm install`, `npm run dev`, `npm run build`, `npm test`.
 - Requirements: Node `^20.19` or `>=22.12` (`engines`), git >= 2.48.
@@ -125,11 +127,11 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: 321 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-12-01: 323 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `CurrentDB` loading every
   sample database.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,

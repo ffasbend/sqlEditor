@@ -16,17 +16,36 @@ export const SQL_WASM_URL = sqlWasmUrl;
 
 let db = null;
 
+/** Promise of the loaded sql.js module; created on first use, then reused. */
+let sqlJsPromise = null;
+
+/**
+ * Loads sql.js (JavaScript + wasm) once and returns the same module afterwards.
+ * Loading it again for every database would compile the wasm binary again each time.
+ * A failed load is not kept, so the next call tries again.
+ * @returns {Promise<object>} The sql.js module (with the Database class).
+ * @throws {Error} If sql.js or its wasm binary cannot be loaded.
+ */
+const loadSqlJs = () => {
+  sqlJsPromise ??= initSqlJs({ locateFile: () => SQL_WASM_URL }).catch((error) => {
+    sqlJsPromise = null;
+    throw error;
+  });
+  return sqlJsPromise;
+};
+
 /**
  * Creates a new in-memory SQLite database with the MS Access functions installed
- * (see registerAccessFunctions) and runs the given SQL script in it.
+ * (see registerAccessFunctions) and runs the given SQL script in it. The previous
+ * database is closed, so its wasm memory is freed.
  * @param {string} sql - SQL script that creates and fills the tables.
  * @returns {Promise<object>} The sql.js Database object (also kept for getDatabase()).
  * @throws {Error} If sql.js cannot be loaded or the SQL script fails.
  */
 export const initDatabase = async (sql) => {
-  const SQL = await initSqlJs({
-    locateFile: () => SQL_WASM_URL,
-  });
+  const SQL = await loadSqlJs();
+  // Free the previous database; nothing keeps using it (callers ask getDatabase()).
+  db?.close();
   db = new SQL.Database();
   // MS Access rules for LIKE (wildcards * ? # or % _, [a-c], case-insensitive)
   registerAccessFunctions(db);

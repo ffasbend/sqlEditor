@@ -1155,3 +1155,56 @@ FIX: keep Run SQL active after a query error (v1.1.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Close the previous database, load sql.js once (v1.1.2)
+
+### Context
+
+First of four fixes from the code review discussion: every database switch called `initSqlJs`
+again (wasm compiled again) and never closed the previous sql.js database, so its wasm memory
+stayed in use until the page was reloaded.
+
+### Analysis
+
+- `initDatabase` in `src/utils/database.js` created a new sql.js module and a new `Database`
+  on every call; the old `db` was dropped without `close()`.
+- Old databases are only used inside the `CurrentDB` constructor; all other code asks
+  `getDatabase()` each time, so closing is safe.
+- Test: `vi.mock('sql.js')` wraps the real loader to count calls (the browser `locateFile`
+  is dropped, Node finds the wasm itself); it failed before the fix (3 loads instead of 1).
+
+### Justification
+
+A cached promise is the smallest change; a failed load is not cached so the next selection
+can retry. Closing in `initDatabase` keeps the lifetime in one place.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/database.js` | `loadSqlJs()` caches the sql.js module; `initDatabase` closes the previous database |
+| `src/utils/database.test.js` | Tests for `initDatabase` (current DB, single load, previous DB closed) |
+| `package.json` | Version bump |
+| `changelog.md` | v1.1.2 section |
+| `docs/app_state.md` | Version, configuration note, tests |
+
+### Versioning
+
+1.1.1 → 1.1.2
+
+### Content Record
+
+- Tests: 323 tests, OK; build OK (Node 26.13.1). The new test failed before the fix.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: close the previous database and load sql.js once (v1.1.2)
+
+- every database switch loaded and compiled sql.js again and left the
+  previous database open, so memory grew until the page was reloaded
+- sql.js is now loaded once; the previous database is closed
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
