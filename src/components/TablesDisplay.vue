@@ -4,7 +4,7 @@
     <div v-for="table in tables" :key="table.tableName" class="table-area">
       <h3 class="table-name">{{ table.tableName }}</h3>
       <div class="table-data">
-        <TableDisplay :result="table" />
+        <DataTable :columns="table.columns" :rows="table.values" />
       </div>
     </div>
   </div>
@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-// Records of all tables of the current database (one TableDisplay per table).
+// Records of all tables of the current database (one DataTable per table).
 import type { Table } from '../classes/Table';
-import TableDisplay from './TableDisplay.vue';
+import DataTable from './DataTable.vue';
 
 defineProps<{
   /** All tables of the current database. */

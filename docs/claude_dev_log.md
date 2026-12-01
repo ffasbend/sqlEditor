@@ -1912,3 +1912,55 @@ REFACTOR: split SqlExercise into composables and convert it to TypeScript (v1.1.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## TypeScript step 3c: one table component (v1.1.2)
+
+### Context
+
+Last part of step 3 (from the code review discussion): `ResultDisplay.vue` and `TableDisplay.vue`
+rendered almost the same table (NULL greyed out, `formatCell`), once with plain column names and
+once with key columns.
+
+### Analysis
+
+- New `DataTable.vue`: props `columns: (string | TableColumn)[]` and `rows: SqlValue[][]`; a text
+  column is shown as is, a `TableColumn` with the key classes and the FK tooltip.
+- `ResultDisplay.vue` renders one `DataTable` per result set; `TablesDisplay.vue` one per table;
+  `TableDisplay.vue` removed. The two wrapper `div`s of `TableDisplay` were dropped: no CSS
+  depends on them (`style.css` only targets `.table-data` and `.output-table__table`).
+
+### Justification
+
+One place for the cell display rules (NULL, decimals), so they cannot drift apart again.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/DataTable.vue` | New shared table |
+| `src/components/ResultDisplay.vue` | Uses `DataTable` |
+| `src/components/TablesDisplay.vue` | Uses `DataTable` |
+| `src/components/TableDisplay.vue` | Removed |
+| `docs/app_state.md` | User interface |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 352 tests, OK; build OK (Node 26.13.1).
+- No component rendering test and no browser check (Playwright install denied): result table and
+  table panels (key styles, FK tooltip, NULL) are worth a manual look.
+- `changelog.md` not changed (covered by the existing "Development" entry); `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: one DataTable component for results and table records (v1.1.2)
+
+- ResultDisplay and TablesDisplay both render DataTable; TableDisplay
+  removed, so the NULL and decimal display rules live in one place
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

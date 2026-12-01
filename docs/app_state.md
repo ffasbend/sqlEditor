@@ -81,7 +81,7 @@ Classes in [src/classes/](../src/classes/):
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
   double-click resets; ‹ › buttons collapse the side columns (dragged width kept). Only ≥ 1120 px;
   there the Monaco editor fills its area (180 px fixed on tablet / mobile).
-- Result and table cells show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
+- Result and table cells ([DataTable.vue](../src/components/DataTable.vue), one component for both) show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
   decimal numbers are shown with at most 12 significant digits ([formatCell.ts](../src/utils/formatCell.ts)), values are not rounded.
 - **Settings drawer** ("Logger Settings"): log level toggles.
 
