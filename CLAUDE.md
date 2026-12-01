@@ -14,11 +14,11 @@ no backend, no API and no server-side database. MS Access syntax (date literals,
 - Helper script `./app.sh` (see README "Development"): `devel setup|start|stop|test|preview`,
   `live status|deploy`. Claude may run `devel test` and `live status`, and
   `live deploy --dry-run`; never `live deploy` without `--dry-run` (it pushes).
-- CI: `.github/workflows/ci.yml` runs `npm ci`, `npm test`, `npm run build` on Node 26 (Active LTS)
+- CI: `.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm test`, `npm run build` on Node 26 (Active LTS)
   for pushes to `main` and pull requests; it does not deploy.
 - Install: `npm install`. Dev server: `npm run dev` (Vite, `--host`).
   Production build: `npm run build` (output in `dist/`, relative `base: ''`).
-  Tests: `npm test` (Vitest).
+  Tests: `npm test` (Vitest). Linter: `npm run lint` (ESLint, `eslint.config.js`).
 - Live version: https://ffasbend.github.io/sqlEditor/ (served from the `gh-pages` branch).
 - Source is plain JS / TypeScript (`src/classes/*.ts`, `src/utils/logger.ts`) in
   Vue SFCs. There is no `tsconfig.json`; Vite strips types without type-checking.
@@ -131,15 +131,16 @@ for users and developers (the dev log is the detailed record of each session).
 
 ## Unit tests
 Framework: Vitest, configured in the `test` section of `vite.config.js` (Node
-environment). Run `npm test` and `npm run build` from the project root every time
-code or tests are modified, with the same Node version used for the build. There
-is no type check (no `tsconfig.json`).
+environment). Run `npm run lint`, `npm test` and `npm run build` from the project root
+every time code or tests are modified, with the same Node version used for the build.
+There is no type check (no `tsconfig.json`).
 
-- All tests must pass and the build must succeed before the work is reported as
-  done; report failures with their output.
+- Lint must report no errors or warnings, all tests must pass and the build must
+  succeed before the work is reported as done; report failures with their output.
+  Fix the code, not the lint rule; change `eslint.config.js` only with the user's OK.
 - If tests were skipped (skipped / todo tests, or not run at all), say so — skipped
   is not passed.
-- Mention the test and build result (e.g. "34 tests, OK; build OK") in the dev log entry.
+- Mention the lint, test and build result (e.g. "lint OK; 34 tests, OK; build OK") in the dev log entry.
 - Put tests next to the code they test, named `<name>.test.js` / `<name>.test.ts`.
 - Add or update tests for every new feature or bug fix (for a bug, first a test that
   reproduces it). Keep tests fast and offline: mock the browser globals
@@ -166,7 +167,7 @@ Claude (see "Commits"); pushing and deploying stay with the user.
 ## Commits
 After every piece of work is done, commit it automatically on the current branch
 (`main`), without asking first:
-- Only once the work is complete: tests and build pass, and `changelog.md`,
+- Only once the work is complete: lint, tests and build pass, and `changelog.md`,
   `docs/app_state.md` and `docs/claude_dev_log.md` are updated (the dev log entry
   holds the same commit message).
 - Stage only the files changed for that piece of work, by name (`git add <files>`),
@@ -174,7 +175,7 @@ After every piece of work is done, commit it automatically on the current branch
   the user made unstaged.
 - One commit per piece of work. Never amend, rebase, reset or force anything, and
   never push — pushing and deploying stay with the user.
-- If tests or the build fail, do not commit: report the failure instead.
+- If lint, tests or the build fail, do not commit: report the failure instead.
 - After committing, show the user the commit hash and message.
 Format: one subject line (`TYPE: short description (vX.Y.Z)`) + a blank line +
 a short bullet-point body explaining what changed and why, followed by a blank

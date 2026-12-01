@@ -1500,3 +1500,46 @@ REFACTOR: remove dead code and unused CSS (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Lint in the CLAUDE.md rules
+
+### Context
+
+The user asked to add the linter (added in the previous session part) to the rules in `CLAUDE.md`.
+
+### Analysis
+
+`CLAUDE.md` mentioned only `npm test` and `npm run build` in the project overview (CI, commands),
+the "Unit tests" section and the "Commits" section.
+
+### Justification
+
+Lint now runs in CI and `./app.sh devel test`; the local rules must match, or a commit could
+pass locally and fail in CI.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `CLAUDE.md` | CI and commands list `npm run lint`; lint must pass (no errors or warnings) before reporting done and before committing; lint result in the dev log; lint rules change only with the user's OK |
+
+### Versioning
+
+No version change (documentation only).
+
+### Content Record
+
+- Lint OK; 337 tests, OK; build OK (unchanged code).
+- `changelog.md` and `docs/app_state.md` not changed (no app change).
+
+### VCS
+
+```
+DOCS: require lint in the CLAUDE.md rules
+
+- lint must pass, like tests and build, before work is reported done
+  and before committing; the dev log records the lint result
+- eslint.config.js changes only with the user's OK
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
