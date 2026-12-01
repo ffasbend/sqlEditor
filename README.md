@@ -65,6 +65,8 @@ Requirements: Node `^22.13`, `^24` or `>=26` (recommended: Node 26, the Active L
 - Tests live next to the code as `src/**/*.test.{js,ts}`.
 - Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,
   see `eslint.config.js`); only correctness rules, no formatting rules; `any` is not allowed.
+- Licences: every dependency must be open source (checked by `src/licenses.test.ts`). PrimeVue stays on
+  4.5.x: PrimeVue 5 needs a commercial licence key.
 - Type check: `npm run typecheck` (vue-tsc, strict, see `tsconfig.json`) checks the `.ts` files and
   `<script lang="ts">` components; `.js` files are not checked yet. Vite and Vitest only strip types.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push

@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The SQL editor is updated (Monaco 0.58); only the SQL language is loaded
+- Development: PrimeVue stays on 4.5 (MIT), as PrimeVue 5 is commercial (licence key); a test checks that all dependencies are open source
 - Development: tests run on Vitest 5; development needs Node `^22.13`, `^24` or `>=26` (Node 20 is no longer supported)
 
 ## [v1.2.0] - 2026-12-01

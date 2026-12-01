@@ -2453,3 +2453,69 @@ DOCS: record the browser check of the v1.1.2 and v1.2.0 features (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## PrimeVue stays on 4.5 (licence), licence test (v1.2.1)
+
+### Context
+
+Next package update: primevue 4.5.5 → 5.0.6 with @primeuix/themes 2.0.3 → 3.1.1. No migration guide
+exists (primevue.org/guides/migration/v5 redirects to primevue.dev and returns 404; the GitHub
+changelog and releases end at 4.5.5; v5 is developed in `primevue-nextchapter`).
+
+### Analysis
+
+- `npm view`: primevue 5 depends on `@primeui/license-manager`; licence fields: primevue 4.5.5 MIT,
+  5.0.6 "SEE LICENSE IN LICENSE.md"; the same for `@primeuix/themes` 3, `@primeuix/styles` 3,
+  `@primevue/core` 5.
+- `LICENSE.md` of primevue@5.0.6 and @primeui/license-manager@1.1.0 (downloaded with `npm pack` to the
+  scratchpad, not installed): commercial "PrimeUI License"; free Community License for individuals,
+  students, non-profits, non-commercial open source and small organisations, with annual renewal;
+  "A valid license key is required … A missing, invalid, or expired key may cause the software to
+  display a license notice"; compiled package, no reverse engineering. Full terms (primeui.dev) not read.
+- Options presented: A stay on 4.5.5 (pin), B v5 with a Community key, C replace PrimeVue later.
+  The user chose A and put C on the list.
+- Pins: `primevue ~4.5.5`, `@primeuix/themes ~2.0.3` (the caret already excluded v5; the tilde also
+  excludes a later 4.x / 2.x). New `src/licenses.test.ts`: every direct dependency must have an
+  open-source licence (MIT, Apache-2.0, BSD, ISC, 0BSD) and the two pins must stay; the pin test failed
+  before the change.
+
+### Justification
+
+The app is public and free for students; a licence key in a public bundle, yearly renewal and a
+possible licence notice are not worth it for 6 simple components. A test keeps the decision from
+being undone by an unchecked update.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | `primevue ~4.5.5`, `@primeuix/themes ~2.0.3` |
+| `src/licenses.test.ts` | New: open-source licences, PrimeVue pins |
+| `README.md` | Licences note |
+| `changelog.md` | v1.2.1 Changed entry |
+| `docs/app_state.md` | Decision, planned option C, remaining updates, tests |
+
+### Versioning
+
+No version change (v1.2.1, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 402 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Planned (C): replace Dialog, Drawer, Tabs, ToggleSwitch, Divider, Tooltip and the Aura theme, one at a
+  time (native `<dialog>` / own components / Reka UI, MIT).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: keep PrimeVue on 4.5 (MIT) and check dependency licences (v1.2.1)
+
+- PrimeVue 5 and @primeuix/themes 3 use a commercial licence with a
+  licence key; pin primevue ~4.5.5 and @primeuix/themes ~2.0.3
+- new licenses.test.ts: every direct dependency must be open source
+  and the pins must stay
+- replacing PrimeVue is noted as planned work in app_state.md
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
