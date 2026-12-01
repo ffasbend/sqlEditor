@@ -20,8 +20,8 @@ All notable changes to this project will be documented in this file.
 - Development: the code is checked with ESLint (`npm run lint`, also in CI and `./app.sh devel test`);
   development needs Node `^20.19`, `^22.13` or `>=24`
 - Development: TypeScript code is type-checked (`npm run typecheck`, strict; also in CI and `./app.sh devel test`)
-- Development: the helper modules in `src/utils` (including the MS Access translation), the app entry point,
-  the tests and all components except `SqlExercise.vue` are written in TypeScript
+- Development: all code is written in TypeScript; the query logic and the resizable layout moved out of the
+  main page component into tested composables, the help text into its own component
 
 ### Removed
 

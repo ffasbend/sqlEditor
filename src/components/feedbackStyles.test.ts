@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url'
 /** Reads a source file relative to this test. */
 const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf-8')
 
-const exercise = read('./SqlExercise.vue')
+// The messages are set in the query runner and shown by SqlExercise.vue
+const exercise = read('../composables/useQueryRunner.ts') + read('./SqlExercise.vue')
 const editor = read('./SqlEditor.vue')
 const styles = read('../style.css')
 
@@ -29,7 +30,7 @@ describe('feedback below the editor', () => {
   })
 
   it('shows affected rows as success and query errors as error', () => {
-    expect(exercise).toMatch(/showFeedback\([^;]*row\(s\) affected',\s*'success'\)/)
-    expect(exercise).toMatch(/showFeedback\(error\.message,\s*'error'\)/)
+    expect(exercise).toMatch(/showFeedback\([^;]*row\(s\) affected[`'],\s*'success'\)/)
+    expect(exercise).toMatch(/showFeedback\([^;]*error\.message[^;]*,\s*'error'\)/)
   })
 })

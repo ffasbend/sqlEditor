@@ -71,9 +71,11 @@ Classes in [src/classes/](../src/classes/):
 
 - **Top bar**: app title, database select box, help button, settings button.
 - **Left side bar (PC) / menu drawer (tablet, mobile)**: table structures.
-- **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output.
+- **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output
+  ([SqlExercise.vue](../src/components/SqlExercise.vue); logic in [useQueryRunner](../src/composables/useQueryRunner.ts),
+  dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
-- **Help drawer**: usage notes, GitHub link, version.
+- **Help drawer** ([HelpDrawer.vue](../src/components/HelpDrawer.vue)): usage notes, GitHub link, version.
 - **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
   drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
@@ -96,8 +98,7 @@ Classes in [src/classes/](../src/classes/):
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
-  `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict). Not checked yet:
-  `SqlExercise.vue` (the only component without `lang="ts"`).
+  `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict); all sources are TypeScript.
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
@@ -135,7 +136,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict; `SqlExercise.vue` not checked yet); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 352 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -145,7 +146,10 @@ Classes in [src/classes/](../src/classes/):
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.
-- Not covered: Vue components (e.g. `runQuery` wiring in `SqlExercise.vue`).
+- Covered: [useQueryRunner](../src/composables/useQueryRunner.ts) on a real sql.js database (live vs Run SQL,
+  blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
+  live updates switched off/on).
+- Not covered: rendering of the Vue components (no component mounting tests).
 - The new Access conversions were not yet tried in a real browser.
 
 ## Work in progress

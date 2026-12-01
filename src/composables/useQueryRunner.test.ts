@@ -1,0 +1,163 @@
+// src/composables/useQueryRunner.test.ts
+// Tests of the query runner (live updates, Run SQL, parameters, messages) on a real
+// sql.js database in Node; the editor text and the parameter question are plain functions.
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest'
+import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js'
+import { registerAccessFunctions } from '../utils/accessSql'
+import { useQueryRunner, MESSAGES, type QueryRunnerOptions } from './useQueryRunner'
+
+// Keep the test output quiet (the logger writes successful queries to the console).
+vi.mock('../utils/logger', () => ({
+  logger: { debug: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn() },
+}))
+
+const SCRIPT = `
+  CREATE TABLE Client (Num INTEGER PRIMARY KEY, Nom TEXT, Ville TEXT);
+  INSERT INTO Client VALUES (1, 'Muller', 'Lux'), (2, 'Schmit', 'Esch'), (3, 'Weber', 'Lux');
+`
+
+let SQL: SqlJsStatic
+
+beforeAll(async () => {
+  SQL = await initSqlJs()
+})
+
+beforeEach(() => vi.useFakeTimers())
+afterEach(() => vi.useRealTimers())
+
+/**
+ * Creates a runner with an editor text that the test can change.
+ * @param overrides - Options to replace (e.g. `ask`).
+ * @returns The runner, a setter for the editor text and the database holder.
+ */
+const setup = (overrides: Partial<QueryRunnerOptions> = {}) => {
+  let sql = ''
+  let db: Database | null = null
+  const runner = useQueryRunner({
+    getSql: () => sql,
+    getDatabase: () => db,
+    openDatabase: async (script) => {
+      db?.close()
+      db = registerAccessFunctions(new SQL.Database())
+      db.run(script)
+      return db
+    },
+    ask: () => null,
+    liveDelayMs: 10,
+    ...overrides,
+  })
+  /** Sets the editor text and lets the live update run. */
+  const type = (text: string) => {
+    sql = text
+    runner.onQueryChange()
+    vi.advanceTimersByTime(10)
+  }
+  return { runner, type, setSql: (text: string) => { sql = text }, getDb: () => db }
+}
+
+describe('useQueryRunner', () => {
+  it('reports a missing database', () => {
+    const { runner } = setup()
+    runner.runQuery(false)
+    expect(runner.feedback.value).toBe('Database not initialized.')
+    expect(runner.feedbackKind.value).toBe('error')
+  })
+
+  it('selects a database: table panels filled, no status message', async () => {
+    const { runner } = setup()
+    await runner.selectDatabase(SCRIPT)
+    vi.advanceTimersByTime(10)
+    expect(runner.isDbSelected.value).toBe(true)
+    expect(runner.currentDb.value.tables.map((t) => t.tableName)).toEqual(['Client'])
+    expect(runner.message.value).toBe('')
+  })
+
+  it('runs a SELECT live while typing', async () => {
+    const { runner, type } = setup()
+    await runner.selectDatabase(SCRIPT)
+    type("SELECT Nom FROM Client WHERE Ville = 'Lux'")
+    expect(runner.userResult.value?.[0].values).toEqual([['Muller'], ['Weber']])
+    expect(runner.liveAutoDisabled.value).toBe(false)
+    expect(runner.queryError.value).toBe(false)
+  })
+
+  it.each([
+    ['DELETE FROM Client', MESSAGES.notSelect],
+    ['SELECT 1; SELECT 2', MESSAGES.multipleStatements],
+    ['SELECT Nom FROM Client WHERE Num = [Which number]', MESSAGES.parameters],
+  ])('does not run %s live', async (sql, expected) => {
+    const { runner, type, getDb } = setup()
+    await runner.selectDatabase(SCRIPT)
+    type(sql)
+    expect(runner.liveAutoDisabled.value).toBe(true)
+    expect(runner.message.value).toBe(expected)
+    expect(getDb()?.exec('SELECT count(*) FROM Client')[0].values[0][0]).toBe(3) // nothing deleted
+  })
+
+  it('runs a non-SELECT with Run SQL, shows the affected rows and reloads the tables', async () => {
+    const { runner, setSql } = setup()
+    await runner.selectDatabase(SCRIPT)
+    setSql("INSERT INTO Client VALUES (4, 'Klein', 'Lux')")
+    runner.runQuery(false)
+    expect(runner.feedback.value).toBe('1 row(s) affected')
+    expect(runner.feedbackKind.value).toBe('success')
+    expect(runner.currentDb.value.tables[0].values).toHaveLength(4)
+  })
+
+  it('warns about an empty query on Run SQL', async () => {
+    const { runner, setSql } = setup()
+    await runner.selectDatabase(SCRIPT)
+    setSql('  -- only a comment\n')
+    runner.runQuery(false)
+    expect(runner.feedback.value).toBe('Query is empty.')
+    expect(runner.feedbackKind.value).toBe('warning')
+  })
+
+  it('asks each parameter once and runs the filled-in query', async () => {
+    const asked: string[] = []
+    const { runner, setSql } = setup({ ask: (name) => { asked.push(name); return 'Lux' } })
+    await runner.selectDatabase(SCRIPT)
+    setSql('SELECT Nom FROM Client WHERE Ville = [Town] OR Ville = [Town] ORDER BY Nom')
+    runner.runQuery(false)
+    expect(asked).toEqual(['Town'])
+    expect(runner.userResult.value?.[0].values).toEqual([['Muller'], ['Weber']])
+  })
+
+  it('stops a parameter query when the user cancels', async () => {
+    const { runner, setSql } = setup({ ask: () => null })
+    await runner.selectDatabase(SCRIPT)
+    setSql('SELECT Nom FROM Client WHERE Num = [Which number]')
+    runner.runQuery(false)
+    expect(runner.feedback.value).toBe('Query cancelled.')
+    expect(runner.feedbackKind.value).toBe('warning')
+  })
+
+  it('reports an error in red and can run the same query again with other values', async () => {
+    let answer = '#13/40/2023#' // impossible date → AccessSqlError
+    const { runner, setSql } = setup({ ask: () => answer })
+    await runner.selectDatabase(SCRIPT)
+    setSql('SELECT Nom FROM Client WHERE Num = [Which number]')
+    runner.runQuery(false)
+    expect(runner.queryError.value).toBe(true)
+    expect(runner.feedbackKind.value).toBe('error')
+    expect(runner.feedback.value).toMatch(/Invalid date/)
+
+    answer = '2'
+    runner.runQuery(false)
+    expect(runner.queryError.value).toBe(false)
+    expect(runner.userResult.value?.[0].values).toEqual([['Schmit']])
+  })
+
+  it('does not run live when the user switched live updates off; on runs again', async () => {
+    const { runner, type } = setup()
+    await runner.selectDatabase(SCRIPT)
+    runner.toggleLiveUpdates()
+    expect(runner.message.value).toBe(MESSAGES.userDisabled)
+    type('SELECT Nom FROM Client WHERE Num = 1')
+    expect(runner.userResult.value).toBeNull()
+
+    runner.toggleLiveUpdates()
+    vi.advanceTimersByTime(10)
+    expect(runner.userResult.value?.[0].values).toEqual([['Muller']])
+  })
+})

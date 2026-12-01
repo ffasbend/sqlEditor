@@ -1843,3 +1843,72 @@ REFACTOR: convert the entry point, small components and tests to TypeScript (v1.
   Monaco option value (true); both fixed without a change in behaviour
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+## TypeScript step 3b: split and convert SqlExercise.vue (v1.1.2)
+
+### Context
+
+Second part of step 3: `SqlExercise.vue` (about 800 lines: header, help, query logic, drag code)
+was the last component without TypeScript. As planned in the code review discussion, it was split
+while converting, so it is converted only once and its logic becomes testable.
+
+### Analysis
+
+- `src/components/HelpDrawer.vue`: the help text and version (moved unchanged), `defineModel('visible')`.
+- `src/composables/useQueryRunner.ts`: all query state and logic (`runQuery`, live updates,
+  status messages as `MESSAGES` constants instead of three copies of the same text, parameters,
+  affected rows, table reload, database selection, live toggle). The editor text, the database,
+  `openDatabase` and the parameter question are passed in, so it runs in Node tests.
+- `src/composables/useResizableLayout.ts`: the drag code, moved; element refs typed, a drag does
+  nothing if an element is missing (was a crash on `null`).
+- `SqlExercise.vue`: template and wiring only, `lang="ts"`; template names follow the composable
+  (`liveAutoDisabled`, `liveDisabledByUser`, `toggleLiveUpdates`, `selectDatabase`).
+- Type check finding: `SampleDatabase` was an interface, which cannot be assigned to the select box's
+  `Option<string>` (index signature) → type alias.
+- `feedbackStyles.test.ts` now reads the composable (where the messages are set); patterns loosened
+  for a template literal and `error instanceof Error`.
+- New `useQueryRunner.test.ts` (12 tests, fake timers for the debounce, logger mocked).
+- No browser check (Playwright install was denied earlier in this session).
+
+### Justification
+
+The query logic was the central untested part of the app; as a composable with injected
+dependencies it is tested against a real sql.js database without a browser.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | `lang="ts"`; logic moved out; help block replaced by `<HelpDrawer>` |
+| `src/components/HelpDrawer.vue` | New |
+| `src/composables/useQueryRunner.ts`, `useQueryRunner.test.ts` | New |
+| `src/composables/useResizableLayout.ts` | New |
+| `src/utils/dbs.ts` | `SampleDatabase` as type alias |
+| `src/components/feedbackStyles.test.ts` | Reads the composable |
+| `CLAUDE.md` | Source is TypeScript; help drawer in `HelpDrawer.vue` |
+| `changelog.md` | v1.1.2 Changed entry |
+| `docs/app_state.md` | User interface, configuration, tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK (all sources); 352 tests, OK; build OK (Node 26.13.1).
+- Not checked in a real browser: worth a manual check of select database, live query, Run SQL,
+  parameter prompt, help and settings drawers, resize handles.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: split SqlExercise into composables and convert it to TypeScript (v1.1.2)
+
+- query logic in composables/useQueryRunner.ts (now tested on a real
+  sql.js database), drag code in useResizableLayout.ts, help text in
+  HelpDrawer.vue; SqlExercise.vue keeps the template and the wiring
+- all sources are type-checked now; no change in behaviour
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

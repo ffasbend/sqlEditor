@@ -60,117 +60,14 @@
           inputId="select-db-input"
           :options="dbs"
           placeholder="Select a database"
-          @option-selected="(option) => handleValueChange(option.value)"
+          @option-selected="(option) => selectDatabase(option.value)"
         />
       </div>
     </div>
   </header>
   
   <!-- Help -->
-  <Drawer v-model:visible="visibleHelp" :header="`Online SQL Editor Help (v${appVersion})`" position="top" style="height: auto" class="help-section">
-  <a 
-    href="https://github.com/ffasbend/sqlEditor"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    View GitHub Repository
-  </a>
-    <h2>General Info</h2>
-    <ul>
-      <li>
-        A single <strong>SELECT</strong> query (except parameterized queries) is executed
-        automatically with live updates, including error messages.
-      </li>
-      <li>
-        All other queries (e.g. <strong>INSERT</strong>, <strong>UPDATE</strong>, <strong>DELETE</strong>, ...)
-        parameterized queries and several queries separated by <code>;</code> must be
-        executed using the <strong>RUN SQL</strong> button.
-        After an error, <strong>RUN SQL</strong> stays active, so e.g. a parameter query
-        can be run again with other values.
-      </li>
-      <li>
-        Decimal numbers in queries use a dot (<code>.</code>) as decimal separator;
-        parameter values may also use a comma (<code>12,5</code>).
-      </li>
-      <li>
-        To manually enable or disable live updates, click the status indicator (🟢).
-      </li>  
-      <li>
-        The latest query is automatically saved and restored across page reloads using localStorage.
-      </li>  
-      <li>
-        On a wide screen, drag the dividing lines to resize the areas: the lines left and
-        right of the editor change the width of the side columns, the line between editor
-        and output changes their heights. Double-click a line to reset it; the sizes are
-        remembered. The arrow buttons (‹ ›) hide or show the side columns.
-      </li>
-    </ul> 
-
-    <h2>Support for MS Access</h2>
-    <ul>
-      <li>
-        Text may be written in single or double quotes (<code>'Muller'</code> or
-        <code>"Muller"</code>); names may be written in brackets (<code>[Date de naissance]</code>).
-      </li>
-      <li>
-        <strong>LIKE</strong> patterns accept MS Access wildcards <code>*</code> (any text),
-        <code>?</code> (one character), <code>#</code> (one digit) or SQL wildcards
-        <code>%</code> (any text), <code>_</code> (one character), but not both styles
-        in one pattern. <code>[A-C]</code> and <code>[!A-C]</code> / <code>[^A-C]</code>
-        match one character in / not in a range; <code>[%]</code>, <code>[*]</code>, …
-        match the character itself. Patterns are case-insensitive.
-      </li>
-      <li>
-        MS Access date literals are converted to the SQL date format:
-        <code>#mm/dd/yyyy#</code> (month first, as in Access), <code>#yyyy-mm-dd#</code>,
-        optionally with a time (<code>#12/31/2024 14:30#</code>, <code>#12/31/2024 2:30 PM#</code>).<br />
-        The year may be entered with 2 or 4 digits
-        (e.g. <code>#12/31/99#</code> or <code>#12/31/1999#</code>).
-        Two-digit years &lt; 50 are interpreted as 20xx, and years ≥ 50 as 19xx.<br />
-        Impossible dates (e.g. <code>#13/40/2023#</code>) are reported as an error.
-      </li>
-      <li>
-        MS Access date functions <code>YEAR()</code>, <code>MONTH()</code>,
-        <code>DAY()</code>, <code>DATE()</code>, <code>TIME()</code> and <code>NOW()</code>
-        are supported (local time).
-      </li>
-      <li>
-        Date arithmetic works as in MS Access: date − date gives the number of days
-        (<code>DATE() - EntréeService &lt;= 15</code>), date ± number gives a date
-        (<code>EntréeService &gt;= DATE() - 15</code>, <code>#12/31/2024# + 1</code>).
-        A fraction of a day adds a time (<code>NOW() - 0.5</code> = 12 hours ago).
-      </li>
-      <li>
-        In the result and table views, <span class="null-value">NULL</span> (no value) is
-        shown greyed out; an empty text <code>''</code> is shown as an empty cell.
-        Decimal numbers are shown with at most 12 significant digits
-        (<code>33 * 1.1</code> shows 36.3, not 36.300000000000004); the stored value is
-        not rounded. For a fixed number of decimals use <code>ROUND(x, 2)</code>.
-      </li>
-      <li>
-        MS Access parameter queries (<code>[...]</code>) are supported; each parameter
-        is asked once via a popup dialog (Cancel stops the query). Numbers, dates
-        (<code>1/5/2024</code>) and text are recognised automatically.
-      </li>
-      <li>
-        Accepts YES/NO as boolean values.
-      </li>
-    </ul>
-
-    <h2>Small screen support</h2>
-    <ul>
-      <li>
-        <strong>Menu button</strong> (top left): view information about all tables,
-        including column data types.
-      </li>
-      <li>
-        <strong>Output</strong> tab: displays the results of the current query.
-      </li>
-      <li>
-        <strong>Available Tables</strong> tab: lists all tables and their records.
-      </li>
-    </ul>
-  </Drawer>
+  <HelpDrawer v-model:visible="visibleHelp" />
 
   <!-- Settings -->
   <SettingsDrawer ref="settingsDrawer" />
@@ -240,9 +137,9 @@
             <!-- live indicator -->
             <div class="live-indicator-wrapper">
               <LiveIndicator 
-                :isAutoDisabled="areLiveUpdatesAutoDisabled"
-                :isUserDisabled="areLiveUpdatesDisabledByUser"
-                @click="toggleManuallyEnabledLiveUpdates"
+                :isAutoDisabled="liveAutoDisabled"
+                :isUserDisabled="liveDisabledByUser"
+                @click="toggleLiveUpdates"
               />
             </div>
 
@@ -280,7 +177,7 @@
             </ul>
             <button 
               @click="() => runQuery(false)"
-              :disabled="isRunSqlDisabled(areLiveUpdatesDisabledByUser, areLiveUpdatesAutoDisabled)"
+              :disabled="isRunSqlDisabled(liveDisabledByUser, liveAutoDisabled)"
               class="cta-btn" style=""
             >
               Run SQL 
@@ -402,385 +299,99 @@
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted, watch, computed } from 'vue';
-import { initDatabase, getDatabase } from '../utils/database';
-import {
-  stripComments,
-  liveBlockReason,
-  isSelectQuery,
-  findParameters,
-  askParameters,
-  fillParameters,
-  toSqlite,
-} from '../utils/accessSql';
-import VueSelect from "vue3-select-component";
+<script setup lang="ts">
+// The SQL exercise page: header with the database select box, help and settings
+// drawers, the editor with the Run SQL button and live indicator, the query output and
+// the table panels (PC: three resizable columns; tablet/mobile: drawer and tabs).
+// The query logic is in useQueryRunner, the resizable layout in useResizableLayout.
+import { ref, onMounted, watch } from 'vue';
+import VueSelect from 'vue3-select-component';
+import Tabs from 'primevue/tabs';
+import TabList from 'primevue/tablist';
+import Tab from 'primevue/tab';
+import TabPanels from 'primevue/tabpanels';
+import TabPanel from 'primevue/tabpanel';
+import Drawer from 'primevue/drawer';
 import TablesDisplay from './TablesDisplay.vue';
 import TablesInfo from './TablesInfo.vue';
 import ResultDisplay from './ResultDisplay.vue';
 import LiveIndicator from './LiveIndicator.vue';
 import SqlEditor from './SqlEditor.vue';
 import ResizeHandle from './ResizeHandle.vue';
+import HelpDrawer from './HelpDrawer.vue';
+import SettingsDrawer from './SettingsDrawer.vue';
+import { initDatabase, getDatabase } from '../utils/database';
 import { isRunSqlDisabled } from '../utils/runButton';
-import { browserStorage, readItem, writeItem } from '../utils/storage';
-import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout';
+import { readItem, writeItem } from '../utils/storage';
+import dbs from '../utils/dbs';
+import { useQueryRunner } from '../composables/useQueryRunner';
+import { useResizableLayout } from '../composables/useResizableLayout';
 
-/**
- * Settings drawer component and control
- * 
- * The reactive reference `settingsDrawer` will hold a reference to the SettingsDrawer component
- * instance once it is mounted. Initially, it is null because the component hasn’t been rendered yet.
- */
-import SettingsDrawer from "./SettingsDrawer.vue";
-const settingsDrawer = ref(null);
+/** Mobile/tablet drawer with the table structure, and the help drawer. */
+const visibleLeft = ref(false);
+const visibleHelp = ref(false);
 
-/**
- * Opens the settings drawer programmatically.
- * 
- * Uses the `settingsDrawer` component reference and calls its `open()` method.
- * The optional chaining (`?.`) ensures no error occurs if the component is not yet mounted.
- */
+/** The settings drawer, opened with its open() method. */
+const settingsDrawer = ref<InstanceType<typeof SettingsDrawer> | null>(null);
+
+/** Opens the settings drawer (if it is mounted). */
 const openSettings = () => {
   settingsDrawer.value?.open();
 };
 
-import debounce from '../utils/debounce';
-import dbs from '../utils/dbs';
+/** The selected sample database in the select box (its SQL script). */
+const selected = ref('');
 
-// PrimeVue
-import Drawer from 'primevue/drawer';
-import Tabs from 'primevue/tabs';
-import TabList from 'primevue/tablist';
-import Tab from 'primevue/tab';
-import TabPanels from 'primevue/tabpanels';
-import TabPanel from 'primevue/tabpanel';
-
-import { logger } from '../utils/logger';
-
-// Classes
-import { CurrentDB } from "../classes/CurrentDB";
-
-/**
- * Reactive State variables
- */
-// Reactive variables to show the left side panel or the help section
-const visibleLeft = ref(false)
-const visibleHelp = ref(false)
-
-// App version, injected at build time from package.json (see vite.config.js)
-const appVersion = __APP_VERSION__
-
-// SQL Editor content, restored from localStorage (empty if storage is blocked)
-const sqlContent = ref(readItem('sqlQuery')
-  || '-- Write your SQL query here\nSELECT ;');
+// SQL editor content, restored from localStorage (default text if storage is blocked)
+const sqlContent = ref(readItem('sqlQuery') || '-- Write your SQL query here\nSELECT ;');
 
 // Save automatically on change (ignored if storage is blocked)
 watch(sqlContent, (newVal) => {
   writeItem('sqlQuery', newVal);
 });
 
-
-// Text below the editor and its colour: 'error' (red), 'warning' (orange),
-// 'success' (green) or '' (neutral); styles .feedback--* in style.css
-const feedback = ref('');
-const feedbackKind = ref('');
-
-/**
- * Shows a message below the editor.
- * @param {string} text - The message ('' hides it).
- * @param {'error'|'warning'|'success'|''} kind - Its colour.
- */
-const showFeedback = (text, kind) => {
-  feedback.value = text;
-  feedbackKind.value = kind;
-};
-const userResult = ref(null);
-let selected = ref('');     // sql to create selected db
-const isDbSelected = ref(false); // has user selected a database?
-// Whether the last run of the query failed (any error, not only syntax);
-// marks the editor, but does not disable "Run SQL" (see utils/runButton.ts)
-const queryError = ref(false);
-// Define a reactive variable to store the message from the child component
-const message = ref('No Database selected');
-
-// Whether live updates are auto-disabled due to parametrized or Non-SELECT queries
-const areLiveUpdatesAutoDisabled = ref(false);
-
-// Whether live updates are manually disabled by user
-const areLiveUpdatesDisabledByUser = ref(false);
-
-const currentDb = ref(new CurrentDB()); // current database object
-
-
-
-// Define a method to handle the emitted event
-const handleValueChange = async (sql) => {
-  await initDatabase(sql);
-  isDbSelected.value = true;
-  loadInitialTables(); // build currentDb → fills the table panels
-  showFeedback('', '');
-};
-
-const toggleManuallyEnabledLiveUpdates = () => {
-  areLiveUpdatesDisabledByUser.value = !areLiveUpdatesDisabledByUser.value;
-  if (!areLiveUpdatesDisabledByUser.value) {
-    // re-execute the last valid query
-    executeDebouncedQuery();
-  } else {
-    message.value = 'Live updates manually disabled by user. Click "Run SQL".';
-  }
-  logger.info('Toggle live updates requested: ' + areLiveUpdatesDisabledByUser.value);
-};
-
-
-const onQueryChange = () => {
-  showFeedback('', '');
-  logger.debug('Query changed, executing debounced query...');
-  executeDebouncedQuery();
-};
-
-
-
-
-
-/**
- * Debounced function to execute the query as the user types.
- */
-const executeDebouncedQuery = debounce(() => {
-  runQuery(true); // live updates
-}, 500);
-
-/**
- * Executes the current SQL query safely.
- * - Handles database not initialized.
- * - Checks if live updates are allowed for SELECT queries.
- * - Catches and reports errors.
- *
- * @param {boolean} liveEnabled Whether this execution is triggered by live updates
- */
-const runQuery = (liveEnabled = false) => {
-
-  // Check for valid database connection
-  const db = getDatabase();
-  if (!db) {
-    showFeedback('Database not initialized.', 'error');
-    return;
-  }
-
-  // Get query from editor
-  var query = getSanitizedQuery();
-
-  if (!liveEnabled && !query) {
-    showFeedback('Query is empty.', 'warning');
-    return;
-  }
-
-  // Live updates only support SELECT queries without parameters
-  if (liveEnabled) {
-    // check if query can be live executed (SELECT query without parameters)
-    const blockReason = liveBlockReason(query, knownNames());
-    if (blockReason) {
-      // disable live updates
-      logger.debug(`Live updates auto-disabled (${blockReason}).`, query);
-      areLiveUpdatesAutoDisabled.value = true;
-      userResult.value = null;
-      queryError.value = false;
-
-      if (areLiveUpdatesDisabledByUser.value) {
-        message.value = 'Live updates manually disabled by user. Click "Run SQL".';
-      } else if (blockReason === 'parameters') {
-        message.value = 'Live updates do not support parameter queries. Click "Run SQL".';
-      } else if (blockReason === 'multiple-statements') {
-        message.value = 'Live updates only run a single query. Click "Run SQL".';
-      } else {
-        message.value = 'Live updates only support SELECT queries. Click "Run SQL".';
-      }
-      return;
-    }
-
-    // Before stopping (if live updates are disabled by user),
-    // reset auto-enabled live updates and message
-    areLiveUpdatesAutoDisabled.value = false;
-    message.value = '';
-    if (areLiveUpdatesDisabledByUser.value) {
-      message.value = 'Live updates manually disabled by user. Click "Run SQL".';
-      return;
-    } else if (!isDbSelected.value) {
-      message.value = 'No Database selected';
-    }
-  }
-
-  try {
-    if (!liveEnabled) {
-      // MS Access parameter query ([..]): ask for each parameter once
-      const params = findParameters(query, knownNames());
-      if (params.length > 0) {
-        const values = askParameters(params, (name) => prompt(`${name}:`));
-        if (values === null) {
-          showFeedback('Query cancelled.', 'warning');
-          return;
-        }
-        query = fillParameters(query, values, knownNames());
-      }
-    }
-
-    // Convert query from MS Access format to SQLite (may throw AccessSqlError)
-    query = toSqlite(query);
-
-    const result = db.exec(query);
-    logger.success(query);
-    logger.debug("Query result", result);
-    userResult.value = result;
-    queryError.value = false;
-    // check if SELECT query
-    if (!isSelectQuery(query)) {
-      // show number of affected rows
-      showFeedback(db.getRowsModified() + ' row(s) affected', 'success');
-      loadInitialTables(); // reload tables if no select
-    } else {
-      showFeedback('', '');
-    }
-  } catch (error) {
-    queryError.value = true;
-    showFeedback(error.message, 'error');
-    logger.error(query, error);
-    userResult.value = null;
-  }
-}
-
-/**
- * Retrieves and sanitizes the current SQL query from the editor.
- * - Removes -- and block comments (but not "--" inside text such as 'a--b').
- * - Trims leading/trailing spaces.
- *
- * @returns {string} Sanitized SQL query, an empty string if no query is present.
- */
-const getSanitizedQuery = () => {
-  return stripComments(sqlContent.value).trim();
-};
-
-/**
- * Lowercase names of all tables and columns of the current database; [names] in
- * this set are not parameters.
- * @returns {Set<string>} The names.
- */
-const knownNames = () => currentDb.value.allTableAndColumnNames;
-
-/**
- * Load the initial tables from the database.
- */
-const loadInitialTables = () => {
-  const db = getDatabase();
-
-  if (db) {
-    currentDb.value = new CurrentDB(db); // reload current db
-    //message.value = '';
-  }
-
-  // reevaluate query if db has changed
-  executeDebouncedQuery();
-};
-
-// ---------------------------------------------------------------------------
-// Resizable PC layout: left / right column width and editor height
-// (see src/utils/layout.ts; the CSS uses the values only in the PC layout)
-// ---------------------------------------------------------------------------
-
-// Whether the left (table structure) / right (available tables) column is collapsed
-// with the ◀ / ▶ buttons. Collapsing keeps the dragged width for reopening.
-const leftCollapsed = ref(false);
-const rightCollapsed = ref(false);
-
-/** Dragged sizes; null = default size from the CSS. */
-const layout = ref(loadLayout(browserStorage()));
-
-const sqlContentEl = ref(null);
-const leftSideEl = ref(null);
-const rightSideEl = ref(null);
-const middleEl = ref(null);
-const editorAreaEl = ref(null);
-
-/** Classes telling the CSS which sizes were set by dragging. */
-const layoutClasses = computed(() => ({
-  'has-left-width': layout.value.left !== null,
-  'has-right-width': layout.value.right !== null,
-  'has-editor-height': layout.value.editor !== null,
-}));
-
-/** CSS variables with the dragged sizes. */
-const layoutStyle = computed(() => ({
-  '--left-width': layout.value.left !== null ? `${layout.value.left}px` : undefined,
-  '--right-width': layout.value.right !== null ? `${layout.value.right}px` : undefined,
-  '--editor-height': layout.value.editor !== null ? `${layout.value.editor * 100}%` : undefined,
-}));
-
-// Sizes measured when a drag starts; moves are relative to them.
-let dragStart = null;
-
-/**
- * Measures the columns when a column divider drag starts.
- * @param {'left'|'right'} side - The column being resized.
- */
-const startColumnDrag = (side) => {
-  const own = side === 'left' ? leftSideEl.value : rightSideEl.value;
-  const other = side === 'left' ? rightSideEl.value : leftSideEl.value;
-  dragStart = {
-    size: own.getBoundingClientRect().width,
-    other: other.getBoundingClientRect().width,
-    container: sqlContentEl.value.getBoundingClientRect().width,
-  };
-};
-
-/**
- * Resizes a column while its divider is dragged.
- * @param {'left'|'right'} side - The column being resized.
- * @param {number} delta - Px moved to the right since the drag started.
- */
-const moveColumn = (side, delta) => {
-  if (!dragStart) return;
-  // The right column grows when its (left-hand) divider moves to the left.
-  const wanted = side === 'left' ? dragStart.size + delta : dragStart.size - delta;
-  layout.value = { ...layout.value, [side]: clampColumnWidth(wanted, dragStart.container, dragStart.other) };
-};
-
-/** Measures the editor and the middle column when the editor/output divider drag starts. */
-const startEditorDrag = () => {
-  dragStart = {
-    size: editorAreaEl.value.getBoundingClientRect().height,
-    container: middleEl.value.getBoundingClientRect().height,
-  };
-};
-
-/**
- * Resizes the editor (and the output below it) while the divider is dragged.
- * @param {number} delta - Px moved down since the drag started.
- */
-const moveEditor = (delta) => {
-  if (!dragStart || dragStart.container <= 0) return;
-  layout.value = { ...layout.value, editor: clampEditorRatio((dragStart.size + delta) / dragStart.container) };
-};
-
-/** Remembers the sizes after a drag. */
-const persistLayout = () => {
-  dragStart = null;
-  saveLayout(browserStorage(), layout.value);
-};
-
-/**
- * Double-click on a divider: back to the default size.
- * @param {'left'|'right'|'editor'} part - The size to reset.
- */
-const resetLayout = (part) => {
-  layout.value = { ...layout.value, [part]: null };
-  saveLayout(browserStorage(), layout.value);
-};
-
-
-onMounted(async () => {
-  // Create empty db
-  await initDatabase('');
+const {
+  feedback,
+  feedbackKind,
+  message,
+  userResult,
+  queryError,
+  liveAutoDisabled,
+  liveDisabledByUser,
+  currentDb,
+  runQuery,
+  selectDatabase,
+  onQueryChange,
+  toggleLiveUpdates,
+} = useQueryRunner({
+  getSql: () => sqlContent.value,
+  getDatabase,
+  openDatabase: initDatabase,
+  ask: (name) => prompt(`${name}:`),
 });
 
+const {
+  leftCollapsed,
+  rightCollapsed,
+  sqlContentEl,
+  leftSideEl,
+  rightSideEl,
+  middleEl,
+  editorAreaEl,
+  layoutClasses,
+  layoutStyle,
+  startColumnDrag,
+  moveColumn,
+  startEditorDrag,
+  moveEditor,
+  persistLayout,
+  resetLayout,
+} = useResizableLayout();
+
+onMounted(async () => {
+  // Empty database until the user selects one (queries then report errors, not crash)
+  await initDatabase('');
+});
 </script>
 
 <style scoped>

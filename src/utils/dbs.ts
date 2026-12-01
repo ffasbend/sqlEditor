@@ -2,11 +2,15 @@
 // The sample databases offered in the database select box: a label and the SQL
 // script that creates and fills its tables (run by initDatabase in database.ts).
 
-/** A sample database: shown as `label`, created by running the SQL script `value`. */
-export interface SampleDatabase {
+/**
+ * A sample database: shown as `label`, created by running the SQL script `value`.
+ * A type alias (not an interface), so it fits the select box's Option type, which
+ * has an index signature.
+ */
+export type SampleDatabase = {
   label: string;
   value: string;
-}
+};
 
 const dbs: SampleDatabase[] = [
 // {

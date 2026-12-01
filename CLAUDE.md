@@ -21,10 +21,10 @@ no backend, no API and no server-side database. MS Access syntax (date literals,
   Tests: `npm test` (Vitest). Linter: `npm run lint` (ESLint, `eslint.config.js`).
   Type check: `npm run typecheck` (vue-tsc, `tsconfig.json`).
 - Live version: https://ffasbend.github.io/sqlEditor/ (served from the `gh-pages` branch).
-- Source is plain JS / TypeScript (`src/classes/*.ts`, `src/utils/logger.ts`) in
-  Vue SFCs. `tsconfig.json` (strict) is used by `npm run typecheck` (vue-tsc) for `.ts`
-  files and `<script lang="ts">`; `.js` files are allowed but not checked. Vite and
-  Vitest only strip types, so the type check is a separate step.
+- Source is TypeScript: `src/utils/*.ts`, `src/classes/*.ts`, `src/composables/*.ts`
+  (component logic, e.g. `useQueryRunner`) and Vue SFCs with `<script setup lang="ts">`.
+  `tsconfig.json` (strict) is used by `npm run typecheck` (vue-tsc); write new code in
+  TypeScript. Vite and Vitest only strip types, so the type check is a separate step.
 
 ## Current state file
 
@@ -114,7 +114,7 @@ existing code you touch:
   particular for the regexes that translate MS Access syntax to SQLite.
 - When changing existing code, update the related comments and docs so they stay accurate.
 - Update `README.md` (the user "Howto") when behaviour, setup or usage changes,
-  and the help drawer in `src/components/SqlExercise.vue` when user-visible
+  and the help drawer in `src/components/HelpDrawer.vue` when user-visible
   behaviour changes.
 
 ## Changelog
@@ -192,7 +192,7 @@ Types: `ADD` (new feature), `FIX` (bug fix), `REFACTOR`, `DOCS`, `CHORE`.
 The app uses semantic versioning (`MAJOR.MINOR.PATCH`). The single source of
 truth is the `version` field in `package.json`. `vite.config.js` injects it at
 build time as the global constant `__APP_VERSION__`, which the help drawer header
-in `src/components/SqlExercise.vue` shows. Never hard-code the version anywhere
+in `src/components/HelpDrawer.vue` shows. Never hard-code the version anywhere
 else. The newest version section in `changelog.md` must match it (checked by
 `src/version.test.ts`).
 
