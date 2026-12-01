@@ -195,6 +195,10 @@ Classes in [src/classes/](../src/classes/):
   Divider (settings), Tooltip (FK tooltips), Aura theme; with the browser's `<dialog>` / own components or
   Reka UI (MIT, already used by vue3-select-component 1.0).
 - Remaining package update: typescript 7 waits for typescript-eslint support.
+- Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
+  (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
+  then `DateDiff`, `DateAdd`, `DateSerial`); component tests with `@vue/test-utils` + `happy-dom` (before
+  option C); option C (replace PrimeVue); mobile layout improvements (needs the user's input).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the

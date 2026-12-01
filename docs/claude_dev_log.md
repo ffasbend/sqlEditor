@@ -3248,3 +3248,37 @@ DOCS: record the browser check of the lazy-loaded editor (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Remaining steps postponed; ready to deploy v1.3.0
+
+### Context
+
+The user postponed the remaining steps (missing MS Access functions, component tests, option C, mobile
+layout) and is deploying v1.3.0. Option C was explained: the six PrimeVue pieces (Dialog, Drawer, Tabs,
+ToggleSwitch, Divider, Tooltip) and the Aura theme, their replacements (native `<dialog>`, own components, or
+Reka UI), component tests first, one piece per commit.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Postponed steps listed under open decisions |
+
+### Versioning
+
+No version change (v1.3.0, about to be released by the user; documentation only).
+
+### Content Record
+
+- `./app.sh live deploy --dry-run` run before handing over (result in the chat).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: note the postponed steps before the v1.3.0 deploy (v1.3.0)
+
+- missing MS Access functions, component tests, replacing PrimeVue and
+  the mobile layout are listed in app_state.md for a later session
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
