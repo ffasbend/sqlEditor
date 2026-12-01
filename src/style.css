@@ -31,6 +31,14 @@ html *, html *::before, html *::after {
     box-sizing: border-box;
 }
 
+/* The header and the select area count their padding inside their width; with the
+   default content-box they were wider than the screen and cut off the select box's
+   arrow. (The select box keeps its default 16 px text on phones: iOS Safari zooms in
+   on text fields under 16 px and stays zoomed.) */
+header, .flex-item-fill-space {
+    box-sizing: border-box;
+}
+
 .select-db {
     min-width: 300px;
     width: 100%;
@@ -839,11 +847,6 @@ table {
 
     .flex-item-fill-space {
         width: 100%;  
-    }
-
-    /* smaller text in the select box (set on the component, which defines its own default) */
-    .select-db [data-assembled-select] {
-        --vs-font-size: 9pt;
     }
 }
 

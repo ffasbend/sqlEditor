@@ -163,7 +163,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 427 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 429 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -211,6 +211,11 @@ Classes in [src/classes/](../src/classes/):
 - Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped
   (Monaco 0.47 was 943 kB gzipped). Possible next step: load the editor lazily.
 - Mobile layout has limited usability.
+- Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
+  820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;
+  wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`; the
+  select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). iPhone zoom not
+  reproducible headless: to be confirmed on a phone.
 - Checked by the user in the browser on 2026-12-01: the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server
   and production build, no "Could not create web worker" warning).

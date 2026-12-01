@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file.
 
 - The ‹ › buttons that hide or show the side columns can be used with the keyboard (Tab, Enter / Space)
   and are announced by screen readers
+- The database select box is no longer cut off at the right edge (desktop, tablets and phones)
+- On iPhones, choosing a database no longer zooms the page in; the select box uses normal-sized text on phones
 
 ### Changed
 

@@ -2993,3 +2993,62 @@ FIX: hide the collapse buttons on phones again (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Header fits the screen; no iPhone zoom on the select box (v1.3.0)
+
+### Context
+
+The user reported: on phones the page fits on first load, but after a database is loaded not everything is
+visible; on desktop the select box's arrow is cut at the right.
+
+### Analysis
+
+- Measured with headless Chrome (installed Google Chrome, DevTools protocol via Node's WebSocket; script and
+  profile in the scratchpad, nothing installed) against `vite preview`, as a 390×844 and 375×667 phone and
+  a 1280×800 desktop, before and after selecting "Exercice 5 - Commandes" with `SELECT * FROM Client`.
+- Header wider than the screen on every size: `header` has padding (phone `0 20px 0 5px`, desktop
+  `0 16px`) on top of its width, `.flex-item-fill-space` `padding-left: 10px` on top of `width: 100%` /
+  `calc(100% - 250px)` (content-box): page 415 / 400 / 1312 px wide on 390 / 375 / 1280 px screens; the
+  select box's arrow at 1269–1285 px on a 1280 px screen.
+- "After loading" on phones: in the emulation the page width did not change (wide result tables scroll inside
+  `.output-table`). Most likely cause on a real iPhone: the select box's search field had 9pt (12 px) text
+  on phones; iOS Safari zooms in on focused text fields under 16 px and stays zoomed. Not reproducible headless.
+- Fix: `header, .flex-item-fill-space { box-sizing: border-box; }`; the mobile `--vs-font-size: 9pt` rule
+  removed (16 px default). After the fix: page width = screen width at 375, 390, 820 and 1280 px, before and
+  after loading; screenshots checked.
+- Tests: `headerLayout.test.ts` (border-box rule, no select font under 16 px), failed before; the 9pt check in
+  `selectStyles.test.ts` replaced.
+- A zsh loop did not split "375 667 1" into words (width became NaN); rerun in bash.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/style.css` | `border-box` for header and select area; mobile 9pt rule removed |
+| `src/components/headerLayout.test.ts` | New source test |
+| `src/components/selectStyles.test.ts` | 9pt check replaced |
+| `changelog.md` | v1.3.0 Fixed entries |
+| `docs/app_state.md` | Known issues (layout measurement), tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 429 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- To confirm on a real iPhone: choosing a database no longer zooms the page.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: keep the header within the screen and avoid iPhone zoom (v1.3.0)
+
+- header and select area count their padding inside their width; the
+  header was 25-32 px wider than the screen and cut the select arrow
+- the select box keeps 16 px text on phones: iOS Safari zoomed in on
+  the 12 px field and stayed zoomed after choosing a database
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

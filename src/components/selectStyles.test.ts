@@ -25,8 +25,7 @@ describe('database select box', () => {
     expect(styles).toMatch(/\[data-assembled-select\], \[data-assembled-select\] \*,[^{]*\[data-select-popover\] \*[^{]*\{ box-sizing: border-box; \}/)
   })
 
-  it('uses the smaller font on small screens through the component variable', () => {
-    expect(styles).toContain('.select-db [data-assembled-select] { --vs-font-size: 9pt; }')
+  it('styles the select box only through its 1.x hooks', () => {
     expect(styles).not.toMatch(/\.search-input|\.single-value/) // class names of 0.9, gone in 1.x
   })
 
