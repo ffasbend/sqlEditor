@@ -16,6 +16,21 @@
     min-width: 300px;
 }
 
+/* The select box's stylesheet (vue3-select-component 1.x) sets border-box on EVERY
+   element. The app is laid out with the browser default (content-box), so restore that
+   (html * outranks *, whatever the load order) and keep border-box only inside the
+   select box and its menu, which is built for it. */
+html *, html *::before, html *::after {
+    box-sizing: content-box;
+}
+
+[data-assembled-select], [data-assembled-select] *,
+[data-assembled-select] *::before, [data-assembled-select] *::after,
+[data-select-popover], [data-select-popover] *,
+[data-select-popover] *::before, [data-select-popover] *::after {
+    box-sizing: border-box;
+}
+
 .select-db {
     min-width: 300px;
     width: 100%;
@@ -811,8 +826,9 @@ table {
         width: 100%;  
     }
 
-    .select-db .search-input, .select-db .single-value {
-        font-size: 9pt !important;
+    /* smaller text in the select box (set on the component, which defines its own default) */
+    .select-db [data-assembled-select] {
+        --vs-font-size: 9pt;
     }
 }
 

@@ -2519,3 +2519,68 @@ CHORE: keep PrimeVue on 4.5 (MIT) and check dependency licences (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## vue3-select-component 1.0 (v1.2.1)
+
+### Context
+
+Last package update on the list: vue3-select-component 0.9.1 → 1.0.1 (MIT, rebuilt on Reka UI).
+
+### Analysis
+
+- 0.9.1 → 1.0.1 passes 0.10–0.16 and a rebuild; read from the package (`npm pack` to the scratchpad):
+  no default export (named `Select`), separate stylesheet (`styles.css`), option type renamed,
+  `inputId` prop removed; `id` and `aria-*` attributes are forwarded to the input; `v-model`,
+  `options`, `placeholder` and the `optionSelected` event stay.
+- Its `styles.css` starts with `*,:before,:after{box-sizing:border-box}`: a global rule (0.9 applied
+  it only inside the component). The app never set box-sizing globally, so every padded/bordered element
+  would change size. Contained in `style.css`: `html *` (+ pseudo-elements) `content-box` (outranks `*`
+  regardless of load order; it is the browser default, so nothing changes for the app) and
+  `border-box` for `[data-assembled-select]` / `[data-select-popover]` and their descendants.
+- Mobile font rule `.select-db .search-input/.single-value` (0.9 class names) → `--vs-font-size: 9pt`
+  on `.select-db [data-assembled-select]` (the component sets its defaults on itself, so the variable
+  must be set on that element, not on `.select-db`).
+- `inputId` → `id="select-db-input"`; new `aria-label="Select a database"`.
+- TypeScript 6 checks side-effect imports: `vue3-select-component/styles` has no types →
+  `vue3-select-component/styles.css` (typed by `vite/client` as CSS).
+- Test `selectStyles.test.ts` (source checks: containment rules, mobile variable, import and attributes);
+  failed before the change.
+
+### Justification
+
+Containing the global rule keeps the app's layout as it is without copying the component's CSS.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | vue3-select-component ^1.0.1 |
+| `src/components/SqlExercise.vue` | `Select` import, stylesheet import, `id`, `aria-label` |
+| `src/style.css` | box-sizing containment; mobile font via `--vs-font-size` |
+| `src/components/selectStyles.test.ts` | New source test |
+| `changelog.md` | v1.2.1 Changed entry |
+| `docs/app_state.md` | Known issues (browser check), tests, live line |
+
+### Versioning
+
+No version change (v1.2.1, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 406 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: look of the select box, selecting a database, mobile font size, no layout
+  shift elsewhere.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: update vue3-select-component to 1.0 (v1.2.1)
+
+- new API: named Select export, separate stylesheet, id / aria-label
+  attributes instead of inputId; the select box now has an accessible name
+- its stylesheet sets border-box on every element; style.css restores
+  the default for the app and keeps border-box inside the select box
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

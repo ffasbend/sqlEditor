@@ -57,7 +57,8 @@
       <div class="select-db">
         <VueSelect
           v-model="selected"
-          inputId="select-db-input"
+          id="select-db-input"
+          aria-label="Select a database"
           :options="dbs"
           placeholder="Select a database"
           @option-selected="(option) => selectDatabase(option.value)"
@@ -313,7 +314,8 @@
 // the table panels (PC: three resizable columns; tablet/mobile: drawer and tabs).
 // The query logic is in useQueryRunner, the resizable layout in useResizableLayout.
 import { ref, onMounted, watch } from 'vue';
-import VueSelect from 'vue3-select-component';
+import { Select as VueSelect } from 'vue3-select-component';
+import 'vue3-select-component/styles.css'; // its look; see the box-sizing note in style.css
 import Tabs from 'primevue/tabs';
 import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';

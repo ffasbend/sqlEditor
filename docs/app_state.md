@@ -153,11 +153,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.2.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 402 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 406 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database, tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
@@ -176,7 +176,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58, PrimeVue pinned) is local until the next `./app.sh live deploy`.
+- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58, PrimeVue pinned, select box 1.0) is local until the next `./app.sh live deploy`.
 - Decided 2026-12-01: PrimeVue stays on 4.5.x (`~4.5.5`, MIT) and `@primeuix/themes` on 2.0.x (`~2.0.3`).
   PrimeVue 5 / themes 3 use the commercial "PrimeUI License" (licence key, yearly renewal of the free
   Community License, possible licence notice in the app). [licenses.test.ts](../src/licenses.test.ts) fails if a
@@ -185,8 +185,12 @@ Classes in [src/classes/](../src/classes/):
   Dialog (ParameterDialog), Drawer (help, settings, mobile tables), Tabs (mobile output), ToggleSwitch and
   Divider (settings), Tooltip (FK tooltips), Aura theme; with the browser's `<dialog>` / own components or
   Reka UI (MIT, already used by vue3-select-component 1.0).
-- Remaining package update: vue3-select-component 1.0 (MIT, built on Reka UI); typescript 7 waits for
-  typescript-eslint support.
+- Remaining package update: typescript 7 waits for typescript-eslint support.
+- vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
+  element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
+  its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Not yet checked in a browser:
+  look of the select box (default colours/height of 1.0), selecting a database, mobile font size, no layout
+  shift elsewhere (PC, tablet, mobile).
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
 - Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped
