@@ -34,4 +34,10 @@ describe('database select box', () => {
     expect(exercise).toMatch(/<VueSelect[^>]*id="select-db-input"[^>]*aria-label="Select a database"/s)
     expect(exercise).not.toContain('inputId=')
   })
+
+  // The selected value is written into the page (a `modelvalue` attribute of the menu):
+  // with the SQL script as value, the whole script of the database ended up there.
+  it('uses the database label, not its SQL script, as the selected value', () => {
+    expect(exercise).toMatch(/<VueSelect[^>]*:get-option-value="\(option\) => option\.label"/s)
+  })
 })

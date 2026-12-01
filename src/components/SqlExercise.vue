@@ -60,6 +60,7 @@
           id="select-db-input"
           aria-label="Select a database"
           :options="dbs"
+          :get-option-value="(option) => option.label"
           placeholder="Select a database"
           @option-selected="(option) => selectDatabase(option.value)"
         />
@@ -353,7 +354,8 @@ const openSettings = () => {
 /** The parameter dialog, opened with its open() method. */
 const parameterDialog = ref<InstanceType<typeof ParameterDialog> | null>(null);
 
-/** The selected sample database in the select box (its SQL script). */
+/** The selected sample database in the select box: its label. (Not its SQL script:
+ *  the select box writes the selected value into the page as an attribute.) */
 const selected = ref('');
 
 // SQL editor content, restored from localStorage (default text if storage is blocked)

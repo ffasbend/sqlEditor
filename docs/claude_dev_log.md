@@ -2584,3 +2584,55 @@ CHORE: update vue3-select-component to 1.0 (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Select box: label as value; console messages explained (v1.2.1)
+
+### Context
+
+The user sent the browser console after the vue3-select-component 1.0 update.
+
+### Analysis
+
+- `ShowOneChild.js`, `GmailAcrobatFteCoachmark`, `ch-content-script-dend.js`, `content-script-idle.js`,
+  `dom-utils.js`, `page.js` (M-Files): browser extension content scripts, not the app.
+- "Blocked aria-hidden … Element with focus: <div#v1-select-1-listbox> … Ancestor with aria-hidden:
+  <div#reka-popover-content-v-0>": the select's menu (Reka UI popover) gets `aria-hidden` when it closes
+  while the listbox still has focus; the component's `onCloseAutoFocus` moves the focus back to the
+  trigger afterwards. Library-internal order; Chrome blocks the `aria-hidden`, no effect for users. Left
+  as is, recorded as a known issue.
+- The same element carried `modelvalue="DROP TABLE IF EXISTS Livre ; …"`: the option values were the
+  whole SQL scripts and the component renders the model value as an attribute. Fix: `:get-option-value=
+  "(option) => option.label"`, so the model value is the label; `optionSelected` still passes the whole
+  option, so `selectDatabase(option.value)` gets the script as before.
+- The logged query "SELECT * from LIvrewhere prix > 12" ran successfully, so the line break was there;
+  copying the console line dropped it.
+- Test: `selectStyles.test.ts` checks the `get-option-value` binding; failed before the fix.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | `get-option-value` → label; comment on `selected` |
+| `src/components/selectStyles.test.ts` | New check |
+| `docs/app_state.md` | Known issues (aria-hidden warning, extensions), tests |
+
+### Versioning
+
+No version change (v1.2.1, not yet released; no changelog entry, the update is unreleased).
+
+### Content Record
+
+- Lint OK; typecheck OK; 407 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: use the database label as the select box value (v1.2.1)
+
+- the option values were the whole SQL scripts, which vue3-select 1.0
+  writes into the page as a modelvalue attribute; the value is now the
+  label, selecting still loads the script
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
