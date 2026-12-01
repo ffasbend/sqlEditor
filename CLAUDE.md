@@ -150,7 +150,10 @@ used for the build.
 - Put tests next to the code they test, named `<name>.test.js` / `<name>.test.ts`.
 - Add or update tests for every new feature or bug fix (for a bug, first a test that
   reproduces it). Keep tests fast and offline: mock the browser globals
-  (`localStorage`, DOM) instead of using a real browser. The pure functions in
+  (`localStorage`, DOM) instead of using a real browser. Components are tested by
+  rendering them with `@vue/test-utils` in `happy-dom` (first line of the file:
+  `// @vitest-environment happy-dom`; PrimeVue via `src/test/mountOptions.ts`); prefer
+  this over checking the source text, which stays for CSS and what happy-dom cannot do. The pure functions in
   `src/utils/accessSql.ts` (MS Access → SQLite conversion) are the first candidates.
 - Pass fixed dates (`now` parameters) instead of relying on the current time.
 - `src/version.test.ts` fails if the version values (see "Versioning") drift

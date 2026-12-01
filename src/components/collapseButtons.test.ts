@@ -11,31 +11,9 @@ const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, 
 const exercise = read('./SqlExercise.vue')
 const styles = read('../style.css').replace(/\s+/g, ' ')
 
-/**
- * Cuts out the opening tag of the element with the given id.
- * @param id - The element id.
- * @returns The tag text, or '' if not found.
- */
-const openingTag = (id: string): string => {
-  const at = exercise.indexOf(`id="${id}"`)
-  if (at < 0) return ''
-  const start = exercise.lastIndexOf('<', at)
-  return exercise.slice(start, exercise.indexOf('>', at) + 1)
-}
-
 describe('collapse buttons of the side columns', () => {
-  it.each([
-    ['shrink-btn-left', 'leftCollapsed', 'left-side'],
-    ['shrink-btn-right', 'rightCollapsed', 'right-side'],
-  ])('%s is a button with its state for screen readers', (id, state, column) => {
-    const tag = openingTag(id)
-    expect(tag).toMatch(/^<button\b/)
-    expect(tag).toContain('type="button"')
-    expect(tag).toContain(`:aria-expanded="!${state}"`)
-    expect(tag).toContain(`aria-controls="${column}"`)
-    expect(tag).toMatch(/:aria-label="/)
-  })
-
+  // Button, aria-expanded / aria-controls and the click are tested by rendering the page
+  // (SqlExercise.test.ts); these checks cover the source and the stylesheet.
   it('has no clickable <a> without href left', () => {
     expect(exercise).not.toMatch(/<a\s+@click/)
   })

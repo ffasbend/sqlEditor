@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.3.1** (source of truth: `package.json`)
+- Version: **1.3.2** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -163,8 +163,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.3.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 432 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+- Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 448 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -178,7 +178,13 @@ Classes in [src/classes/](../src/classes/):
   blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
   last answers offered for the same query only, name note,
   live updates switched off/on).
-- Not covered: rendering of the Vue components (no component mounting tests).
+- Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, PrimeVue via
+  [src/test/mountOptions.ts](../src/test/mountOptions.ts)): DataTable (columns, NULL, decimals, key styles),
+  ParameterDialog (fields, remembered values, invalid date under the field, Run query, Cancel, ×, Enter),
+  SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
+  affected rows, explained errors, choosing a database in the select box, help drawer).
+- Not covered by rendering: CSS / layout (headless Chrome checks), PrimeVue's open/close animations (test-utils
+  replaces transitions; Esc and the focus after opening are checked in the browser and by source checks).
 
 ## Work in progress
 
@@ -198,8 +204,7 @@ Classes in [src/classes/](../src/classes/):
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
-  then `DateDiff`, `DateAdd`, `DateSerial`); component tests with `@vue/test-utils` + `happy-dom` (before
-  option C); option C (replace PrimeVue); mobile layout improvements (needs the user's input).
+  then `DateDiff`, `DateAdd`, `DateSerial`); option C (replace PrimeVue); mobile layout improvements (needs the user's input).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the
@@ -214,7 +219,9 @@ Classes in [src/classes/](../src/classes/):
   (v1.3.1, pushed) is still to be confirmed (CI run of ae0d4fa green, no Node 20 warning). The "Node.js 20 is
   deprecated … actions/upload-artifact@v4" warning of the job `build` comes from GitHub's own "pages build and
   deployment" workflow (seen again for v1.3.1), not from this repository; it cannot be fixed here.
-- `npm audit`: 0 vulnerabilities.
+- `npm audit`: 0 vulnerabilities. `package.json` `overrides` lift `glob` (^15) and `editorconfig` (^4) inside
+  `js-beautify` (pulled in by `@vue/test-utils`; only its HTML formatter is used), which otherwise brought
+  `minimatch` < 11.0.1 (GHSA-g3hv-75wg-m249) and `glob` ≤ 14.0.5 (GHSA-qxr8-q827-836c).
 - The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
   SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB
   gzipped, editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,

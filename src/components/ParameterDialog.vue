@@ -8,7 +8,6 @@
     :draggable="false"
     :style="{ width: '460px', maxWidth: 'calc(100vw - 32px)' }"
     class="parameter-dialog"
-    @hide="finish(null)"
   >
     <form novalidate @submit.prevent="submit">
       <p class="parameter-dialog__intro">
@@ -55,7 +54,7 @@
 // - the cursor starts in the first field: it is marked `autofocus`, which PrimeVue's
 //   Dialog focuses when its open animation ends (without it, PrimeVue focuses its ×
 //   button then, even if a field was focused before)
-import { nextTick, ref } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import { parameterErrors, type ParameterInputs } from '../utils/accessSql';
 
@@ -99,6 +98,13 @@ const finish = (answers: ParameterInputs | null) => {
   visible.value = false;
   resolve?.(answers);
 };
+
+// Closed without Run query (Cancel, Esc, the × button): the query is cancelled. Reacts to
+// the visible state, which changes at once, not to PrimeVue's hide event, which comes
+// from its closing animation. After Run query, finish() has already answered: no-op.
+watch(visible, (isVisible) => {
+  if (!isVisible) finish(null);
+});
 
 /**
  * Focuses a field (its text is then selected by selectText).

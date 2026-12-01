@@ -64,7 +64,8 @@ Requirements: Node `^22.13`, `^24` or `>=26` (recommended: Node 26, the Active L
 
 - Version: set it only in `package.json`; it is shown in the help section and must
   match the newest entry in `changelog.md` (checked by `src/version.test.ts`).
-- Tests live next to the code as `src/**/*.test.{js,ts}`.
+- Tests live next to the code as `src/**/*.test.{js,ts}`. Components are rendered in tests with
+  `@vue/test-utils` in `happy-dom` (`// @vitest-environment happy-dom` at the top of the test file).
 - Sample databases: one `.sql` file per database in `src/databases/`, listed (label and order) in
   `src/utils/dbs.ts`. To add one, add its file and one line there; `src/databases/templates/` is not offered.
 - Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,

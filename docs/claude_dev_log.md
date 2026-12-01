@@ -3447,3 +3447,71 @@ DOCS: v1.3.1 is live; pages workflow warning is GitHub's own
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Component tests with @vue/test-utils (v1.3.2)
+
+### Context
+
+Item 8: components were only checked through their source text. The user asked to set up real component
+tests.
+
+### Analysis
+
+- Dev dependencies `@vue/test-utils` 2.6.0 and `happy-dom` 21.0.4 (both MIT; licence test green). Component
+  test files start with `// @vitest-environment happy-dom`; the other tests stay in Node.
+- `npm audit` then reported 5 moderate findings via test-utils → js-beautify → editorconfig / glob →
+  minimatch (GHSA-g3hv-75wg-m249) and glob (GHSA-qxr8-q827-836c). Fixed with `overrides` scoped to
+  `js-beautify` (`glob` ^15.0.0, `editorconfig` ^4.0.2, both on minimatch 11.0.10); js-beautify uses them only
+  in its CLI. Audit: 0 vulnerabilities.
+- `src/test/mountOptions.ts`: PrimeVue (theme none) and the tooltip directive, as in main.ts.
+- `DataTable.test.ts` (4), `ParameterDialog.test.ts` (7), `SqlExercise.test.ts` (6: page with a textarea
+  stand-in for Monaco — the mock needs `__esModule: true` for `defineAsyncComponent` — and real sql.js).
+- Bug found: Cancel and × of the parameter dialog answered only through PrimeVue's `hide` event, which comes
+  from its closing animation (test-utils replaces transitions, so the answer never came). Now a `watch` on
+  the `visible` state answers `null` (Cancel, Esc, ×); after Run query `finish()` has already answered. The two
+  tests fail without the change. Esc cannot be simulated (PrimeVue binds it in the same animation hook).
+- Duplicated source checks removed (collapse button ARIA, dialog `autofocus`); the CSS and animation-related
+  source checks stay. CLAUDE.md, README and app_state describe the component tests.
+- Full run: 448 tests in 4.2 s (was 0.5 s; the page tests wait for the 500 ms live-update debounce), no Vue warnings.
+
+### Justification
+
+Rendering covers what students do (clicks, typing, the select box) and replaces checks of attribute text; it
+is also the safety net for replacing PrimeVue later (option C).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | devDependencies, `overrides`, version |
+| `src/test/mountOptions.ts` | New: PrimeVue mount options |
+| `src/components/DataTable.test.ts`, `ParameterDialog.test.ts`, `SqlExercise.test.ts` | New component tests |
+| `src/components/ParameterDialog.vue` | Cancel / × / Esc via `watch(visible)` instead of `@hide` |
+| `src/components/collapseButtons.test.ts`, `parameterDialogFocus.test.ts` | Duplicated source checks removed |
+| `CLAUDE.md`, `README.md` | How components are tested |
+| `changelog.md` | v1.3.2 section |
+| `docs/app_state.md` | Version, tests, audit/overrides, postponed list |
+
+### Versioning
+
+1.3.1 → 1.3.2
+
+### Content Record
+
+- Lint OK; typecheck OK; 448 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`; `npm audit` 0.
+- To check in the browser: the parameter dialog's Cancel, × and Esc still stop the query.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: component tests with @vue/test-utils in happy-dom (v1.3.2)
+
+- DataTable, ParameterDialog and the whole page are rendered and used in
+  tests (Monaco replaced by a textarea, real sql.js)
+- found and fixed: the parameter dialog's Cancel / x answered only from
+  PrimeVue's closing animation; now from the visible state
+- npm overrides inside js-beautify keep npm audit at 0
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

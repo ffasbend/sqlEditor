@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.2] - 2026-12-01
+
+### Changed
+
+- The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
+- Development: components are tested by rendering them (`@vue/test-utils`, `happy-dom`), including the whole page
+
 ## [v1.3.1] - 2026-12-01
 
 ### Changed

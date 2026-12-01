@@ -13,10 +13,7 @@ const source = readFileSync(fileURLToPath(new URL('./ParameterDialog.vue', impor
 const template = source.slice(source.indexOf('<template>'), source.indexOf('</template>'))
 
 describe('ParameterDialog focus', () => {
-  it('marks the first field with autofocus, so PrimeVue focuses it after the animation', () => {
-    expect(template).toMatch(/<input[^>]*:autofocus="i === 0"/)
-  })
-
+  // `autofocus` on the first field is tested by rendering (ParameterDialog.test.ts).
   it('does not focus a field on @show (PrimeVue moves the focus away afterwards)', () => {
     expect(template).not.toMatch(/@show=/)
   })
