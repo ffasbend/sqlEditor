@@ -1964,3 +1964,50 @@ REFACTOR: one DataTable component for results and table records (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## ESLint: no-explicit-any (v1.1.2)
+
+### Context
+
+All sources are TypeScript now; the user agreed to switch on `@typescript-eslint/no-explicit-any`
+(off since the ESLint setup, with an outdated comment "no @types/sql.js yet").
+
+### Analysis
+
+- Rule set to `error`, comment updated.
+- 4 findings, all in `Logger.ts`: `debug/info/success/error(...args: any[])` → `unknown[]` (they
+  only pass the values on to `log()`, which already took `unknown[]`).
+- Doc comments added to the undocumented Logger methods touched (`log`, `setLevel`, `getLevels`,
+  the four level methods).
+
+### Justification
+
+`unknown` keeps the logger accepting any value while forcing a check before use.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `eslint.config.js` | `no-explicit-any: error` |
+| `src/classes/Logger.ts` | `any[]` → `unknown[]`; doc comments |
+| `README.md`, `docs/app_state.md` | No `any` allowed |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 352 tests, OK; build OK (Node 26.13.1). No `any` left in `src/`.
+- `changelog.md` not changed (development only); `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: forbid any in TypeScript (ESLint no-explicit-any) (v1.1.2)
+
+- the rule was off while the code was untyped; all code is typed now
+- the Logger methods take unknown[] instead of any[]
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

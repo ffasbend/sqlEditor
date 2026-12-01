@@ -79,6 +79,12 @@ export class Logger {
     writeItem(Logger.STORAGE_KEY, JSON.stringify(this.levels));
   }
 
+  /**
+   * Writes a message to the console if its level is on: a coloured label with the
+   * level icon, and the other values in a collapsed group.
+   * @param level - The level of the message.
+   * @param args - A text or number as label, then any values.
+   */
   private log(level: LogLevel, args: unknown[]): void {
     if (!this.levels[level]) return;
 
@@ -109,28 +115,50 @@ export class Logger {
  
   /* ===== Public API ===== */
 
+  /**
+   * Switches a log level on or off and stores the levels.
+   * @param level - The level.
+   * @param enabled - True to log messages of this level.
+   */
   setLevel(level: LogLevel, enabled: boolean) {
     this.levels[level] = enabled;
     this.saveLevels();
   }
 
+  /** @returns A copy of the current levels (on/off per level). */
   getLevels(): Record<LogLevel, boolean> {
     return { ...this.levels };
   }
 
-  debug(...args: any[]) {
+  /**
+   * Logs detailed debug information (only if the level is on).
+   * @param args - A text or number as label, then any values (shown in a collapsed group).
+   */
+  debug(...args: unknown[]) {
     this.log("debug", args);
   }
 
-  info(...args: any[]) {
+  /**
+   * Logs general information (only if the level is on).
+   * @param args - A text or number as label, then any values (shown in a collapsed group).
+   */
+  info(...args: unknown[]) {
     this.log("info", args);
   }
 
-  success(...args: any[]) {
+  /**
+   * Logs a successfully executed query (only if the level is on).
+   * @param args - A text or number as label, then any values (shown in a collapsed group).
+   */
+  success(...args: unknown[]) {
     this.log("success", args);
   }
 
-  error(...args: any[]) {
+  /**
+   * Logs a failed query or another error (only if the level is on).
+   * @param args - A text or number as label, then any values (shown in a collapsed group).
+   */
+  error(...args: unknown[]) {
     this.log("error", args);
   }
 }

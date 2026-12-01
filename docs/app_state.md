@@ -97,7 +97,7 @@ Classes in [src/classes/](../src/classes/):
   ([database.ts](../src/utils/database.ts)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
-  `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
+  `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js), no `any`),
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict); all sources are TypeScript.
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).

@@ -60,7 +60,7 @@ Requirements: Node `^20.19`, `^22.13` or `>=24` (recommended: Node 26, the Activ
   match the newest entry in `changelog.md` (checked by `src/version.test.ts`).
 - Tests live next to the code as `src/**/*.test.{js,ts}`.
 - Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,
-  see `eslint.config.js`); only correctness rules, no formatting rules.
+  see `eslint.config.js`); only correctness rules, no formatting rules; `any` is not allowed.
 - Type check: `npm run typecheck` (vue-tsc, strict, see `tsconfig.json`) checks the `.ts` files and
   `<script lang="ts">` components; `.js` files are not checked yet. Vite and Vitest only strip types.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) runs lint, type check, tests and build on every push

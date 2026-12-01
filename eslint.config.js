@@ -33,8 +33,8 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', {
         argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none',
       }],
-      // sql.js results are untyped for now (no @types/sql.js yet).
-      '@typescript-eslint/no-explicit-any': 'off',
+      // No `any`: use the real type, `unknown` (and narrow it) or a generic.
+      '@typescript-eslint/no-explicit-any': 'error',
       // The template formatting rules of the Vue preset are style, not correctness.
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
