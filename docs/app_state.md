@@ -21,6 +21,8 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 - **Query execution and results**: INSERT / UPDATE / DELETE and parameter queries run
   with **Run SQL**; the number of affected rows is shown for INSERT / UPDATE / DELETE;
   after a failed run the editor shows "Query error" and **Run SQL** stays active (rerun with other parameters).
+  The message below the editor is coloured: errors red, warnings (empty query, cancelled) orange,
+  "row(s) affected" green.
 - **Table info / table browser**: structure of all tables (primary keys bold and
   underlined, foreign keys red italic with a tooltip to the target table/column) and
   the records of all tables.
@@ -128,11 +130,11 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: 331 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-12-01: 334 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,

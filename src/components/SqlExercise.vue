@@ -368,7 +368,7 @@
             :error="queryError ? 'Query error' : ''"
             @change="onQueryChange"
           />
-          <div v-if="feedback" :class="feedbackClass">
+          <div v-if="feedback" :class="['feedback', feedbackKind && `feedback--${feedbackKind}`]">
             {{ feedback }}
           </div>
         </div>
@@ -523,8 +523,20 @@ watch(sqlContent, (newVal) => {
 });
 
 
+// Text below the editor and its colour: 'error' (red), 'warning' (orange),
+// 'success' (green) or '' (neutral); styles .feedback--* in style.css
 const feedback = ref('');
-const feedbackClass = ref('');
+const feedbackKind = ref('');
+
+/**
+ * Shows a message below the editor.
+ * @param {string} text - The message ('' hides it).
+ * @param {'error'|'warning'|'success'|''} kind - Its colour.
+ */
+const showFeedback = (text, kind) => {
+  feedback.value = text;
+  feedbackKind.value = kind;
+};
 const userResult = ref(null);
 let selected = ref('');     // sql to create selected db
 const isDbSelected = ref(false); // has user selected a database?
@@ -551,7 +563,7 @@ const handleValueChange = async (sql) => {
   await initDatabase(sql);
   isDbSelected.value = true;
   loadInitialTables(); // build currentDb → fills the table panels
-  feedback.value = '';
+  showFeedback('', '');
 };
 
 const toggleManuallyEnabledLiveUpdates = () => {
@@ -567,8 +579,7 @@ const toggleManuallyEnabledLiveUpdates = () => {
 
 
 const onQueryChange = () => {
-  feedback.value = '';
-  feedbackClass.value = '';
+  showFeedback('', '');
   logger.debug('Query changed, executing debounced query...');
   executeDebouncedQuery();
 };
@@ -597,8 +608,7 @@ const runQuery = (liveEnabled = false) => {
   // Check for valid database connection
   const db = getDatabase();
   if (!db) {
-    feedback.value = 'Database not initialized.';
-    feedbackClass.value = 'alert alert-danger';
+    showFeedback('Database not initialized.', 'error');
     return;
   }
 
@@ -606,8 +616,7 @@ const runQuery = (liveEnabled = false) => {
   var query = getSanitizedQuery();
 
   if (!liveEnabled && !query) {
-    feedback.value = 'Query is empty.';
-    feedbackClass.value = 'alert alert-warning';
+    showFeedback('Query is empty.', 'warning');
     return;
   }
 
@@ -653,8 +662,7 @@ const runQuery = (liveEnabled = false) => {
       if (params.length > 0) {
         const values = askParameters(params, (name) => prompt(`${name}:`));
         if (values === null) {
-          feedback.value = 'Query cancelled.';
-          feedbackClass.value = 'alert alert-warning';
+          showFeedback('Query cancelled.', 'warning');
           return;
         }
         query = fillParameters(query, values, knownNames());
@@ -673,15 +681,14 @@ const runQuery = (liveEnabled = false) => {
     // check if SELECT query
     if (!isSelectQuery(query)) {
       // show number of affected rows
-      feedback.value = db.getRowsModified() + " row(s) affected";
-      feedbackClass.value = 'alert alert-danger';
+      showFeedback(db.getRowsModified() + ' row(s) affected', 'success');
       loadInitialTables(); // reload tables if no select
     } else {
-      feedback.value = '';
+      showFeedback('', '');
     }
   } catch (error) {
     queryError.value = true;
-    feedback.value = error.message;
+    showFeedback(error.message, 'error');
     logger.error(query, error);
     userResult.value = null;
   }
@@ -707,8 +714,7 @@ const knownNames = () => currentDb.value.allTableAndColumnNames;
 
 const resetState = () => {
   sqlContent.value = '-- Write your SQL query here\nSELECT * FROM employees;';
-  feedback.value = '';
-  feedbackClass.value = '';
+  showFeedback('', '');
   userResult.value = null;
   queryError.value = false;
 };

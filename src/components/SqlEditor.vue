@@ -4,13 +4,15 @@
       
     </div>
     <div ref="editorContainer" class="editor-container"></div>
-    <div v-if="error" class="invalid-feedback d-block mt-2">
+    <div v-if="error" class="invalid-feedback">
       ❌ {{ error }}
     </div>
   </div>
 </template>
 
 <script setup>
+// Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
+// error label passed in the "error" prop (e.g. "Query error") below the editor.
 //const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import * as monaco from 'monaco-editor';
@@ -98,7 +100,9 @@ onUnmounted(() => {
   border-radius: 0 0 4px 4px;
 }
 
+/* Error label below the editor (same red as .feedback--error in style.css) */
 .invalid-feedback {
   margin: 0.5rem;
+  color: #b42318;
 }
 </style>

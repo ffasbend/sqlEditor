@@ -1263,3 +1263,58 @@ FIX: start the app even when localStorage is blocked (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Coloured messages below the editor (v1.1.2)
+
+### Context
+
+Third of four fixes from the code review discussion: the message below the editor used Bootstrap
+classes (`alert alert-danger`, `alert-warning`, `d-block`, `mt-2`) although Bootstrap is not installed,
+so it had no colour; "row(s) affected" was set to red, and a query error set no class at all
+(it kept the previous one).
+
+### Analysis
+
+- None of these classes exist in `style.css` or in PrimeVue.
+- Every place that set `feedback` + `feedbackClass` now calls `showFeedback(text, kind)` with
+  `kind` = `error` | `warning` | `success` | `''`.
+- The test reads the sources (no component tests exist): no Bootstrap classes, a `.feedback--<kind>`
+  rule for every kind used, affected rows → success, errors → error. It failed before the fix.
+
+### Justification
+
+Own small CSS classes instead of adding Bootstrap for four rules. One helper keeps text and colour
+set together, so a message can no longer keep the colour of the previous one.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | `feedbackClass` → `feedbackKind` + `showFeedback()`; error → red, affected rows → green |
+| `src/components/SqlEditor.vue` | Header comment; Bootstrap utility classes removed; red error label |
+| `src/style.css` | `.feedback`, `.feedback--error`, `--warning`, `--success` |
+| `src/components/feedbackStyles.test.js` | New source test |
+| `changelog.md` | v1.1.2 Fixed entry |
+| `docs/app_state.md` | Features, tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Tests: 334 tests, OK; build OK (Node 26.13.1). Colours not checked in a real browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: colour the messages below the editor (v1.1.2)
+
+- the messages used Bootstrap classes, but Bootstrap is not installed,
+  so errors and warnings had no colour and query errors kept the
+  colour of the previous message
+- own styles: errors red, warnings orange, "row(s) affected" green
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
