@@ -20,6 +20,7 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 - **First, use select box (on top) to select an existing database**.
 - SELECT queries have live updates (with error messages).
 - INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**.
+  After an error the button stays active, so a query (e.g. a parameter query) can be run again.
 
 ## On PC (wide window)
 

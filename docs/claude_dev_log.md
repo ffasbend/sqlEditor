@@ -1092,3 +1092,66 @@ ADD: resizable PC layout with draggable dividers (v1.1.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Run SQL stays active after an error (v1.1.1)
+
+### Context
+
+For queries that do not run live (non-SELECT, parameter queries, several statements), a failed
+**Run SQL** disabled the button until the SQL was edited. A correct parameter query run with wrong
+values could therefore not be run again with other values without changing the SQL.
+
+### Analysis
+
+- The button's `:disabled` was `!areLiveUpdatesDisabledByUser && (syntaxError || !areLiveUpdatesAutoDisabled)`;
+  the `catch` in `runQuery` set `syntaxError = true` for every error, and only an edit (live check) reset it.
+- `syntaxError` was set for every error (constraint violations, bad parameter values, invalid dates), not only syntax.
+- The lock was inconsistent (not applied with live updates switched off) and protected little: a
+  successful INSERT can be run twice anyway, and a space in the editor re-enabled the button.
+- Options discussed: (A) ignore the error state for the button, (B) ignore it only for parameter
+  queries, (C) keep the lock with a hint. The user chose A plus a neutral editor label.
+
+### Justification
+
+Option A is the simplest consistent rule: the button depends only on whether the query can run live
+and whether the user switched live updates off. The rule moved into a pure function so it can be
+unit-tested without mounting the component (no Vue component tests exist).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/runButton.js` | New: `isRunSqlDisabled(liveDisabledByUser, liveAutoDisabled)` |
+| `src/utils/runButton.test.js` | New: rule tests + check that the button binding uses it and not the error state |
+| `src/components/SqlExercise.vue` | Button uses `isRunSqlDisabled`; `syntaxError` → `queryError`; label "Query error"; help text |
+| `README.md` | Howto: Run SQL stays active after an error |
+| `package.json` | Version bump |
+| `changelog.md` | v1.1.1 section (Fixed, Changed) |
+| `docs/app_state.md` | Version, features, business rules, tests |
+
+### Versioning
+
+1.1.0 → 1.1.1
+
+### Content Record
+
+- After a failed run the editor shows "Query error" (was "Invalid SQL syntax") and **Run SQL** stays active.
+- Live SELECT queries are unchanged: their button stays disabled, since typing runs them.
+- Caveat: with several statements, sql.js keeps the changes of the statements before the failing one;
+  running again repeats them (as after a successful run).
+- Tests: 321 tests, OK; build OK (Node 26.13.1). The new source test failed before the fix.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: keep Run SQL active after a query error (v1.1.1)
+
+- a failed run disabled Run SQL until the SQL was edited, so a parameter
+  query could not be rerun with other values; the button now depends only
+  on whether the query runs live and on the live updates switch
+- the editor shows "Query error" instead of "Invalid SQL syntax", since
+  runtime and parameter errors are not syntax errors
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

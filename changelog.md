@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.1.1] - 2026-12-01
+
+### Fixed
+
+- **Run SQL** stays active after a query fails, so a parameter query can be run again with other values
+  without changing the SQL
+
+### Changed
+
+- The editor shows "Query error" instead of "Invalid SQL syntax", since the error is not always a syntax error
+
 ## [v1.1.0] - 2026-11-30
 
 ### Added

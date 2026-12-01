@@ -2,8 +2,8 @@
 
 ## Version and date
 
-- Version: **1.1.0** (source of truth: `package.json`)
-- Last update: 2026-11-30
+- Version: **1.1.1** (source of truth: `package.json`)
+- Last update: 2026-12-01
 
 ## What the app does
 
@@ -19,7 +19,8 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   run live (debounced) with error messages; live updates can be switched off manually;
   a status indicator and message show the live state.
 - **Query execution and results**: INSERT / UPDATE / DELETE and parameter queries run
-  with **Run SQL**; the number of affected rows is shown for INSERT / UPDATE / DELETE.
+  with **Run SQL**; the number of affected rows is shown for INSERT / UPDATE / DELETE;
+  after a failed run the editor shows "Query error" and **Run SQL** stays active (rerun with other parameters).
 - **Table info / table browser**: structure of all tables (primary keys bold and
   underlined, foreign keys red italic with a tooltip to the target table/column) and
   the records of all tables.
@@ -97,6 +98,8 @@ Classes in [src/classes/](../src/classes/):
 
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
   else, including several statements, needs **Run SQL**.
+- **Run SQL** is enabled when the query cannot run live or live updates are off; the result of
+  the last run (error or not) never disables it ([runButton.js](../src/utils/runButton.js)).
 - All Access conversions only touch plain code: never text, [names] or comments.
 - Date literals are US order (month/day/year) as in Access; 2-digit years < 50 → 20xx,
   >= 50 → 19xx; impossible dates raise an error.
@@ -122,11 +125,11 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-11-30: 317 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-12-01: 321 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), source sanity (no URL pasted as a statement), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `CurrentDB` loading every
   sample database.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,

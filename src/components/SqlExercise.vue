@@ -85,6 +85,8 @@
         All other queries (e.g. <strong>INSERT</strong>, <strong>UPDATE</strong>, <strong>DELETE</strong>, ...)
         parameterized queries and several queries separated by <code>;</code> must be
         executed using the <strong>RUN SQL</strong> button.
+        After an error, <strong>RUN SQL</strong> stays active, so e.g. a parameter query
+        can be run again with other values.
       </li>
       <li>
         Decimal numbers in queries use a dot (<code>.</code>) as decimal separator;
@@ -320,9 +322,7 @@
             </ul>
             <button 
               @click="() => runQuery(false)"
-              :disabled="
-                !areLiveUpdatesDisabledByUser 
-                && (syntaxError || !areLiveUpdatesAutoDisabled)"
+              :disabled="isRunSqlDisabled(areLiveUpdatesDisabledByUser, areLiveUpdatesAutoDisabled)"
               class="cta-btn" style=""
             >
               Run SQL 
@@ -365,7 +365,7 @@
         <div class="sql-editor-input__area">
           <SqlEditor
             v-model="sqlContent"
-            :error="syntaxError ? 'Invalid SQL syntax' : ''"
+            :error="queryError ? 'Query error' : ''"
             @change="onQueryChange"
           />
           <div v-if="feedback" :class="feedbackClass">
@@ -464,6 +464,7 @@ import ResultDisplay from './ResultDisplay.vue';
 import LiveIndicator from './LiveIndicator.vue';
 import SqlEditor from './SqlEditor.vue';
 import ResizeHandle from './ResizeHandle.vue';
+import { isRunSqlDisabled } from '../utils/runButton.js';
 import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout.js';
 
 /**
@@ -526,7 +527,9 @@ const feedbackClass = ref('');
 const userResult = ref(null);
 let selected = ref('');     // sql to create selected db
 const isDbSelected = ref(false); // has user selected a database?
-const syntaxError = ref(false);
+// Whether the last run of the query failed (any error, not only syntax);
+// marks the editor, but does not disable "Run SQL" (see utils/runButton.js)
+const queryError = ref(false);
 // Define a reactive variable to store the message from the child component
 const message = ref('No Database selected');
 
@@ -616,7 +619,7 @@ const runQuery = (liveEnabled = false) => {
       logger.debug(`Live updates auto-disabled (${blockReason}).`, query);
       areLiveUpdatesAutoDisabled.value = true;
       userResult.value = null;
-      syntaxError.value = false;
+      queryError.value = false;
 
       if (areLiveUpdatesDisabledByUser.value) {
         message.value = 'Live updates manually disabled by user. Click "Run SQL".';
@@ -665,7 +668,7 @@ const runQuery = (liveEnabled = false) => {
     logger.debug("Query result", result);
     userResult.value = result;
     lastValidResult.value = result;
-    syntaxError.value = false;
+    queryError.value = false;
     // check if SELECT query
     if (!isSelectQuery(query)) {
       // show number of affected rows
@@ -676,7 +679,7 @@ const runQuery = (liveEnabled = false) => {
       feedback.value = '';
     }
   } catch (error) {
-    syntaxError.value = true;
+    queryError.value = true;
     feedback.value = error.message;
     logger.error(query, error);
     userResult.value = null;
@@ -706,7 +709,7 @@ const resetState = () => {
   feedback.value = '';
   feedbackClass.value = '';
   userResult.value = null;
-  syntaxError.value = false;
+  queryError.value = false;
 };
 
 /**
