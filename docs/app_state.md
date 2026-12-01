@@ -182,9 +182,10 @@ Classes in [src/classes/](../src/classes/):
 - Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped
   (Monaco 0.47 was 943 kB gzipped). Possible next step: load the editor lazily.
 - Mobile layout has limited usability.
-- Not yet tried in a real browser (no browser test in the session): the parameter dialog (v1.2.0,
-  incl. keyboard on a phone), the name note, the component refactoring of v1.1.2 (DataTable, HelpDrawer,
-  composables) and Monaco 0.58 (typing, SQL highlighting, no worker error in the console).
+- Not yet confirmed in a real browser: the parameter dialog (v1.2.0, incl. keyboard on a phone), the
+  name note and the component refactoring of v1.1.2 (DataTable, HelpDrawer, composables).
+- Monaco 0.58 checked by the user on 2026-12-01 (dev server and production build): the editor worker
+  loads, no "Could not create web worker" warning in the console.
 - Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
   [database.ts](../src/utils/database.ts))? Currently not enforced (SQLite default).
 - `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),

@@ -2379,3 +2379,41 @@ CHORE: Vitest 5 and Monaco 0.58 belong to v1.2.1 (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of Monaco 0.58
+
+### Context
+
+The user asked when the "Could not create web worker" message would appear. Answer: never if the
+worker setup works; Monaco 0.58 logs it (`console.warn`, base/common/worker/webWorker.js) together
+with "Failed to load worker script for label: editorWorkerService …" when the worker cannot be
+started (404 for the worker file, `file://`, blocked workers), and then runs the worker code in the
+page, so the editor still works but may freeze. Check: console in `./app.sh devel start` and
+`./app.sh devel preview`, Network tab `editor.worker-….js` with status 200.
+The user checked and reported "all ok".
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Monaco 0.58 recorded as checked in the browser; remaining open checks listed |
+
+### Versioning
+
+No version change (v1.2.1, not yet released; documentation only).
+
+### Content Record
+
+- No code change; lint, tests and build not affected (last run: lint OK; typecheck OK; 381 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of Monaco 0.58 (v1.2.1)
+
+- the user confirmed in dev and production builds that the editor
+  worker loads without warnings
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
