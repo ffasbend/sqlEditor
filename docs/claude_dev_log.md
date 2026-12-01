@@ -2417,3 +2417,39 @@ DOCS: record the browser check of Monaco 0.58 (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of v1.1.2 / v1.2.0 features
+
+### Context
+
+The user confirmed that the remaining items listed as not checked in a browser all work: the
+parameter dialog (incl. keyboard on a phone), the name note, the v1.1.2 component refactoring
+(DataTable, HelpDrawer, composables).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Open browser checks replaced by the confirmed list |
+
+### Versioning
+
+No version change (v1.2.1, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 381 tests, OK; build OK).
+- The older note "The new Access conversions were not yet tried in a real browser" (v1.1.0) stays:
+  it was not part of this check.
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the v1.1.2 and v1.2.0 features (v1.2.1)
+
+- the user confirmed the parameter dialog, the name note and the
+  refactored components work in the browser
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
