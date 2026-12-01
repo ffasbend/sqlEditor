@@ -220,7 +220,12 @@ Classes in [src/classes/](../src/classes/):
   with `import.meta.glob` (each exam its own lazily loaded chunk), public on purpose (old exams only). Name from a
   first line `-- Exam: …`, else the file name. Order: by file name, newest first; naming convention
   `YYYY-MM-description.sql` with a test that flags files not following it. Every exam file is loaded in the tests
-  with foreign keys enforced (old MySQL/Access scripts may need small fixes). The exam files are not in the project yet.
+  with foreign keys enforced (old MySQL/Access scripts may need small fixes). First exam file:
+  [2025-sept-hotel.sql](../src/databases/exams/2025-sept-hotel.sql) (hotel: Chambres, Clients, Réservations,
+  Paiements; loads with foreign keys enforced, checked 2026-12-01); not used by the app yet. Open: its name
+  uses a month name, not `YYYY-MM` — kept for now by the user; month names sort alphabetically (feb before
+  jan), so the naming rule and the sort order must be settled when the feature is built. Its column `Étage`
+  only matches with the capital É (SQLite ignores case only for plain ASCII letters).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the

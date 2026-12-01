@@ -4107,3 +4107,56 @@ DOCS: record the v1.3.2 release and green CI (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## First exam database: 2025-sept-hotel.sql
+
+### Context
+
+The user exported an old exam database from MS Access (`hotel_custom.sql`, made by `access2sql.py`) and asked
+whether it is fine and can be used for the planned "Exams…" feature; then added a `-- Exam:` first line,
+renamed it to `2025-sept-hotel.sql` and asked to move it into the agreed folder.
+
+### Analysis
+
+Loaded in sql.js with foreign keys enforced (scratchpad script): loads OK, `PRAGMA foreign_key_check` empty;
+10 rooms, 20 clients, 10 reservations, 9 payments; no double bookings, no payment after departure;
+reservations 1–5 fully paid, 6 partly, 7–10 unpaid. The `PRAGMA journal_mode=WAL` and `foreign_keys=ON`
+lines and the generator comments are harmless and stay. `Étage` only matches with a capital É.
+
+### Justification
+
+The file is only moved, not wired into the app: the "Exams…" feature is not built yet. The name keeps the
+month name at the user's request; the conflict with the planned `YYYY-MM` rule is recorded as open.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/databases/exams/2025-sept-hotel.sql` | New: first exam database (moved from the project root) |
+| `docs/app_state.md` | Exam file recorded; naming and `Étage` noted as open |
+
+### Versioning
+
+No version change (v1.3.2; the file is not used by the app).
+
+### Content Record
+
+- Comment lines are skipped by SQLite; only the first line `-- Exam: …` will be read. The PRAGMAs run but
+  change nothing; a future `PRAGMA foreign_keys=OFF` would turn off reference checks, so the exam tests
+  should check that foreign keys are still on after loading.
+- The `-- Source:` line (local folder name) will be public.
+- Month names in file names sort alphabetically (2026-feb before 2026-jan); `2025-09-hotel.sql` was
+  recommended, the user keeps `2025-sept-hotel.sql` for now.
+- No code change; lint, type check, tests and build not run (last run: lint OK; typecheck OK; 464 tests, OK;
+  build OK). `docs/app_state.md` updated; `changelog.md` unchanged (nothing for users yet).
+
+### VCS
+
+```
+CHORE: add the first exam database, 2025-sept-hotel.sql (v1.3.2)
+
+- old exam (hotel) exported from MS Access, for the planned "Exams…"
+  overlay; loads with foreign keys enforced, not used by the app yet
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
