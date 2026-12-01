@@ -178,7 +178,6 @@ Classes in [src/classes/](../src/classes/):
   last answers offered for the same query only, name note,
   live updates switched off/on).
 - Not covered: rendering of the Vue components (no component mounting tests).
-- The new Access conversions were not yet tried in a real browser.
 
 ## Work in progress
 
@@ -216,7 +215,8 @@ Classes in [src/classes/](../src/classes/):
   wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`; the
   select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). Confirmed by the
   user on 2026-12-01: desktop select box complete, no zoom on the iPhone after choosing a database.
-- Checked by the user in the browser on 2026-12-01: foreign keys (refused INSERT with a missing reference and
+- Checked by the user in the browser on 2026-12-01: the MS Access conversions of v1.1.0 (date literals, LIKE
+  wildcards, date arithmetic), foreign keys (refused INSERT with a missing reference and
   DELETE of a referenced row, with the explanation; duplicate key message),
   the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server

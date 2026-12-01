@@ -3119,3 +3119,36 @@ DOCS: record the browser check of the foreign keys (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the MS Access conversions
+
+### Context
+
+The user confirmed that the MS Access conversions of v1.1.0 (date literals, LIKE wildcards, date
+arithmetic) work in the browser.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | "not yet tried in a real browser" note removed (Tests); recorded as checked |
+
+### Versioning
+
+No version change (v1.3.0, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 429 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the MS Access conversions (v1.3.0)
+
+- the user confirmed the date literals, LIKE wildcards and date
+  arithmetic of v1.1.0 in the browser
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
