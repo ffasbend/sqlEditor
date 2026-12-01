@@ -78,7 +78,7 @@ Classes in [src/classes/](../src/classes/):
   dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer** ([HelpDrawer.vue](../src/components/HelpDrawer.vue)): usage notes, GitHub link, version.
-- **Parameter dialog** ([ParameterDialog.vue](../src/components/ParameterDialog.vue)): opened by **Run SQL** for a
+- **Parameter dialog** ([ParameterDialog.vue](../src/components/ParameterDialog.vue), the browser's `<dialog>`): opened by **Run SQL** for a
   parameter query; one field per parameter, the cursor in the first field (text selected, so a remembered
   value is replaced by typing), invalid dates shown under the field, Run query / Cancel (Esc);
   keyboard Enter = next field, "go" on the last. PC: centred; below 1120 px (tablet, mobile): at the top of
@@ -166,7 +166,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 459 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 462 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -182,7 +182,8 @@ Classes in [src/classes/](../src/classes/):
   live updates switched off/on).
 - Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, PrimeVue via
   [src/test/mountOptions.ts](../src/test/mountOptions.ts)): DataTable (columns, NULL, decimals, key styles),
-  ParameterDialog (fields, remembered values, invalid date under the field, Run query, Cancel, ×, Enter),
+  ParameterDialog (modal, named by its title, fields, remembered values, invalid date under the field, Run query,
+  Cancel, ×, Esc, Enter),
   SettingsDrawer (switches reflect and save the log levels, label as accessible name, line), v-tooltip
   (foreign key and live indicator hints on hover, empty value, Esc, `aria-describedby`, removal),
   SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
@@ -208,9 +209,11 @@ Classes in [src/classes/](../src/classes/):
   directive [tooltip.ts](../src/directives/tooltip.ts) (same `v-tooltip.top/.bottom` syntax; hover, focus, Esc,
   `aria-describedby`; [tooltip.test.ts](../src/components/tooltip.test.ts); checked by the user), Tabs → own
   `tablist` / `tab` / `tabpanel` markup in SqlExercise.vue (arrow keys, Home / End; same measured sizes and
-  colours, app font, the blue line under the active tab now visible). Still PrimeVue: Dialog (ParameterDialog),
-  Drawer (help, settings, mobile tables), Aura theme; next Dialog → Drawers, then remove primevue /
-  @primeuix/themes and the licence pins.
+  colours, app font, the blue line under the active tab now visible), Dialog → the browser's `<dialog>` with
+  `showModal()` in ParameterDialog.vue (native backdrop, Esc, focus kept inside, autofocus field focused on
+  opening; measured to match: 462 px / phones calc(100vw − 32px), 12 px corners, 20 px padding and title).
+  Still PrimeVue: Drawer (help, settings, mobile tables) and the Aura theme for it; next the Drawers, then
+  remove primevue / @primeuix/themes and the licence pins.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;

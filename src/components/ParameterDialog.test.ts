@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 // src/components/ParameterDialog.test.ts
-// Renders the parameter dialog (with PrimeVue's Dialog) and uses it like a student:
-// fields per parameter, remembered values, invalid dates under the field, Enter,
-// Run query and Cancel. (Focus after PrimeVue's open animation is not simulated:
-// test-utils replaces transitions; see parameterDialogFocus.test.ts.)
+// Renders the parameter dialog (the browser's <dialog>, PrimeVue's Dialog before
+// option C) and uses it like a student: fields per parameter, remembered values,
+// invalid dates under the field, Enter, Run query, Cancel, × and Esc.
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
@@ -101,6 +100,21 @@ describe('ParameterDialog', () => {
     expect(await answer).toBeNull()
   })
 
+  it('opens as a modal dialog named by its title', async () => {
+    await openDialog(['A'])
+    const dialog = document.querySelector('dialog') as HTMLDialogElement
+    expect(dialog.open).toBe(true)
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')
+    expect(title?.textContent).toBe('Enter parameter values')
+  })
+
+  it('Esc stops the query (the browser closes the dialog)', async () => {
+    const { answer } = await openDialog(['A'])
+    ;(document.querySelector('dialog') as HTMLDialogElement).close()
+    await flushPromises()
+    expect(await answer).toBeNull()
+  })
+
   it('Enter moves to the next field and runs the query from the last one', async () => {
     const { answer, field, type } = await openDialog(['A', 'B'])
     expect(field(0).getAttribute('enterkeyhint')).toBe('next')
@@ -118,7 +132,7 @@ describe('ParameterDialog', () => {
     expect(await answer).toEqual({ A: '1', B: '2' })
   })
 
-  it('marks the first field autofocus (PrimeVue focuses it after its open animation)', async () => {
+  it('marks the first field autofocus (the browser focuses it when the dialog opens)', async () => {
     const { field } = await openDialog(['A', 'B'])
     expect(field(0).hasAttribute('autofocus')).toBe(true)
     expect(field(1).hasAttribute('autofocus')).toBe(false)

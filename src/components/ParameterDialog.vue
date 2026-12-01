@@ -1,15 +1,23 @@
 <!-- src/components/ParameterDialog.vue -->
 <template>
-  <Dialog
-    v-model:visible="visible"
-    modal
-    header="Enter parameter values"
-    :position="position"
-    :draggable="false"
-    :style="{ width: '460px', maxWidth: 'calc(100vw - 32px)' }"
+  <!-- The browser's own modal dialog (showModal): backdrop, Esc, focus kept inside, and
+       the field marked autofocus gets the cursor when it opens -->
+  <dialog
+    ref="dialogEl"
     class="parameter-dialog"
+    :class="{ 'parameter-dialog--top': position === 'top' }"
+    aria-labelledby="parameter-dialog-title"
+    @close="finish(null)"
   >
-    <form novalidate @submit.prevent="submit">
+    <div class="parameter-dialog__header">
+      <h2 id="parameter-dialog-title" class="parameter-dialog__title">Enter parameter values</h2>
+      <button type="button" class="parameter-dialog__close" aria-label="Close" @click="finish(null)">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <form class="parameter-dialog__body" novalidate @submit.prevent="submit">
       <p class="parameter-dialog__intro">
         This query asks for {{ names.length }} {{ names.length === 1 ? 'value' : 'values' }}.
       </p>
@@ -35,11 +43,11 @@
         </div>
       </div>
       <div class="parameter-dialog__actions">
-        <button type="button" class="parameter-dialog__cancel" @click="visible = false">Cancel</button>
+        <button type="button" class="parameter-dialog__cancel" @click="finish(null)">Cancel</button>
         <button type="submit" class="cta-btn parameter-dialog__run">Run query</button>
       </div>
     </form>
-  </Dialog>
+  </dialog>
 </template>
 
 <script setup lang="ts">
@@ -51,17 +59,17 @@
 // - below the PC layout (< 1120 px: tablets and phones) it sits at the top of the
 //   screen, so the on-screen keyboard does not cover it; the keyboard's Enter key is
 //   "next" on each field and "go" on the last one, which runs the query
-// - the cursor starts in the first field: it is marked `autofocus`, which PrimeVue's
-//   Dialog focuses when its open animation ends (without it, PrimeVue focuses its ×
-//   button then, even if a field was focused before)
-import { nextTick, ref, watch } from 'vue';
-import Dialog from 'primevue/dialog';
+// - the cursor starts in the first field: it is marked `autofocus`, which the browser's
+//   <dialog> focuses when it opens (replaced PrimeVue's Dialog, option C)
+// - Cancel, the × button and Esc (the browser closes the dialog) cancel the query
+import { nextTick, ref } from 'vue';
 import { parameterErrors, type ParameterInputs } from '../utils/accessSql';
 
 /** Widest screen that uses the tablet / mobile layout (see style.css). */
 const MOBILE_QUERY = '(max-width: 1119px)';
 
-const visible = ref(false);
+/** The <dialog> element. */
+const dialogEl = ref<HTMLDialogElement | null>(null);
 const position = ref<'center' | 'top'>('center');
 const names = ref<string[]>([]);
 const inputs = ref<ParameterInputs>({});
@@ -82,29 +90,27 @@ const open = (parameterNames: string[], previous: ParameterInputs): Promise<Para
   inputs.value = Object.fromEntries(parameterNames.map((name) => [name, previous[name] ?? '']));
   errors.value = {};
   position.value = window.matchMedia?.(MOBILE_QUERY).matches ? 'top' : 'center';
-  visible.value = true;
+  // after the fields are rendered, so the browser finds the autofocus field
+  void nextTick(() => {
+    if (dialogEl.value && !dialogEl.value.open) dialogEl.value.showModal();
+  });
   return new Promise((resolve) => {
     resolveOpen = resolve;
   });
 };
 
 /**
- * Ends the current open() call (once) and closes the dialog.
+ * Ends the current open() call (once) and closes the dialog. Also the handler of the
+ * dialog's close event, so Esc (the browser closes the dialog) cancels the query; after
+ * Run query the answer is already given and the call does nothing more.
  * @param answers - The answers, or null if cancelled.
  */
 const finish = (answers: ParameterInputs | null) => {
   const resolve = resolveOpen;
   resolveOpen = null;
-  visible.value = false;
+  if (dialogEl.value?.open) dialogEl.value.close();
   resolve?.(answers);
 };
-
-// Closed without Run query (Cancel, Esc, the × button): the query is cancelled. Reacts to
-// the visible state, which changes at once, not to PrimeVue's hide event, which comes
-// from its closing animation. After Run query, finish() has already answered: no-op.
-watch(visible, (isVisible) => {
-  if (!isVisible) finish(null);
-});
 
 /**
  * Focuses a field (its text is then selected by selectText).

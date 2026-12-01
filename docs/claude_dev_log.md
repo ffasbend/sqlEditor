@@ -3851,3 +3851,59 @@ REFACTOR: own output tabs instead of PrimeVue's Tabs (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C step 4: parameter dialog as native <dialog> (v1.3.2)
+
+### Context
+
+The user chose the Dialog as the simpler of the two
+remaining PrimeVue pieces (one place, 7 component tests, native `<dialog>` covers backdrop, Esc, focus).
+
+### Analysis
+
+- Before (headless Chrome): PrimeVue dialog 462 px (phones 358 at 16/16), 12 px radius, white, xl shadow,
+  `#334155` text, header padding 20 px, title 20 px / 600, × 42 × 58 px, content padding 0 20 20, backdrop
+  black 40 %; first field focused.
+- `ParameterDialog.vue`: `<dialog>` with `showModal()` after the fields are rendered (the browser focuses the
+  `autofocus` field), `aria-labelledby` title, own header with × (`aria-label="Close"`), `@close` → `finish(null)`
+  (Esc: the browser closes it); `finish` closes the dialog and answers once. `visible` / `watch` removed.
+- CSS for the dialog, backdrop, header, title, ×, body and a short open animation (`style.css`).
+- Headless check found the dialog in the top-left corner: the global `* { margin: 0 }` rule overrode the
+  browser's `margin: auto` centring → `margin: auto` / top variant `16px auto auto`; source check added.
+- After: PC x = 409 as before and centred vertically; phones 16/16, 358 px as before; 18 px lower because the
+  × is 40 × 40; first field focused. Real keys in Chrome: Esc closes and shows "Query cancelled.", typing 50 +
+  Enter runs the query (4 rows).
+- Tests: 2 new (modal named by its title, Esc via the dialog's close), 1 source check (centring); the 7
+  behaviour tests unchanged and green; focus test header updated.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ParameterDialog.vue` | Native `<dialog>`; PrimeVue Dialog removed |
+| `src/style.css` | Dialog styles |
+| `src/components/ParameterDialog.test.ts`, `parameterDialogFocus.test.ts` | New tests, comments |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Option C progress, UI, tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 462 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: dialog look and position (PC centred, phone top), Esc, ×, Cancel, Enter.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: parameter dialog as the browser's <dialog> (v1.3.2)
+
+- replaces PrimeVue's Dialog: native backdrop, Esc and focus; the
+  autofocus field gets the cursor when it opens; same look as before
+- fourth step of replacing PrimeVue
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
