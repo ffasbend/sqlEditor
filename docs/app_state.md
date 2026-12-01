@@ -24,7 +24,8 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   The message below the editor is coloured: errors red, warnings (empty query, cancelled) orange,
   "row(s) affected" green.
 - **Table info / table browser**: structure of all tables (primary keys bold and
-  underlined, foreign keys red italic with a tooltip to the target table/column) and
+  underlined, foreign keys red italic with a tooltip to the target table/column; without a named
+  column the primary key of the target table) and
   the records of all tables.
 - **MS Access compatibility** ([src/utils/accessSql.js](../src/utils/accessSql.js)):
   `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
@@ -60,7 +61,7 @@ an in-memory SQLite DB on selection; no migrations:
 
 Classes in [src/classes/](../src/classes/):
 
-- `CurrentDB`: the selected database and its schema (tables, columns, keys); names are quoted with `quoteIdentifier`, so any table name works, also empty tables.
+- `CurrentDB`: the selected database and its schema (tables, columns, keys); names are quoted with `quoteIdentifier`, so any table name works, also empty tables; typed with the sql.js types (`Database`, `SqlValue`).
 - `Table`: one table with its columns and foreign keys.
 - `TableColumn`: one column (name, type, primary key flag).
 - `ForeignKey`: a foreign key from a column to a target table/column.
@@ -93,10 +94,11 @@ Classes in [src/classes/](../src/classes/):
 - sql.js is loaded once per page; selecting a database closes the previous one
   ([database.js](../src/utils/database.js)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
-  (see README); `devel test` and deploy run lint + tests + build. Plain npm: `npm install`, `npm run dev`,
-  `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)).
+  (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
+  `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
+  `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict; `.js` not checked yet).
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
-- CI: GitHub Actions (Node 26) runs lint + tests + build on push to `main` / pull requests (no deploy).
+- CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
   commit + push `gh-pages` from the `dist/` worktree). Tags and CI do not deploy.
 
@@ -131,12 +133,14 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); 337 tests, OK (Vitest 4.1.12, Vite 8.4.0,
-  Node 26.13.1); build OK. No type check (no `tsconfig.json`). Nothing skipped.
+- Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict; `.js` files not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
-  sample database, tables with quotes in their names and empty tables.
+  sample database, tables with quotes in their names, empty tables, a database without tables and
+  foreign keys without a target column.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.

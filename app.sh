@@ -107,10 +107,12 @@ ensure_dist_worktree() {
   ok "$DIST/ is now the $PAGES_BRANCH worktree"
 }
 
-# Runs the linter, the unit tests and a production build.
+# Runs the linter, the type check, the unit tests and a production build.
 run_tests_and_build() {
   info "Linting (ESLint)"
   npm run lint
+  info "Type check (vue-tsc)"
+  npm run typecheck
   info "Running unit tests"
   npm test
   info "Building"
@@ -190,12 +192,12 @@ devel_stop() {
   ok "Dev server stopped."
 }
 
-# devel test — runs the linter, the unit tests and a production build.
+# devel test — runs the linter, the type check, the unit tests and a production build.
 devel_test() {
   check_node
   ensure_deps
   run_tests_and_build
-  ok "Lint, tests and build OK"
+  ok "Lint, type check, tests and build OK"
 }
 
 # devel preview — builds and serves the production build locally.
@@ -341,7 +343,7 @@ Usage: ./app.sh <area> <command> [options]
   devel setup      New machine / fresh clone: npm ci, dist/ worktree, tests, build
   devel start      Start the dev server (installs dependencies if needed)
   devel stop       Stop the dev / preview server(s) of this project
-  devel test       Run the linter, unit tests and a production build
+  devel test       Run the linter, type check, unit tests and a production build
   devel preview    Build and serve the production build locally
 
   live status      Compare local version, GitHub and the live site

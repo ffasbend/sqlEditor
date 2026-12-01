@@ -1,3 +1,4 @@
+import type { SqlValue } from "sql.js";
 import { TableColumn } from "./TableColumn";
 
 /**
@@ -11,7 +12,7 @@ export class Table {
   columns: TableColumn[];
 
   /** Array of row values */
-  values: any[];
+  values: SqlValue[][];
 
   /**
    * Creates a new Table instance.
@@ -35,7 +36,7 @@ export class Table {
    * Sets the table's values (rows) in bulk.
    * @param values - An array of row values.
    */
-  addValues(values: any) {
+  addValues(values: SqlValue[][]) {
     this.values = values;
   }
 

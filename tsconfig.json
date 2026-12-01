@@ -1,0 +1,17 @@
+{
+  // Type check for the TypeScript sources (.ts and <script lang="ts"> in .vue), run with
+  // `npm run typecheck` (vue-tsc, no output files). Vite and Vitest still only strip
+  // the types; this file is used by the type check and the editor.
+  // Base: the official Vue config (strict mode, bundler module resolution, DOM types).
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    // .ts files import plain .js modules: allow them (types inferred from code/JSDoc),
+    // but do not report errors inside .js files until they are converted to TS.
+    "allowJs": true,
+    "checkJs": false,
+    // Vite client types (e.g. `?url` imports); the globals are in src/env.d.ts
+    "types": ["vite/client"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.js"],
+  "exclude": ["dist", "node_modules"]
+}

@@ -1,5 +1,5 @@
 # .github/workflows/ci.yml
-# Continuous integration: runs the linter, the unit tests and a production build on every push
+# Continuous integration: runs the linter, the type check, the unit tests and a production build on every push
 # to main and on pull requests. It does NOT deploy; deploying stays manual
 # (./app.sh live deploy).
 name: CI
@@ -27,6 +27,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
 
       - name: Unit tests
         run: npm test

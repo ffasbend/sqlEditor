@@ -1,3 +1,4 @@
+import type { SqlValue } from "sql.js";
 import { ForeignKey } from "./ForeignKey";
 
 /**
@@ -17,7 +18,7 @@ export class TableColumn {
   notnull: boolean;
 
   /** Default value of the column, if any */
-  dflt_value: any;
+  dflt_value: SqlValue;
 
   /** Whether this column is part of the primary key */
   pk: boolean;
@@ -40,7 +41,7 @@ export class TableColumn {
     name: string,
     type: string,
     notnull: boolean,
-    dflt_value: any,
+    dflt_value: SqlValue,
     pk: boolean,
     fk: ForeignKey | null = null
   ) {

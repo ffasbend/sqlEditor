@@ -69,3 +69,40 @@ describe('quoteIdentifier', () => {
     expect(quoteIdentifier('Say "hi"')).toBe('"Say ""hi"""')
   })
 })
+
+describe('CurrentDB foreign keys', async () => {
+  const SQL = await initSqlJs()
+
+  // Bug before v1.1.2 (found by the type check): `REFERENCES Client` without a column
+  // gave the referenced column NULL, so the tooltip showed "Client > null".
+  it('uses the primary key when a foreign key names no column', () => {
+    const db = new SQL.Database()
+    db.run(`
+      CREATE TABLE Client (NumClient INTEGER PRIMARY KEY, Nom TEXT);
+      CREATE TABLE Pair (a INTEGER, b INTEGER, PRIMARY KEY (b, a));
+      CREATE TABLE Compte (NumCompte INTEGER PRIMARY KEY, NumClient INTEGER,
+        FOREIGN KEY (NumClient) REFERENCES Client);
+      CREATE TABLE UsesPair (x INTEGER, y INTEGER, FOREIGN KEY (x, y) REFERENCES Pair);
+    `)
+    const current = new CurrentDB(db)
+    const fk = (table: string, column: string) =>
+      current.tables.find((t) => t.tableName === table)!.columns.find((c) => c.name === column)!.fk
+
+    expect(fk('Compte', 'NumClient')).toMatchObject({ referencedTable: 'Client', referencedColumn: 'NumClient' })
+    // composite key: all key columns in key order
+    expect(fk('UsesPair', 'x')!.referencedColumn).toBe('b, a')
+  })
+
+  it('shows Client > NumClient in the sample database "Compte Banque"', () => {
+    const sample = dbs.find(({ label }) => label.includes('Compte Banque'))!
+    const db = new SQL.Database()
+    db.run(sample.value)
+    const compte = new CurrentDB(db).tables.find((t) => t.tableName === 'Compte')!
+    const fk = compte.columns.find((c) => c.name === 'NumClient')!.fk!
+    expect(`${fk.referencedTable} > ${fk.referencedColumn}`).toBe('Client > NumClient')
+  })
+
+  it('loads a database without tables', () => {
+    expect(new CurrentDB(new SQL.Database()).tables).toEqual([])
+  })
+})

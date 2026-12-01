@@ -1543,3 +1543,75 @@ DOCS: require lint in the CLAUDE.md rules
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Type check, TypeScript step 1 (v1.1.2)
+
+### Context
+
+Step 1 of the TypeScript plan (option A, discussed earlier): add `tsconfig.json` and a type check
+(vue-tsc) to the scripts and CI, and fix what it finds in the existing `.ts` files. Strict mode,
+as recommended (the user did not choose otherwise).
+
+### Analysis
+
+- `tsconfig.json` extends `@vue/tsconfig/tsconfig.dom.json` (strict, bundler resolution);
+  `allowJs` without `checkJs`, because `.ts` files import `.js` modules (converted in step 2);
+  `types: ["vite/client"]`; `src/env.d.ts` declares `__APP_VERSION__`.
+- Checked with a deliberate error that `.ts` files are really checked.
+- First run: 1 error (value import of the type `LogLevel` in SettingsDrawer.vue). The classes used
+  `any` for everything from sql.js, so almost nothing was checked; with `@types/sql.js`
+  (`Database`, `SqlValue`) the check reported 18 errors in `CurrentDB.ts`: values not narrowed,
+  `this.db` possibly null, `getForeignKeys` declared as an array but used as a map.
+- Bugs found that way (tests first, failing before the fix):
+  - `FOREIGN KEY (NumClient) REFERENCES Client` (sample DB "Cours p. 131 … Compte Banque") has
+    `to` = NULL in `PRAGMA foreign_key_list` → tooltip "Client > null"; now the referenced table's
+    primary key (composite keys joined with ", ").
+  - A database without tables crashed `loadCurrentDatabase` (`resultTables[0]` undefined), e.g.
+    after dropping the last table with Run SQL.
+- Versions: vue-tsc 3.3.14, @vue/tsconfig 0.9.1, @types/sql.js 1.16.1, @types/node 26.6.11,
+  TypeScript 6.0.3 (from the ESLint step).
+
+### Justification
+
+Typing the sql.js boundary is what makes the check useful; without it the TS classes are `any`.
+`.js` files stay unchecked until step 2 converts them, so this step stays small.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `tsconfig.json`, `src/env.d.ts` | New: type check config, global `__APP_VERSION__` |
+| `package.json`, `package-lock.json` | `typecheck` script; devDependencies vue-tsc, @vue/tsconfig, @types/sql.js, @types/node |
+| `src/classes/CurrentDB.ts` | sql.js types; `database()`, `primaryKeyOf()`, `text()`; FK map typed; no tables / FK without column handled |
+| `src/classes/Table.ts`, `TableColumn.ts` | `SqlValue` instead of `any` |
+| `src/components/SettingsDrawer.vue` | `import { type LogLevel }` |
+| `src/classes/CurrentDB.test.ts` | Tests: FK without column (incl. composite and the sample DB), DB without tables |
+| `.github/workflows/ci.yml`, `app.sh` | Type check step |
+| `README.md`, `CLAUDE.md` | Type check documented; CLAUDE.md rules require it (no `any` / `@ts-ignore` / `!` shortcuts) |
+| `changelog.md` | v1.1.2 Fixed (2) and Changed entries |
+| `docs/app_state.md` | Features, data model, configuration, tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 340 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Two bugs found by the type check and fixed (FK tooltip "Client > null", crash without tables).
+- `.js` files are not type-checked yet (step 2: convert utils, step 3: components).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: add a strict type check (vue-tsc) and fix its findings (v1.1.2)
+
+- tsconfig.json (strict) and npm run typecheck, also in CI and
+  ./app.sh devel test; .js files are allowed but not checked yet
+- CurrentDB typed with the sql.js types; this found two bugs: a foreign
+  key without a target column showed "Client > null", and a database
+  without tables broke the table panels
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

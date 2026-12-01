@@ -11,11 +11,15 @@ All notable changes to this project will be documented in this file.
 - Messages below the editor are coloured again: errors red, warnings orange, "row(s) affected" green (was meant to be red)
 - Tables whose names contain quotes (e.g. `"O'Brien"`) are shown in the table panels instead of breaking them
 - Creating an empty table (`CREATE TABLE …`) no longer shows a JavaScript error, and the table panels show the new table
+- A foreign key without a target column (`REFERENCES Client`) shows the primary key in its tooltip
+  ("Client > NumClient" instead of "Client > null")
+- Dropping the last table no longer breaks the table panels
 
 ### Changed
 
 - Development: the code is checked with ESLint (`npm run lint`, also in CI and `./app.sh devel test`);
   development needs Node `^20.19`, `^22.13` or `>=24`
+- Development: TypeScript code is type-checked (`npm run typecheck`, strict; also in CI and `./app.sh devel test`)
 
 ### Removed
 

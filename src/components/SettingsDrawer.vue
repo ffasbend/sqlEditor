@@ -45,7 +45,7 @@ import Drawer from "primevue/drawer";
 import ToggleSwitch from "primevue/toggleswitch";
 import Divider from "primevue/divider";
 
-import { LOG_LEVEL_META, LogLevel } from "../classes/Logger";
+import { LOG_LEVEL_META, type LogLevel } from "../classes/Logger";
 import { logger } from "../utils/logger";
 
 const visible = ref(false);

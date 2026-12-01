@@ -1,3 +1,4 @@
+import type { Database, SqlValue } from "sql.js";
 import { Table } from "./Table";
 import { ForeignKey } from "./ForeignKey";
 import { TableColumn } from "./TableColumn";
@@ -17,7 +18,7 @@ export const quoteIdentifier = (name: string): string => `"${name.replace(/"/g, 
  */
 export class CurrentDB {
   /** Reference to the database connection/object returned by getDatabase() */
-  db: any;
+  db: Database | null;
 
   /** Array of Table objects representing all tables in the database */
   tables: Table[];
@@ -28,7 +29,7 @@ export class CurrentDB {
   /**
    * Creates a new CurrentDB instance and loads the database tables and columns.
    */
-  constructor(db: any = null) {
+  constructor(db: Database | null = null) {
     this.db = db;
     this.tables = []; // array of Table objects
     this.allTableAndColumnNames = new Set(); // create empty Set
@@ -57,24 +58,30 @@ export class CurrentDB {
   }
 
   /**
+   * Returns the database; only called while loading, when it is set.
+   * @returns The sql.js database.
+   * @throws {Error} If no database is set.
+   */
+  private database(): Database {
+    if (!this.db) throw new Error("CurrentDB: no database");
+    return this.db;
+  }
+
+  /**
    * Loads the current database, all tables, and their columns.
    * Populates the tables array and allTableAndColumnNames set.
    */
   loadCurrentDatabase() {
-    if (this.db) {
-      // Get list of all tables
-      const resultTables = this.db.exec(
-        "SELECT name FROM sqlite_master WHERE type='table';"
-      );
-
-      for (const tableNameArray of resultTables[0].values) {
-        // get table name
-        const tableName = tableNameArray[0];
-        // add tableName to allTableAndColumnNames set
-        this.allTableAndColumnNames.add(tableName.toLowerCase());
-        // Get definition
-        this.loadTable(tableName);
-      }
+    if (!this.db) return;
+    // Get list of all tables
+    const resultTables = this.db.exec(
+      "SELECT name FROM sqlite_master WHERE type='table';"
+    );
+    // sql.js returns no result set at all for a query without rows (no tables)
+    for (const [name] of resultTables[0]?.values ?? []) {
+      const tableName = text(name);
+      this.allTableAndColumnNames.add(tableName.toLowerCase());
+      this.loadTable(tableName);
     }
   }
 
@@ -83,96 +90,88 @@ export class CurrentDB {
    * @param tableName - Name of the table to load
    */
   loadTable(tableName: string) {
-    // Create new table
+    const db = this.database();
     const table = new Table(tableName);
 
-    // Get table column definitions
-    // Result format:
-    //   ['cid', 'name', 'type', 'notnull', 'dflt_value', 'pk']
-    // meaning:
-    //   cid = column id
-    //   name = column name
-    //   type = data type
-    //   notnull = 1 if NOT NULL constraint exists, 0 otherwise
-    //   dflt_value = default value
-    //   pk > 0 if part of primary key, 0 otherwise
-    //      The pk column indicates whether a column is part of the PRIMARY KEY.
-    //      For composite (multi-column) primary keys, pk is not just a boolean:
-    //      pk = 1 → first column in the primary key
-    //      pk = 2 → second column
-    //      pk = 3 → third column
-    const resultColumns = this.db.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`);
+    // Column definitions, one row per column: [cid, name, type, notnull, dflt_value, pk]
+    //   notnull = 1 if a NOT NULL constraint exists, 0 otherwise
+    //   pk > 0 if part of the primary key, 0 otherwise; for composite (multi-column)
+    //   primary keys it is the position in the key (1 = first column, 2 = second, …)
+    const resultColumns = db.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`);
 
-    // Get foreign key definitions as dictionary with
-    // Array of ForeignKey objects, keyed by current column name
+    // Foreign keys of this table, keyed by column name
     const foreignKeys = this.getForeignKeys(tableName);
 
-    // Add columns to table
-    for (const col of resultColumns[0].values) {
-      // col = [cid, name, type, notnull, dflt_value, pk]
+    for (const [cid, name, type, notnull, dfltValue, pk] of resultColumns[0]?.values ?? []) {
+      const columnName = text(name);
       const tableColumn = new TableColumn(
-        col[0],
-        col[1],
-        col[2],
-        col[3] === 1,
-        col[4],
-        col[5] > 0
+        Number(cid),
+        columnName,
+        text(type),
+        notnull === 1,
+        dfltValue,
+        Number(pk) > 0
       );
-
-      if (col[1] in foreignKeys) {
-        tableColumn.fk = foreignKeys[col[1]];
-      }
-
+      tableColumn.fk = foreignKeys[columnName] ?? null;
       table.addColumn(tableColumn);
-
-      this.allTableAndColumnNames.add(col[1].toLowerCase());
+      this.allTableAndColumnNames.add(columnName.toLowerCase());
     }
 
     // Load table rows
     // sql.js returns no result set at all (not an empty one) for an empty table
-    const resultData = this.db.exec(`SELECT * FROM ${quoteIdentifier(tableName)};`);
+    const resultData = db.exec(`SELECT * FROM ${quoteIdentifier(tableName)};`);
     table.addValues(resultData.length > 0 ? resultData[0].values : []);
 
     this.addTable(table);
-
   }
 
   /**
-   * Retrieves foreign keys for a table.
+   * Retrieves the foreign keys of a table.
    * @param tableName - Table to inspect
-   * @returns Array of ForeignKey objects, keyed by current column name
+   * @returns ForeignKey objects, keyed by the column name in this table
    */
-  getForeignKeys(tableName: string): ForeignKey[] {
-    const foreignKeys: ForeignKey[] = [];
+  getForeignKeys(tableName: string): Record<string, ForeignKey> {
+    const db = this.database();
+    const foreignKeys: Record<string, ForeignKey> = {};
 
-    // Get foreign keys for current table.
-    // Result format:
-    //   ['id', 'seq', 'table', 'from', 'to', 'on_update', 'on_delete', 'match']
-    // meaning:
-    //   id = foreign key id
-    //   seq = sequence number
-    //   table = referenced foreign table
-    //   from = column in current table
-    //   to = referenced column in foreign table
-    //   on_update = action on update
-    //   on_delete = action on delete
-    //   match = match type (can be ignored in SQLite)
-    const resultForeignKeys = this.db.exec(
+    // One row per foreign key column: [id, seq, table, from, to, on_update, on_delete, match]
+    //   table = referenced table, from = column in this table, to = referenced column
+    //   (NULL when the key names no column: `REFERENCES Client` → the primary key of Client)
+    const resultForeignKeys = db.exec(
       `PRAGMA foreign_key_list(${quoteIdentifier(tableName)})`
     );
-    if (resultForeignKeys.length > 0) {
-      for (const fk of resultForeignKeys[0].values) {
-        // fk = [id, seq, table, from, to, on_update, on_delete, match]
-        foreignKeys[fk[3]] = new ForeignKey(
-          fk[3], // currentColumn
-          fk[2], // referencedTable
-          fk[4], // referencedColumn
-          fk[5], // onUpdate
-          fk[6] // onDelete
-        );
-      }
+    for (const [, , refTable, from, to, onUpdate, onDelete] of resultForeignKeys[0]?.values ?? []) {
+      const referencedTable = text(refTable);
+      foreignKeys[text(from)] = new ForeignKey(
+        text(from),
+        referencedTable,
+        to === null ? this.primaryKeyOf(referencedTable) : text(to),
+        text(onUpdate),
+        text(onDelete)
+      );
     }
-
     return foreignKeys;
   }
+
+  /**
+   * Names the primary key column(s) of a table, in key order.
+   * @param tableName - The table.
+   * @returns The column name, several joined with ", ", or "" if there is none.
+   */
+  primaryKeyOf(tableName: string): string {
+    const result = this.database().exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`);
+    return (result[0]?.values ?? [])
+      .filter((col) => Number(col[5]) > 0)
+      .sort((a, b) => Number(a[5]) - Number(b[5]))
+      .map((col) => text(col[1]))
+      .join(", ");
+  }
 }
+
+/**
+ * Converts a value from a sql.js result to text (names, types and actions in
+ * PRAGMA results are always text; NULL becomes "").
+ * @param value - The value.
+ * @returns The text.
+ */
+const text = (value: SqlValue): string => (value === null ? "" : String(value));
