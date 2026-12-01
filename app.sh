@@ -121,6 +121,20 @@ run_tests_and_build() {
   [[ -f "$DIST/index.html" ]] || die "Build did not produce $DIST/index.html."
 }
 
+# Lists the commits of the local main branch that are not yet on the remote (newest
+# first) and prints how many there are; call after "git fetch". Returns the count in
+# the global UNPUSHED_COUNT.
+show_unpushed_commits() {
+  UNPUSHED_COUNT="$(git rev-list --count "$REMOTE/$MAIN_BRANCH..$MAIN_BRANCH")"
+  echo
+  if (( UNPUSHED_COUNT == 0 )); then
+    echo "No commits to push: $MAIN_BRANCH is the same as $REMOTE/$MAIN_BRANCH."
+    return 0
+  fi
+  echo "Commits not yet pushed to $REMOTE ($UNPUSHED_COUNT, newest first):"
+  git log --no-decorate --format='  %h %s' "$REMOTE/$MAIN_BRANCH..$MAIN_BRANCH"
+}
+
 # Asks a yes/no question; returns 0 for yes. Default is no.
 confirm() {
   local answer
@@ -294,6 +308,8 @@ live_deploy() {
     has_changes=0
   fi
 
+  show_unpushed_commits
+
   echo
   echo "About to:"
   echo "  1. tag $MAIN_BRANCH ($(git rev-parse --short HEAD)) as $tag (if not tagged yet)"
@@ -309,7 +325,9 @@ live_deploy() {
     ok "Dry run: nothing was tagged, committed or pushed."
     return 0
   fi
-  if (( ! assume_yes )) && ! confirm "Continue?"; then
+  local question="Deploy $tag?"
+  (( UNPUSHED_COUNT > 0 )) && question="Push these $UNPUSHED_COUNT commits and deploy $tag?"
+  if (( ! assume_yes )) && ! confirm "$question"; then
     die "Cancelled. Nothing was pushed."
   fi
 

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.1] - 2026-12-01
+
+### Changed
+
+- Development: `./app.sh live deploy` lists the commits not yet pushed and asks "Push these N commits and deploy vX.Y.Z?"
+
 ## [v1.3.0] - 2026-12-01
 
 ### Added

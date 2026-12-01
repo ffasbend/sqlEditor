@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.3.0** (source of truth: `package.json`)
+- Version: **1.3.1** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -114,7 +114,8 @@ Classes in [src/classes/](../src/classes/):
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict); all sources are TypeScript.
 - Requirements: Node `^22.13`, `^24` or `>=26` (`engines`; Vitest 5 excludes 20 and 25, ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
-- Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
+- Deployment: manual with `./app.sh live deploy` (tests, build, lists the commits not yet pushed and asks
+  "Push these N commits and deploy vX.Y.Z?" (`--yes` skips the question), tag, push `main`,
   commit + push `gh-pages` from the `dist/` worktree). Tags and CI do not deploy.
 
 ## Business rules
@@ -162,7 +163,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+- Last run 2026-12-01 (v1.3.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
   TypeScript 6.0.3, strict, all sources); 432 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
@@ -185,7 +186,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58, PrimeVue pinned, select box 1.0; never released) and v1.3.0 (foreign keys) are local until the next `./app.sh live deploy`.
+- Live site runs v1.3.0 (tag `v1.3.0`, deployed 2026-12-01; v1.2.1 was never released on its own). v1.3.1 (deploy
+  script lists unpushed commits) is local until the next `./app.sh live deploy`.
 - Decided 2026-12-01: PrimeVue stays on 4.5.x (`~4.5.5`, MIT) and `@primeuix/themes` on 2.0.x (`~2.0.3`).
   PrimeVue 5 / themes 3 use the commercial "PrimeUI License" (licence key, yearly renewal of the free
   Community License, possible licence notice in the app). [licenses.test.ts](../src/licenses.test.ts) fails if a

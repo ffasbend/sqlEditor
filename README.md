@@ -58,7 +58,7 @@ Use the helper script from the project root (`./app.sh help` lists all commands)
 | `./app.sh devel test` | Linter (ESLint), type check (vue-tsc), unit tests (Vitest) and a production build |
 | `./app.sh devel preview` | Build and serve the production build locally |
 | `./app.sh live status` | Local version vs GitHub vs the live site |
-| `./app.sh live deploy` | Test, build, tag `v<version>`, push `main` + tag, deploy to GitHub Pages (`--dry-run`, `--yes`) |
+| `./app.sh live deploy` | Test, build, list the commits not yet pushed, ask, then tag `v<version>`, push `main` + tag, deploy to GitHub Pages (`--dry-run`, `--yes`) |
 
 Requirements: Node `^22.13`, `^24` or `>=26` (recommended: Node 26, the Active LTS), git `>= 2.48` (Sourcetree: use System Git).
 

@@ -3282,3 +3282,50 @@ DOCS: note the postponed steps before the v1.3.0 deploy (v1.3.0)
   the mobile layout are listed in app_state.md for a later session
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+## Deploy script lists unpushed commits (v1.3.1)
+
+### Context
+
+The user asked that `./app.sh live deploy` shows the commits not yet pushed to the server and asks for
+confirmation. Meanwhile the user had deployed v1.3.0 (tag at 205ed16, gh-pages "Deploy build v1.3.0"), so
+this change is v1.3.1.
+
+### Analysis
+
+- `live_deploy` already asked "Continue?" (skipped with `--yes`) but did not show what would be pushed.
+- New `show_unpushed_commits`: after the fetch and the build, lists `origin/main..main` newest first
+  (`%h %s`) with the count, or says there is nothing to push; sets `UNPUSHED_COUNT`.
+- The question names the count: "Push these N commits and deploy vX.Y.Z?" ("Deploy vX.Y.Z?" when there is
+  nothing to push); `--dry-run` shows the list too, `--yes` still skips the question.
+- The dry run refuses uncommitted changes, so it is shown after this commit.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `app.sh` | `show_unpushed_commits`; question with the count |
+| `README.md` | Deploy command description |
+| `package.json`, `package-lock.json` | Version bump |
+| `changelog.md` | v1.3.1 section |
+| `docs/app_state.md` | Version, deployment, live site line |
+
+### Versioning
+
+1.3.0 → 1.3.1
+
+### Content Record
+
+- `bash -n app.sh` OK; lint OK; typecheck OK; 432 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: list unpushed commits before deploying (v1.3.1)
+
+- ./app.sh live deploy shows the commits not yet on origin/main (also
+  with --dry-run) and asks "Push these N commits and deploy vX.Y.Z?"
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
