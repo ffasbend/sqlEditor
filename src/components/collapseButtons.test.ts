@@ -40,6 +40,16 @@ describe('collapse buttons of the side columns', () => {
     expect(exercise).not.toMatch(/<a\s+@click/)
   })
 
+  // Bug in 30b75af: `.shrink-btn { display: inline-block }` came after
+  // `.pc-view { display: none }` (same specificity), so the buttons showed on phones
+  // and, placed 12 px outside the editor area, made the page wider than the screen.
+  it('leaves display to .pc-view, so the buttons stay hidden on phones and tablets', () => {
+    // every rule whose selector is exactly ".shrink-btn" (after a rule or a comment)
+    const rules = [...styles.matchAll(/(?<=(?:\}|\*\/) )\.shrink-btn \{([^}]*)\}/g)].map((m) => m[1])
+    expect(rules).toHaveLength(3)
+    for (const body of rules) expect(body).not.toMatch(/(?:^|;|\{|\s)display\s*:/)
+  })
+
   it('shows a focus ring for keyboard users', () => {
     expect(styles).toMatch(/\.shrink-btn:focus-visible \{[^}]*outline: 2px solid/)
   })

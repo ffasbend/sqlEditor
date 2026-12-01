@@ -2945,3 +2945,51 @@ FIX: make the side column collapse buttons keyboard accessible (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Fix: collapse buttons shown on phones (v1.3.0)
+
+### Context
+
+The user reported that on phones the collapse buttons are visible and there is extra space at the sides.
+
+### Analysis
+
+- Bug from 30b75af: the new `.shrink-btn { …; display: inline-block }` comes after `.pc-view { display:
+  none }` in `style.css` with the same specificity, so it showed the buttons below 1120 px again. The old
+  `<a>` got `display` from the element rule `a { … }`, which loses against a class.
+- The buttons are placed 12 px outside the editor area (`left: -12px`, `left: calc(100% - 12px)`), which
+  made the page wider than a phone screen: most likely the extra space at the sides.
+- Fix: no `display` in `.shrink-btn` (absolute positioning makes the button a block anyway; on PC
+  `.pc-view` sets `display: block !important`). Test in `collapseButtons.test.ts`: none of the three
+  `.shrink-btn` rules sets `display` (the first pattern overlapped matches and missed the rule; fixed with a
+  lookbehind; a comment mentioning "display" needed the check to look for `display:`). Fails without the fix.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/style.css` | `display` removed from `.shrink-btn`, comment why |
+| `src/components/collapseButtons.test.ts` | New check |
+| `docs/app_state.md` | Tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released; the bug was never released, no changelog entry).
+
+### Content Record
+
+- Lint OK; typecheck OK; 427 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a check on a phone: no collapse buttons, no extra space / sideways scrolling; PC unchanged.
+- `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: hide the collapse buttons on phones again (v1.3.0)
+
+- a display rule on .shrink-btn (30b75af) overrode .pc-view, so the
+  buttons showed on phones and, placed outside the editor area, made
+  the page wider than the screen
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

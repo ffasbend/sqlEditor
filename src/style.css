@@ -283,13 +283,15 @@ header {
     position: absolute;
     background-color: var(--primary-background);
     z-index: 1;
-    /* a <button> (keyboard and screen readers); same box as the <a> it replaced */
+    /* a <button> (keyboard and screen readers); same box as the <a> it replaced.
+       No `display` here: .pc-view hides the buttons below 1120 px, and a rule of the
+       same specificity further down would show them again on phones (absolute
+       positioning makes the button a block anyway). */
     margin: 0;
     font-family: inherit;
     font-size: 14px;
     line-height: normal;
-    color: var(--secondary-border-color);
-    display: inline-block
+    color: var(--secondary-border-color)
 }
 
 /* visible only when reached with the keyboard */
