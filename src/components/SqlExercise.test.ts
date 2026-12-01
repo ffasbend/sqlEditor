@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
-import { withPrimeVue } from '../test/mountOptions'
+import { withAppGlobals } from '../test/mountOptions'
 
 // The editor: a textarea that emits what SqlEditor.vue emits.
 // (__esModule: Vue's async component loader takes `default` only from a marked module)
@@ -63,7 +63,7 @@ afterEach(() => {
 
 /** Mounts the page and waits for the async editor and the empty database. */
 const mountPage = async () => {
-  wrapper = mount(SqlExercise, { attachTo: document.body, global: withPrimeVue })
+  wrapper = mount(SqlExercise, { attachTo: document.body, global: withAppGlobals })
   await flushPromises()
   await new Promise((r) => setTimeout(r, 50))
   await flushPromises()

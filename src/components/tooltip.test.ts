@@ -9,7 +9,7 @@ import DataTable from './DataTable.vue'
 import LiveIndicator from './LiveIndicator.vue'
 import { TableColumn } from '../classes/TableColumn'
 import { ForeignKey } from '../classes/ForeignKey'
-import { withPrimeVue } from '../test/mountOptions'
+import { withAppGlobals } from '../test/mountOptions'
 
 let wrapper: VueWrapper | undefined
 
@@ -34,7 +34,7 @@ const mountTable = () => {
     new TableColumn(0, 'NumCommande', 'INT', true, null, true),
     new TableColumn(1, 'NumClient', 'INT', false, null, false, fk),
   ]
-  wrapper = mount(DataTable, { props: { columns, rows: [] }, attachTo: document.body, global: withPrimeVue })
+  wrapper = mount(DataTable, { props: { columns, rows: [] }, attachTo: document.body, global: withAppGlobals })
   return wrapper.findAll('th span').map((s) => s.element as HTMLElement)
 }
 
@@ -61,7 +61,7 @@ describe('v-tooltip', () => {
     wrapper = mount(LiveIndicator, {
       props: { isAutoDisabled: false, isUserDisabled: false },
       attachTo: document.body,
-      global: withPrimeVue,
+      global: withAppGlobals,
     })
     const indicator = wrapper.element as HTMLElement
     indicator.dispatchEvent(new MouseEvent('mouseenter'))
@@ -97,7 +97,7 @@ describe('v-tooltip', () => {
     wrapper = mount(DataTable, {
       props: { columns: [new TableColumn(1, 'NumClient', 'INT', false, null, false, fk)], rows: [] },
       attachTo: dialog,
-      global: withPrimeVue,
+      global: withAppGlobals,
     })
     ;(wrapper.find('th span').element as HTMLElement).dispatchEvent(new MouseEvent('mouseenter'))
     await settle()

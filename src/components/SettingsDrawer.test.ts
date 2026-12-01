@@ -7,7 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import SettingsDrawer from './SettingsDrawer.vue'
 import { logger } from '../utils/logger'
-import { withPrimeVue } from '../test/mountOptions'
+import { withAppGlobals } from '../test/mountOptions'
 
 let wrapper: VueWrapper | undefined
 
@@ -20,7 +20,7 @@ afterEach(() => {
 
 /** Mounts the drawer, opens it and returns its switches in display order. */
 const openDrawer = async () => {
-  wrapper = mount(SettingsDrawer, { attachTo: document.body, global: withPrimeVue })
+  wrapper = mount(SettingsDrawer, { attachTo: document.body, global: withAppGlobals })
   ;(wrapper.vm as unknown as { open: () => void }).open()
   await flushPromises()
   return [...document.querySelectorAll<HTMLInputElement>('input[role="switch"]')]

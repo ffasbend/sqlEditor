@@ -7,7 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ParameterDialog from './ParameterDialog.vue'
-import { withPrimeVue } from '../test/mountOptions'
+import { withAppGlobals } from '../test/mountOptions'
 import type { ParameterInputs } from '../utils/accessSql'
 
 type Dialog = { open: (names: string[], previous: ParameterInputs) => Promise<ParameterInputs | null> }
@@ -26,7 +26,7 @@ afterEach(() => {
  * @returns The answer promise and helpers to reach the rendered dialog.
  */
 const openDialog = async (names: string[], previous: ParameterInputs = {}) => {
-  wrapper = mount(ParameterDialog, { attachTo: document.body, global: withPrimeVue })
+  wrapper = mount(ParameterDialog, { attachTo: document.body, global: withAppGlobals })
   const answer = (wrapper.vm as unknown as Dialog).open(names, previous)
   await nextTick()
   await flushPromises()

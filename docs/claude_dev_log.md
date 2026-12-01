@@ -3972,3 +3972,58 @@ REFACTOR: own AppDrawer instead of PrimeVue's Drawer (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C done: PrimeVue removed (v1.3.2)
+
+### Context
+
+The user confirmed the drawers in the browser and asked to remove PrimeVue.
+
+### Analysis
+
+- No PrimeVue variable (`--p-…`) or class (`.p-…`) is used in `src/` any more.
+- Before/after proof: six views captured with headless Chrome (PC page with results, help drawer, settings
+  drawer, parameter dialog; phone page, table structure drawer). Two runs on the same build gave identical PNG
+  files (deterministic), so the comparison is by file hash.
+- Removed: the PrimeVue plugin and Aura theme in `main.ts`; `primevue` and `@primeuix/themes`; the PrimeVue pins
+  test in `licenses.test.ts` (the open-source check stays and would catch PrimeVue 5). The test mount options keep
+  only the tooltip directive (`withPrimeVue` → `withAppGlobals` in 5 test files).
+- After: all six views pixel-identical; main JavaScript 673 → 372 kB (178 → 120 kB gzipped); 464 tests (two
+  fewer licence checks, no pins test); `npm audit` 0.
+- Docs: CLAUDE.md overview and test rule, README licences, app_state (decision record replaced by a summary of
+  the replacement, tests, sizes, planned exams overlay), changelog (Changed: smaller first download; Removed).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/main.ts` | No PrimeVue plugin / theme |
+| `src/test/mountOptions.ts` + 5 test files | `withAppGlobals` (tooltip directive only) |
+| `src/licenses.test.ts` | Pins test removed, header updated |
+| `package.json`, `package-lock.json` | `primevue`, `@primeuix/themes` removed |
+| `CLAUDE.md`, `README.md` | PrimeVue mentions |
+| `changelog.md` | v1.3.2 Changed and Removed entries |
+| `docs/app_state.md` | Summary of option C, tests, sizes |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 464 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Six views pixel-identical before / after; first download 178 → 120 kB gzipped.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: remove PrimeVue and its theme (v1.3.2)
+
+- every PrimeVue piece was already replaced by own components or the
+  browser's own elements; the plugin setup and both packages go
+- six views are pixel-identical before and after; the first download
+  shrinks from 178 to 120 kB gzipped
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

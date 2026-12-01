@@ -168,11 +168,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 467 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 464 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
@@ -182,8 +182,8 @@ Classes in [src/classes/](../src/classes/):
   blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
   last answers offered for the same query only, name note,
   live updates switched off/on).
-- Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, PrimeVue via
-  [src/test/mountOptions.ts](../src/test/mountOptions.ts)): DataTable (columns, NULL, decimals, key styles),
+- Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, the app's
+  globals (v-tooltip) via [src/test/mountOptions.ts](../src/test/mountOptions.ts)): DataTable (columns, NULL, decimals, key styles),
   ParameterDialog (modal, named by its title, fields, remembered values, invalid date under the field, Run query,
   Cancel, ×, Esc, Enter),
   SettingsDrawer (switches reflect and save the log levels, label as accessible name, line), v-tooltip
@@ -191,7 +191,7 @@ Classes in [src/classes/](../src/classes/):
   SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
   affected rows, explained errors, choosing a database in the select box, output tabs with mouse and arrow
   keys, the three drawers (open, close with × / Esc / backdrop, name, ☰ button)).
-- Not covered by rendering: CSS / layout (headless Chrome checks), PrimeVue's open/close animations (test-utils
+- Not covered by rendering: CSS / layout (headless Chrome checks), the browser's real keys and focus for `<dialog>` (test-utils
   replaces transitions; Esc and the focus after opening are checked in the browser and by source checks).
 
 ## Work in progress
@@ -201,30 +201,20 @@ Classes in [src/classes/](../src/classes/):
 ## Open decisions and known issues
 
 - Live site runs v1.3.1 (tag `v1.3.1` at ae0d4fa, deployed 2026-12-01). v1.2.1 was never released on its own.
-- Decided 2026-12-01: PrimeVue stays on 4.5.x (`~4.5.5`, MIT) and `@primeuix/themes` on 2.0.x (`~2.0.3`).
-  PrimeVue 5 / themes 3 use the commercial "PrimeUI License" (licence key, yearly renewal of the free
-  Community License, possible licence notice in the app). [licenses.test.ts](../src/licenses.test.ts) fails if a
-  direct dependency is not open source or the pins change. PrimeVue 4.5.5 gets no further updates.
-- Option C (replace PrimeVue), in progress, one component at a time with tests and a browser check each:
-  done (v1.3.2): Divider → `<hr>`, ToggleSwitch → native checkbox `role="switch"` with `<label>` (settings drawer,
-  [SettingsDrawer.test.ts](../src/components/SettingsDrawer.test.ts); checked by the user), Tooltip → own
-  directive [tooltip.ts](../src/directives/tooltip.ts) (same `v-tooltip.top/.bottom` syntax; hover, focus, Esc,
-  `aria-describedby`; [tooltip.test.ts](../src/components/tooltip.test.ts); checked by the user), Tabs → own
-  `tablist` / `tab` / `tabpanel` markup in SqlExercise.vue (arrow keys, Home / End; same measured sizes and
-  colours, app font, the blue line under the active tab now visible), Dialog → the browser's `<dialog>` with
-  `showModal()` in ParameterDialog.vue (native backdrop, Esc, focus kept inside, autofocus field focused on
-  opening; measured to match: 462 px / phones calc(100vw − 32px), 12 px corners, 20 px padding and title).
-  Dialog checked by the user. Drawers → [AppDrawer.vue](../src/components/AppDrawer.vue) (`<dialog>` at an edge,
-  slide-in; ×, Esc, backdrop click; focus on × when opening; measured to match) for help (top), settings (right)
-  and the table structure on phones (left; ☰ is now a button with a name and `aria-expanded`); tooltips inside an
-  open dialog go into it (top layer). No PrimeVue component is used any more; left: the plugin setup with the Aura
-  theme in `main.ts`, the test mount options and the licence pins → next step: remove primevue / @primeuix/themes.
+- PrimeVue removed (v1.3.2, option C, decided 2026-12-01 after PrimeVue 5 / themes 3 moved to the commercial
+  "PrimeUI License"): its pieces were replaced one at a time with tests, measurements and browser checks by the
+  user — Divider → `<hr>`, ToggleSwitch → native checkbox `role="switch"` with `<label>`, Tooltip → own directive
+  [tooltip.ts](../src/directives/tooltip.ts), Tabs → own `tablist` markup in SqlExercise.vue, Dialog → the browser's
+  `<dialog>` in ParameterDialog.vue, Drawer → [AppDrawer.vue](../src/components/AppDrawer.vue) (`<dialog>` at an edge);
+  finally the plugin and Aura theme setup and both packages. Six views (PC page, help, settings, dialog; phone page,
+  drawer) were pixel-identical before and after the final removal. [licenses.test.ts](../src/licenses.test.ts) keeps
+  failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
-  then `DateDiff`, `DateAdd`, `DateSerial`); option C (replace PrimeVue); mobile layout improvements (needs the user's input).
+  then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).
 - Planned (designed with the user on 2026-12-01, not started): **"Exams…"** as the last entry of the database
-  select box. Opens an overlay (PrimeVue Dialog like ParameterDialog, at the top on phones/tablets) with a search
+  select box. Opens an overlay (a `<dialog>` like ParameterDialog, at the top on phones/tablets) with a search
   field and one flat list of old exam databases; choosing one loads it, Esc / Cancel keeps the current database;
   the select box then shows "Exam: <name>". Files: flat folder `src/databases/exams/*.sql`, found at build time
   with `import.meta.glob` (each exam its own lazily loaded chunk), public on purpose (old exams only). Name from a
@@ -249,20 +239,20 @@ Classes in [src/classes/](../src/classes/):
   `js-beautify` (pulled in by `@vue/test-utils`; only its HTML formatter is used), which otherwise brought
   `minimatch` < 11.0.1 (GHSA-g3hv-75wg-m249) and `glob` ≤ 14.0.5 (GHSA-qxr8-q827-836c).
 - The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
-  SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB
-  gzipped, editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
+  SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 372 kB / 120 kB
+  gzipped since PrimeVue's removal (was 673 kB / 178 kB), editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
   CPU 4× slower, no cache, median of 3): page visible after 1.5 s (was 8.4 s), editor ready after 9.0 s
   (was 8.4 s). Checked by the user in the browser on 2026-12-01 (PC and phone). The build still warns about
   the editor file being larger than 500 kB.
 - Mobile layout has limited usability.
 - Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
   820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;
-  wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`, as do PrimeVue's drawers (`.p-drawer *`, their content
+  wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`, as do the drawers (`.app-drawer *`, their content
   stuck out 40 px with content-box); the
   select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). Confirmed by the
   user on 2026-12-01: desktop select box complete, no zoom on the iPhone after choosing a database.
 - Checked by the user in the browser on 2026-12-01 (v1.3.2): the parameter dialog closes and cancels the query
-  with Cancel, × and Esc (now driven by the visible state instead of PrimeVue's hide event).
+  with Cancel, × and Esc (since then rebuilt on the browser's `<dialog>` and checked again).
 - Checked by the user in the browser on 2026-12-01: the MS Access conversions of v1.1.0 (date literals, LIKE
   wildcards, date arithmetic), foreign keys (refused INSERT with a missing reference and
   DELETE of a referenced row, with the explanation; duplicate key message),

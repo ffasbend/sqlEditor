@@ -6,7 +6,7 @@ Placeholders: `TODO` = not decided yet, decide with the user before relying on i
 ## Project overview
 
 Online SQL Editor for students (1GCG): a static single-page app (Vue 3 + Vite,
-PrimeVue, Monaco editor) that runs SQLite in the browser with `sql.js`. There is
+Monaco editor, own components on the browser's `<dialog>`) that runs SQLite in the browser with `sql.js`. There is
 no backend, no API and no server-side database. MS Access syntax (date literals,
 `*`/`?` wildcards, YES/NO booleans, date functions) is translated to SQLite in
 `src/utils/accessSql.ts`. The sample databases are `.sql` files in `src/databases/`, listed in `src/utils/dbs.ts`.
@@ -153,7 +153,7 @@ used for the build.
   reproduces it). Keep tests fast and offline: mock the browser globals
   (`localStorage`, DOM) instead of using a real browser. Components are tested by
   rendering them with `@vue/test-utils` in `happy-dom` (first line of the file:
-  `// @vitest-environment happy-dom`; PrimeVue via `src/test/mountOptions.ts`); prefer
+  `// @vitest-environment happy-dom`; the app's globals via `src/test/mountOptions.ts`); prefer
   this over checking the source text, which stays for CSS and what happy-dom cannot do. The pure functions in
   `src/utils/accessSql.ts` (MS Access → SQLite conversion) are the first candidates.
 - Pass fixed dates (`now` parameters) instead of relying on the current time.

@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- The page loads faster: the first download is about a third smaller (PrimeVue is no longer needed)
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
 - The help, settings and table structure panels are the browser's own dialogs (same look; also close with a click
   beside them); the ☰ button can be used with the keyboard and is announced by screen readers
@@ -20,6 +21,10 @@ All notable changes to this project will be documented in this file.
 - Development: components are tested by rendering them (`@vue/test-utils`, `happy-dom`), including the whole page
 - Development: `./app.sh devel start` and `devel preview` run the server in the background and show its addresses
   (`--fg` for the foreground); `./app.sh devel log` follows its output; the preview is reachable from phones too
+
+### Removed
+
+- Development: PrimeVue and its theme (all its pieces replaced by the browser's own elements and own components)
 
 ## [v1.3.1] - 2026-12-01
 

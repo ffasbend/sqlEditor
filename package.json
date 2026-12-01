@@ -15,9 +15,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@primeuix/themes": "~2.0.3",
     "monaco-editor": "^0.58.0",
-    "primevue": "~4.5.5",
     "sql.js": "^1.17.0",
     "vue": "^3.5.46",
     "vue3-select-component": "^1.0.1"
