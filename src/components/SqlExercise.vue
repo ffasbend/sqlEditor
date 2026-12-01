@@ -63,6 +63,7 @@
           :get-option-value="(option) => option.label"
           placeholder="Select a database"
           @option-selected="(option) => selectDatabase(option.value)"
+          @menu-closed="releaseFocusInside('[data-select-popover]')"
         />
       </div>
     </div>
@@ -334,6 +335,7 @@ import SettingsDrawer from './SettingsDrawer.vue';
 import ParameterDialog from './ParameterDialog.vue';
 import { initDatabase, getDatabase } from '../utils/database';
 import { isRunSqlDisabled } from '../utils/runButton';
+import { releaseFocusInside } from '../utils/focus';
 import { readItem, writeItem } from '../utils/storage';
 import dbs from '../utils/dbs';
 import { useQueryRunner } from '../composables/useQueryRunner';

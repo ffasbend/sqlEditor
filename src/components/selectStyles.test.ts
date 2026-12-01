@@ -13,6 +13,8 @@ const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, 
 
 const styles = read('../style.css').replace(/\s+/g, ' ')
 const exercise = read('./SqlExercise.vue')
+/** The <VueSelect … /> tag of the page (attributes may contain "=>", so cut by "/>"). */
+const selectTag = exercise.slice(exercise.indexOf('<VueSelect'), exercise.indexOf('/>', exercise.indexOf('<VueSelect')))
 
 describe('database select box', () => {
   it('restores the default box-sizing for the app', () => {
@@ -31,13 +33,20 @@ describe('database select box', () => {
   it('imports the 1.x component and its stylesheet, with an id and an accessible name', () => {
     expect(exercise).toContain("import { Select as VueSelect } from 'vue3-select-component';")
     expect(exercise).toContain("import 'vue3-select-component/styles.css';")
-    expect(exercise).toMatch(/<VueSelect[^>]*id="select-db-input"[^>]*aria-label="Select a database"/s)
+    expect(selectTag).toContain('id="select-db-input"')
+    expect(selectTag).toContain('aria-label="Select a database"')
     expect(exercise).not.toContain('inputId=')
   })
 
   // The selected value is written into the page (a `modelvalue` attribute of the menu):
   // with the SQL script as value, the whole script of the database ended up there.
+  // Avoids Chrome's "Blocked aria-hidden … descendant retained focus" warning
+  // (see utils/focus.ts).
+  it('takes the focus out of the menu when it closes', () => {
+    expect(selectTag).toContain(`@menu-closed="releaseFocusInside('[data-select-popover]')"`)
+  })
+
   it('uses the database label, not its SQL script, as the selected value', () => {
-    expect(exercise).toMatch(/<VueSelect[^>]*:get-option-value="\(option\) => option\.label"/s)
+    expect(selectTag).toContain(':get-option-value="(option) => option.label"')
   })
 })

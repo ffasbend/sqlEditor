@@ -153,7 +153,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.2.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 407 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 411 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -192,9 +192,10 @@ Classes in [src/classes/](../src/classes/):
   look of the select box (default colours/height of 1.0), selecting a database, mobile font size, no layout
   shift elsewhere (PC, tablet, mobile). The selected value is the database label (`getOptionValue`), not its
   SQL script, which the component wrote into the page as a `modelvalue` attribute.
-- Known (library, harmless): after choosing a database Chrome logs "Blocked aria-hidden on an element because
-  its descendant retained focus": the select's menu (Reka UI popover) is hidden before the focus moves back
-  to the select box; Chrome blocks the `aria-hidden`, nothing breaks. Other console errors from browser
+- The select's menu (Reka UI popover) is hidden before the library moves the focus back to the select box,
+  which made Chrome log "Blocked aria-hidden on an element because its descendant retained focus". The
+  page now takes the focus out of the menu on `menu-closed` ([focus.ts](../src/utils/focus.ts)), before the
+  menu is hidden. Not yet confirmed in a browser that the warning is gone. Console errors from browser
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.

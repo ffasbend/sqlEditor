@@ -2636,3 +2636,60 @@ FIX: use the database label as the select box value (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Avoid the aria-hidden warning of the select box (v1.2.1)
+
+### Context
+
+The user asked whether the Chrome warning "Blocked aria-hidden on an element because its descendant
+retained focus" (select box menu, vue3-select-component 1.0) can be avoided.
+
+### Analysis
+
+- Library code (`dist/primitives-*.js`): closing (`T()`) sets the open state to false and then
+  synchronously calls `onMenuClosed`; Vue applies the DOM update (menu `hidden` + `aria-hidden`) later.
+  The focus is moved back to the trigger only in `onCloseAutoFocus`, after the menu is hidden.
+- So a `@menu-closed` handler runs while the menu is still visible: `releaseFocusInside(
+  '[data-select-popover]')` blurs the focused element if it is inside the menu. When the menu gets
+  `aria-hidden`, nothing in it is focused; the library then focuses the select box as before.
+  `menuClosed` fires for every way of closing (choose with mouse / Enter, Esc, click outside).
+- `src/utils/focus.ts` with unit tests on fake elements (Node, no DOM); `selectStyles.test.ts` checks the
+  binding and now cuts out the `<VueSelect … />` tag (a `[^>]*` pattern stopped at the `=>` of an
+  attribute). The binding check failed before the change.
+
+### Justification
+
+A handler on the component's own event avoids patching the library; the focus ends on the select box
+as before, so keyboard use is unchanged.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/focus.ts`, `focus.test.ts` | New: `releaseFocusInside` |
+| `src/components/SqlExercise.vue` | `@menu-closed` handler |
+| `src/components/selectStyles.test.ts` | Binding check; tag cut out instead of `[^>]*` patterns |
+| `docs/app_state.md` | Known issue updated, tests |
+
+### Versioning
+
+No version change (v1.2.1, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 411 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: no aria-hidden warning after choosing a database (mouse, keyboard, Esc), focus
+  on the select box afterwards.
+- `docs/app_state.md` updated; `changelog.md` not changed (part of the unreleased select box update).
+
+### VCS
+
+```
+FIX: avoid Chrome's aria-hidden warning when the select box closes (v1.2.1)
+
+- the menu was hidden while its list still had the focus; the focus is
+  now taken out of the menu on menu-closed, before it is hidden, and the
+  component still moves it back to the select box
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
