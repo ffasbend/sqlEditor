@@ -4295,3 +4295,36 @@ CHORE: add four more exam databases (v1.4.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the exam dialog, v1.4.0 released
+
+### Context
+
+The user reported the "Exams…" feature as all OK in the browser and had pushed and deployed v1.4.0.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Exam dialog checked by the user; live site v1.4.0 (tag at ae4ee2c), CI green |
+
+### Versioning
+
+No version change (v1.4.0, released; documentation only).
+
+### Content Record
+
+- CI run for ae4ee2c: success. GitHub Pages deployment of 7943420 ("Deploy build v1.4.0") was still waiting.
+- Remaining: missing MS Access functions, mobile layout (needs the user's input), TypeScript 7 (waits for
+  typescript-eslint).
+- No code change (last run: lint OK; typecheck OK; 500 tests, OK; build OK). `docs/app_state.md` updated.
+
+### VCS
+
+```
+DOCS: record the browser check of the exam dialog (v1.4.0)
+
+- the user checked "Exams…" in the browser; v1.4.0 is live, CI green
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

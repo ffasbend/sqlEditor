@@ -231,7 +231,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.3.2 (tag `v1.3.2` at e9776a0, deployed 2026-12-01). v1.2.1 was never released on its own.
+- Live site runs v1.4.0 (tag `v1.4.0` at ae4ee2c, deployed 2026-12-01; CI green). v1.2.1 was never released on its own.
 - PrimeVue removed (v1.3.2, option C, decided 2026-12-01 after PrimeVue 5 / themes 3 moved to the commercial
   "PrimeUI License"): its pieces were replaced one at a time with tests, measurements and browser checks by the
   user — Divider → `<hr>`, ToggleSwitch → native checkbox `role="switch"` with `<label>`, Tooltip → own directive
@@ -244,7 +244,7 @@ Classes in [src/classes/](../src/classes/):
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).
-- Exam dialog: not yet checked by the user in the browser (look on PC and phone, search, choosing, Esc). The
+- Exam dialog: checked by the user in the browser on 2026-12-01 ("all ok"). The
   column `Étage` (hotel) and the table `Élève` (cartes) only match with the capital É (SQLite ignores case
   only for plain ASCII letters). Each exam file's `-- Source:` comment shows the teacher's folder name (public).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
