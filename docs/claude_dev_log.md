@@ -3515,3 +3515,59 @@ ADD: component tests with @vue/test-utils in happy-dom (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## devel start / preview in the background (v1.3.2)
+
+### Context
+
+The user asked that `./app.sh devel start` starts the server in the background and gives the terminal back;
+chosen: background by default with `--fg` for the old behaviour, log files in the project folder, the same for
+`devel preview`; no server info in `live status`.
+
+### Analysis
+
+- `start_server_in_background kind log cmd…`: refuses a second server of the same kind (shows the running one
+  and its addresses), starts `nohup … &` with output in the log, waits up to 20 s for Vite's "Local:" line,
+  then prints the Local / Network lines (real port, e.g. 5174 when 5173 is taken) and the log / stop commands;
+  if the process ends or no address appears, it shows the last 20 log lines and exits with an error.
+- `project_server_pids dev|preview` tells the servers apart by the `preview` argument (on top of the existing
+  cwd-based `project_vite_pids`); `devel stop` stops both kinds as before (messages made neutral).
+- `devel log [preview]`: `tail -f` of `.dev-server.log` / `.preview-server.log` (already ignored by `*.log`).
+- `devel preview` serves with `--host`, so phones in the same network reach it (the dev server already had it).
+- macOS details: `sed -E` for the address filter (`\|` is not BSD basic regex).
+- Tried: start (port 5173 is taken by Docker Desktop → 5174), second start (shows the running one), HTTP 200,
+  log, stop; preview in the background (HTTP 200 on 4173, network address), log preview, stop; `--fg` starts in
+  the foreground; unknown option rejected. A test harness for `--fg` hung (its timer killed npm, not the Vite
+  child holding the pipe); cleaned up with `devel stop`.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `app.sh` | Background start for dev and preview, `--fg`, `devel log`, neutral stop messages, usage |
+| `README.md`, `CLAUDE.md` | Commands |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Configuration |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- `bash -n app.sh` OK; lint OK; typecheck OK; 448 tests, OK; build OK (Node 26.13.1).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: run devel start and preview in the background (v1.3.2)
+
+- ./app.sh devel start / devel preview start the server in the
+  background, wait for it and show its local and network addresses;
+  --fg keeps the old foreground behaviour
+- no second server of the same kind; ./app.sh devel log [preview]
+  follows the output; the preview is reachable from phones too
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

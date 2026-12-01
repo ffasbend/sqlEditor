@@ -53,10 +53,11 @@ Use the helper script from the project root (`./app.sh help` lists all commands)
 | Command | What it does |
 |---|---|
 | `./app.sh devel setup` | New machine / fresh clone: `npm ci`, `dist/` as `gh-pages` worktree, tests, build |
-| `./app.sh devel start` | Start the dev server (installs dependencies if needed) |
+| `./app.sh devel start` | Start the dev server **in the background** (installs dependencies if needed) and show its addresses (local and network, for phones); `--fg` runs it in the foreground |
 | `./app.sh devel stop` | Stop the dev / preview server(s) of this project (other projects are not touched) |
 | `./app.sh devel test` | Linter (ESLint), type check (vue-tsc), unit tests (Vitest) and a production build |
-| `./app.sh devel preview` | Build and serve the production build locally |
+| `./app.sh devel preview` | Build and serve the production build in the background (also reachable from phones in the same network); `--fg` for the foreground |
+| `./app.sh devel log` | Follow the dev server's output (`devel log preview`: the preview server's); Ctrl+C ends only the viewing |
 | `./app.sh live status` | Local version vs GitHub vs the live site |
 | `./app.sh live deploy` | Test, build, list the commits not yet pushed, ask, then tag `v<version>`, push `main` + tag, deploy to GitHub Pages (`--dry-run`, `--yes`) |
 

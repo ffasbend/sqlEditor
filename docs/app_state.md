@@ -108,7 +108,9 @@ Classes in [src/classes/](../src/classes/):
   with a `?worker` import ([monacoWorker.ts](../src/utils/monacoWorker.ts)), no Vite plugin.
 - sql.js is loaded once per page; selecting a database closes the previous one
   ([database.ts](../src/utils/database.ts)).
-- Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
+- Helper script `./app.sh`: `devel setup|start|stop|log|test|preview`, `live status|deploy`; `devel start` and
+  `devel preview` run the server in the background (no second server of the same kind; log in `.dev-server.log` /
+  `.preview-server.log`, shown with `devel log [preview]`; `--fg` for the foreground)
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js), no `any`),
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict); all sources are TypeScript.

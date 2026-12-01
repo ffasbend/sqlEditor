@@ -157,12 +157,101 @@ devel_setup() {
   ok "Development machine ready. Start with: ./app.sh devel start"
 }
 
-# devel start — installs missing dependencies and starts the Vite dev server.
+# Log files of the background servers (ignored by git through "*.log").
+DEV_LOG=".dev-server.log"
+PREVIEW_LOG=".preview-server.log"
+
+# Prints the PIDs of this project's Vite servers of one kind: "dev" (vite) or
+# "preview" (vite preview).
+project_server_pids() {
+  local kind="$1" pid args
+  for pid in $(project_vite_pids); do
+    args="$(ps -o args= -p "$pid" 2>/dev/null || true)"
+    if [[ "$args" == *" preview"* ]]; then
+      [[ "$kind" == "preview" ]] && echo "$pid"
+    else
+      [[ "$kind" == "dev" ]] && echo "$pid"
+    fi
+  done
+  return 0
+}
+
+# Prints the "Local:" and "Network:" address lines that Vite wrote into a log file.
+print_server_urls() {
+  sed -nE 's/^[^LN]*(Local:|Network:)/\1/p' "$1" | sed 's/^/  /'
+}
+
+# Starts a Vite server in the background (survives closing the terminal), waits until
+# it prints its addresses (max. 20 s) and shows them. Does not start a second server of
+# the same kind: shows the running one instead.
+#   $1 kind: "dev" or "preview"   $2 log file   $3… the command to run
+start_server_in_background() {
+  local kind="$1" log="$2" pids pid i log_cmd="./app.sh devel log"
+  shift 2
+  [[ "$kind" == "preview" ]] && log_cmd="./app.sh devel log preview"
+  pids="$(project_server_pids "$kind")"
+  if [[ -n "$pids" ]]; then
+    for pid in $pids; do
+      ok "The $kind server of this project is already running (PID $pid, port $(listen_ports "$pid"))."
+    done
+    print_server_urls "$log" 2>/dev/null || true
+    echo "  Log: $log_cmd      Stop: ./app.sh devel stop"
+    return 0
+  fi
+
+  nohup "$@" >"$log" 2>&1 </dev/null &
+  pid=$!
+  for i in $(seq 1 40); do
+    grep -q "Local:" "$log" 2>/dev/null && break
+    if ! kill -0 "$pid" 2>/dev/null; then
+      warn "The $kind server did not start. Last lines of $log:"
+      tail -n 20 "$log" >&2
+      exit 1
+    fi
+    sleep 0.5
+  done
+  if ! grep -q "Local:" "$log" 2>/dev/null; then
+    warn "The $kind server has not reported its address after 20 s (PID $pid). Last lines of $log:"
+    tail -n 20 "$log" >&2
+    exit 1
+  fi
+  ok "The $kind server is running in the background (PID $(project_server_pids "$kind" | head -1))."
+  print_server_urls "$log"
+  echo "  Log: $log_cmd      Stop: ./app.sh devel stop"
+}
+
+# devel start [--fg] — installs missing dependencies and starts the Vite dev server in
+# the background (the terminal stays free); --fg runs it in the foreground (Ctrl+C).
 devel_start() {
+  local fg=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --fg) fg=1 ;;
+      *) die "Unknown option for devel start: $arg" ;;
+    esac
+  done
   check_node
   ensure_deps
-  info "Starting the dev server (Ctrl+C to stop)"
-  exec npm run dev
+  if (( fg )); then
+    info "Starting the dev server (Ctrl+C to stop)"
+    exec npm run dev
+  fi
+  info "Starting the dev server in the background"
+  start_server_in_background dev "$DEV_LOG" npm run dev
+}
+
+# devel log [preview] — follows the output of the background dev (or preview) server;
+# Ctrl+C ends only the viewing, not the server.
+devel_log() {
+  local log="$DEV_LOG"
+  case "${1:-}" in
+    "") ;;
+    preview) log="$PREVIEW_LOG" ;;
+    *) die "Unknown option for devel log: $1 (use: ./app.sh devel log [preview])" ;;
+  esac
+  [[ -f "$log" ]] || die "No $log yet: start the server with ./app.sh devel start${1:+ / devel preview}."
+  info "Following $log (Ctrl+C stops the viewing, not the server)"
+  exec tail -n 30 -f "$log"
 }
 
 # Prints the PIDs of Vite servers (dev or preview) started from this project.
@@ -187,7 +276,7 @@ devel_stop() {
   local pids pid i
   pids="$(project_vite_pids)"
   if [[ -z "$pids" ]]; then
-    ok "No dev server of this project is running."
+    ok "No dev or preview server of this project is running."
     return 0
   fi
   for pid in $pids; do
@@ -204,7 +293,7 @@ devel_stop() {
     warn "PID $pid did not stop, killing it."
     kill -9 "$pid" 2>/dev/null || true
   done
-  ok "Dev server stopped."
+  ok "Server(s) stopped."
 }
 
 # devel test — runs the linter, the type check, the unit tests and a production build.
@@ -215,14 +304,26 @@ devel_test() {
   ok "Lint, type check, tests and build OK"
 }
 
-# devel preview — builds and serves the production build locally.
+# devel preview [--fg] — builds and serves the production build in the background (also
+# reachable from phones in the same network: --host); --fg serves it in the foreground.
 devel_preview() {
+  local fg=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --fg) fg=1 ;;
+      *) die "Unknown option for devel preview: $arg" ;;
+    esac
+  done
   check_node
   ensure_deps
   info "Building"
   npm run build
-  info "Serving the production build (Ctrl+C to stop)"
-  exec npm run preview
+  if (( fg )); then
+    info "Serving the production build (Ctrl+C to stop)"
+    exec npm run preview -- --host
+  fi
+  info "Serving the production build in the background"
+  start_server_in_background preview "$PREVIEW_LOG" npm run preview -- --host
 }
 
 # ---------------------------------------------------------------------------
@@ -360,10 +461,12 @@ usage() {
 Usage: ./app.sh <area> <command> [options]
 
   devel setup      New machine / fresh clone: npm ci, dist/ worktree, tests, build
-  devel start      Start the dev server (installs dependencies if needed)
+  devel start      Start the dev server in the background (installs dependencies if needed)
+                     --fg        run it in the foreground instead (Ctrl+C to stop)
+  devel log        Follow the dev server's output (devel log preview: the preview server's)
   devel stop       Stop the dev / preview server(s) of this project
   devel test       Run the linter, type check, unit tests and a production build
-  devel preview    Build and serve the production build locally
+  devel preview    Build and serve the production build in the background (--fg: foreground)
 
   live status      Compare local version, GitHub and the live site
   live deploy      Test, build, tag v<version>, push main + tag, deploy to GitHub Pages
@@ -379,10 +482,11 @@ main() {
   shift $(( $# > 2 ? 2 : $# ))
   case "$area $cmd" in
     "devel setup")   devel_setup ;;
-    "devel start")   devel_start ;;
+    "devel start")   devel_start "$@" ;;
+    "devel log")     devel_log "$@" ;;
     "devel stop")    devel_stop ;;
     "devel test")    devel_test ;;
-    "devel preview") devel_preview ;;
+    "devel preview") devel_preview "$@" ;;
     "live status")   live_status ;;
     "live deploy")   live_deploy "$@" ;;
     "help "*|"-h "*|"--help "*) usage ;;

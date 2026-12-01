@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
 - Development: components are tested by rendering them (`@vue/test-utils`, `happy-dom`), including the whole page
+- Development: `./app.sh devel start` and `devel preview` run the server in the background and show its addresses
+  (`--fg` for the foreground); `./app.sh devel log` follows its output; the preview is reachable from phones too
 
 ## [v1.3.1] - 2026-12-01
 

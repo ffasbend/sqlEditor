@@ -11,7 +11,8 @@ no backend, no API and no server-side database. MS Access syntax (date literals,
 `*`/`?` wildcards, YES/NO booleans, date functions) is translated to SQLite in
 `src/utils/accessSql.ts`. The sample databases are `.sql` files in `src/databases/`, listed in `src/utils/dbs.ts`.
 
-- Helper script `./app.sh` (see README "Development"): `devel setup|start|stop|test|preview`,
+- Helper script `./app.sh` (see README "Development"): `devel setup|start|stop|log|test|preview`
+  (start and preview run in the background, logs in `.dev-server.log` / `.preview-server.log`),
   `live status|deploy`. Claude may run `devel test` and `live status`, and
   `live deploy --dry-run`; never `live deploy` without `--dry-run` (it pushes).
 - CI: `.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` on Node 26 (Active LTS)
