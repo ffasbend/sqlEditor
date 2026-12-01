@@ -24,7 +24,7 @@
 // - orientation "horizontal": a horizontal line between rows, dragged up/down
 // Pointer drag (mouse, pen, touch), arrow keys (KEY_STEP px) and double-click (reset).
 import { ref } from 'vue';
-import { KEY_STEP } from '../utils/layout.js';
+import { KEY_STEP } from '../utils/layout';
 
 const props = defineProps({
   /** 'vertical' (between columns) or 'horizontal' (between rows). */

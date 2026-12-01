@@ -37,7 +37,7 @@
 <script setup>
 // Shows the records of one database table; NULL values are shown greyed out,
 // decimal numbers with at most 12 significant digits (formatCell).
-import { formatCell } from '../utils/formatCell.js';
+import { formatCell } from '../utils/formatCell';
 
 /**
  * Props:

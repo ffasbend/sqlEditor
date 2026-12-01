@@ -1678,3 +1678,44 @@ REFACTOR: convert the small utils and their tests to TypeScript (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Fix-up: component imports of the TS utils (v1.1.2)
+
+### Context
+
+Commit 421aae8 (TypeScript step 2a) left three components unstaged whose imports had been changed
+from `../utils/layout.js` / `../utils/formatCell.js` to the extensionless form. On its own, that
+commit imports files that no longer exist (build fails at 421aae8); the working tree was correct,
+so lint, typecheck, tests and build had passed before committing.
+
+### Analysis
+
+Staging was done by directory for `src/utils` plus a list of other files; the three components were
+missing from the list. CLAUDE.md forbids amending, so this is a follow-up commit.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ResizeHandle.vue` | `import { KEY_STEP } from '../utils/layout'` |
+| `src/components/ResultDisplay.vue`, `TableDisplay.vue` | `import { formatCell } from '../utils/formatCell'` |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 340 tests, OK; build OK (same tree as checked before 421aae8).
+- Lesson: check `git status` for unstaged changes before committing.
+
+### VCS
+
+```
+FIX: commit the component imports missing from 421aae8 (v1.1.2)
+
+- ResizeHandle, ResultDisplay and TableDisplay still imported the old
+  .js util files in that commit, so it did not build on its own
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
