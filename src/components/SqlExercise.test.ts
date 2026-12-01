@@ -52,6 +52,7 @@ vi.mock('../utils/database', async () => {
 })
 
 const { default: SqlExercise } = await import('./SqlExercise.vue')
+const { default: exams } = await import('../utils/exams')
 
 let wrapper: VueWrapper | undefined
 
@@ -183,6 +184,67 @@ describe('SqlExercise page', () => {
     const result = document.querySelector('.output-area__table table')
     expect([...(result?.querySelectorAll('tbody td') ?? [])].map((td) => td.textContent?.trim())).toEqual(['1', '2'])
     expect(document.body.textContent).not.toContain('No Database selected')
+  })
+
+  /**
+   * Opens the select box and clicks an entry.
+   * @param text - Text of the entry, e.g. 'Exams…'.
+   */
+  const chooseInSelect = async (text: string) => {
+    ;(document.querySelector('[data-select-trigger]') as HTMLElement).click()
+    await flushPromises()
+    ;([...document.querySelectorAll('[role=option]')]
+      .find((o) => o.textContent?.includes(text)) as HTMLElement).click()
+    await flushPromises()
+  }
+
+  /** The text shown in the select box. */
+  const selectText = () => document.querySelector('[data-select-trigger]')?.textContent ?? ''
+
+  it('"Exams…" is the last entry and loads a chosen exam as "Exam: <name>"', async () => {
+    localStorage.setItem('sqlQuery', 'SELECT Type FROM Chambres WHERE NuméroChambre = 2')
+    await mountPage()
+    ;(document.querySelector('[data-select-trigger]') as HTMLElement).click()
+    await flushPromises()
+    const options = [...document.querySelectorAll('[role=option]')].map((o) => o.textContent?.trim())
+    expect(options.at(-1)).toBe('Exams…')
+    ;(document.querySelector('[data-select-trigger]') as HTMLElement).click() // close it again
+    await flushPromises()
+
+    await chooseInSelect('Exams…')
+    const dialog = document.querySelector('dialog.exam-dialog') as HTMLDialogElement
+    expect(dialog.open).toBe(true)
+    // the box does not show "Exams…" while the dialog is open
+    expect(selectText()).not.toContain('Exams…')
+
+    ;([...dialog.querySelectorAll('.exam-dialog__exam')]
+      .find((b) => b.textContent?.includes('2025-sept-hotel.sql')) as HTMLButtonElement).click()
+    await new Promise((r) => setTimeout(r, 600)) // live update of the saved query (debounced)
+    await flushPromises()
+
+    expect(dialog.open).toBe(false)
+    // the name of the file's first line `-- Exam: …`
+    const hotel = exams.find((e) => e.file === '2025-sept-hotel.sql')
+    expect(selectText()).toContain(`Exam: ${hotel?.name}`)
+    const tableNames = [...document.querySelectorAll('#right-side .table-name')].map((e) => e.textContent?.trim())
+    expect(tableNames).toEqual(expect.arrayContaining(['Chambres', 'Clients', 'Réservations', 'Paiements']))
+    const result = document.querySelector('.output-area__table table')
+    expect([...(result?.querySelectorAll('tbody td') ?? [])].map((td) => td.textContent?.trim())).toEqual(['Suite'])
+  })
+
+  it('cancelling the exam dialog keeps the current database in the select box', async () => {
+    await mountPage()
+    await selectExercice5()
+    await chooseInSelect('Exams…')
+    const dialog = document.querySelector('dialog.exam-dialog') as HTMLDialogElement
+    expect(dialog.open).toBe(true)
+    ;(dialog.querySelector('.parameter-dialog__cancel') as HTMLButtonElement).click()
+    await flushPromises()
+
+    expect(dialog.open).toBe(false)
+    expect(selectText()).toContain('Exercice 5 - Commandes')
+    const tableNames = [...document.querySelectorAll('#right-side .table-name')].map((e) => e.textContent?.trim())
+    expect(tableNames).toEqual(['Article', 'Client', 'Commande', 'Concerner'])
   })
 
   // Phone / tablet layout: "Output" and "Available Tables" tabs (PrimeVue Tabs before

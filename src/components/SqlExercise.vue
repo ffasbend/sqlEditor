@@ -60,10 +60,10 @@
           v-model="selected"
           id="select-db-input"
           aria-label="Select a database"
-          :options="dbs"
+          :options="dbOptions"
           :get-option-value="(option) => option.label"
           placeholder="Select a database"
-          @option-selected="(option) => selectDatabase(option.value)"
+          @option-selected="onDatabaseOption"
           @menu-closed="releaseFocusInside('[data-select-popover]')"
         />
       </div>
@@ -78,6 +78,9 @@
 
   <!-- Parameter query values (opened by Run SQL) -->
   <ParameterDialog ref="parameterDialog" />
+
+  <!-- Old exam databases (opened by "Exams…" in the select box) -->
+  <ExamDialog ref="examDialog" :exams="exams" />
 
   <!-- MOBILE - Table Info (left side drawer) -->
   <AppDrawer v-model:visible="visibleLeft" header="Table Infos" position="left">
@@ -334,7 +337,7 @@
 // drawers, the editor with the Run SQL button and live indicator, the query output and
 // the table panels (PC: three resizable columns; tablet/mobile: drawer and tabs).
 // The query logic is in useQueryRunner, the resizable layout in useResizableLayout.
-import { ref, onMounted, watch, defineAsyncComponent } from 'vue';
+import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue';
 import { Select as VueSelect } from 'vue3-select-component';
 import 'vue3-select-component/styles.css'; // its look; see the box-sizing note in style.css
 import AppDrawer from './AppDrawer.vue';
@@ -348,11 +351,13 @@ import ResizeHandle from './ResizeHandle.vue';
 import HelpDrawer from './HelpDrawer.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
 import ParameterDialog from './ParameterDialog.vue';
+import ExamDialog from './ExamDialog.vue';
 import { initDatabase, getDatabase } from '../utils/database';
 import { isRunSqlDisabled } from '../utils/runButton';
 import { releaseFocusInside } from '../utils/focus';
 import { readItem, writeItem } from '../utils/storage';
-import dbs from '../utils/dbs';
+import dbs, { type SampleDatabase } from '../utils/dbs';
+import exams from '../utils/exams';
 import { useQueryRunner } from '../composables/useQueryRunner';
 import { useResizableLayout } from '../composables/useResizableLayout';
 
@@ -410,6 +415,51 @@ const parameterDialog = ref<InstanceType<typeof ParameterDialog> | null>(null);
 /** The selected sample database in the select box: its label. (Not its SQL script:
  *  the select box writes the selected value into the page as an attribute.) */
 const selected = ref('');
+
+/** The exam dialog, opened with its open() method. */
+const examDialog = ref<InstanceType<typeof ExamDialog> | null>(null);
+
+/** Label of the last entry of the select box, which opens the exam dialog. */
+const EXAMS_LABEL = 'Exams…';
+
+/** The exam loaded last, as a select box entry ("Exam: <name>"), or null. */
+const examOption = ref<SampleDatabase | null>(null);
+
+/**
+ * The entries of the select box: the sample databases, the exam loaded last (so the box
+ * can show it and it can be chosen again) and "Exams…" (only if there are exams).
+ */
+const dbOptions = computed<SampleDatabase[]>(() => [
+  ...dbs,
+  ...(examOption.value ? [examOption.value] : []),
+  ...(exams.length ? [{ label: EXAMS_LABEL, value: '' }] : []),
+]);
+
+/** Label of the database loaded last ('' before the first one), restored by "Exams…". */
+let loadedLabel = '';
+
+/**
+ * An entry of the select box was chosen. A database is loaded at once; "Exams…" opens
+ * the exam dialog: the box shows the current database again meanwhile (the select box
+ * has already switched to "Exams…"), and a chosen exam is loaded and shown as
+ * "Exam: <name>"; on Cancel / Esc nothing changes.
+ * @param option - The chosen entry.
+ */
+const onDatabaseOption = async (option: SampleDatabase) => {
+  if (option.label !== EXAMS_LABEL) {
+    loadedLabel = option.label;
+    await selectDatabase(option.value);
+    return;
+  }
+  selected.value = loadedLabel;
+  const chosen = await examDialog.value?.open();
+  if (!chosen) return;
+  const label = `Exam: ${chosen.exam.name}`;
+  examOption.value = { label, value: chosen.sql };
+  selected.value = label;
+  loadedLabel = label;
+  await selectDatabase(chosen.sql);
+};
 
 // SQL editor content, restored from localStorage (default text if storage is blocked)
 const sqlContent = ref(readItem('sqlQuery') || '-- Write your SQL query here\nSELECT ;');

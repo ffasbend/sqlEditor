@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.0] - 2026-12-01
+
+### Added
+
+- "Exams…" at the end of the database select box: a searchable list of old exam databases, newest first;
+  the chosen exam is loaded and shown as "Exam: <name>" (Cancel or Esc keeps the current database)
+- The first exam database: 2025 GCG sept (hotel)
+
 ## [v1.3.2] - 2026-12-01
 
 ### Fixed

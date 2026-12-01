@@ -11,6 +11,12 @@
     <h2>General Info</h2>
     <ul>
       <li>
+        <strong>Exams…</strong>, the last entry of the database select box, lists old exam
+        databases, newest first. Type a year or a topic to search, then click an exam (or press
+        Enter for the first one listed); the select box then shows <em>Exam: &lt;name&gt;</em>.
+        <strong>Cancel</strong> or <kbd>Esc</kbd> keeps the current database.
+      </li>
+      <li>
         A single <strong>SELECT</strong> query (except parameterized queries) is executed
         automatically with live updates, including error messages.
       </li>

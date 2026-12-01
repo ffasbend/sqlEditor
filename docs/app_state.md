@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.3.2** (source of truth: `package.json`)
+- Version: **1.4.0** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -15,6 +15,9 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 ## Features
 
 - **Database selection**: choose one of the sample databases from a select box (top bar).
+- **Old exams**: "Exams…" (last entry of the select box) opens a searchable list of old exam databases,
+  newest first; the chosen exam is downloaded, loaded and shown as "Exam: <name>" in the select box (and stays
+  there as an entry until reload); Cancel / × / Esc keeps the current database.
 - **SQL editor and live queries**: Monaco editor with SQL highlighting; SELECT queries
   run live (debounced) with error messages; live updates can be switched off manually;
   a status indicator and message show the live state.
@@ -61,6 +64,12 @@ an in-memory SQLite DB on selection; no migrations:
 - Cours p. 131 ... 135 - Compte Banque: Client, Compte
 - Cours p. 136 ... 149 - Agence: Agence, Client, Compte
 
+Exam databases: every `.sql` file in [src/databases/exams/](../src/databases/exams/), found by
+[exams.ts](../src/utils/exams.ts) (`import.meta.glob`, no list to edit; each exam its own file in the build,
+downloaded when chosen; names read at build time by the `?exam-title` plugin in `vite.config.js`). Committed:
+
+- 2025 GCG sept (hotel) (`2025-sept-hotel.sql`): Chambres, Clients, Réservations, Paiements
+
 Classes in [src/classes/](../src/classes/):
 
 - `CurrentDB`: the selected database and its schema (tables, columns, keys); names are quoted with `quoteIdentifier`, so any table name works, also empty tables; typed with the sql.js types (`Database`, `SqlValue`).
@@ -85,6 +94,12 @@ Classes in [src/classes/](../src/classes/):
   value is replaced by typing), invalid dates shown under the field, Run query / Cancel (Esc);
   keyboard Enter = next field, "go" on the last. PC: centred; below 1120 px (tablet, mobile): at the top of
   the screen, so the on-screen keyboard does not cover it.
+- **Exam dialog** ([ExamDialog.vue](../src/components/ExamDialog.vue), the browser's `<dialog>`, styled with the
+  parameter dialog's classes): opened by "Exams…" in the select box; title "Exams", search field (cursor in it,
+  narrows the list while typing, Enter = first exam, ↓ / ↑ move through the list), count ("3 exams" /
+  "No exam found."), list of exams (name and file name; the list scrolls, max 360 px), "Loading …" while
+  downloading, a red message if the download fails (dialog stays open), Cancel / × / Esc. PC: centred; below
+  1120 px: at the top of the screen.
 - **Name note** (blue, above the editor, does not block): a table/column `[name]` used as a value, e.g.
   "Note: [prix] is the column Prix, not a parameter. … e.g. [Enter prix]." (more names: "(also: …)").
 - **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
@@ -131,6 +146,13 @@ Classes in [src/classes/](../src/classes/):
   failed: T.C" (missing required value); the original SQLite message stays first. All sample
   databases pass `PRAGMA foreign_key_check` (tested). Decided by the user on 2026-12-01.
 
+- Exam files ([examFiles.ts](../src/utils/examFiles.ts)): name from the first line `-- Exam: <name>` (any case,
+  byte order mark allowed), else the file name; file names `YYYY-MM-description.sql` or with an English / French
+  month name (`2025-sept-hotel.sql`; month names because the user names files that way, decided 2026-12-01),
+  lower case, letters / digits / hyphens; sorted newest first by that date (same month: by file name). Search:
+  every word in the name or file name, any case, accents ignored. Exam files are public (old exams only);
+  generator comments and `PRAGMA` lines in them are harmless and stay, but a file that turns foreign keys off
+  fails the tests.
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
   else, including several statements, needs **Run SQL**.
 - **Run SQL** is enabled when the query cannot run live or live updates are off; the result of
@@ -167,14 +189,18 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 464 tests, OK (Vitest 5.1.2, Vite 8.4.0,
-  Node 26.13.1); build OK. Nothing skipped.
+- Last run 2026-12-01 (v1.4.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 491 tests, OK with the committed exam file (500 with the user's
+  three uncommitted ones of that moment; 3 tests per exam file) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+  build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
+- Covered: exam files ([examFiles.ts](../src/utils/examFiles.ts): name, naming rule, order, search;
+  [exams.ts](../src/utils/exams.ts): every file in `src/databases/exams/` listed with its first-line name, following
+  the naming rule, downloaded on demand and loaded with foreign keys enforced and still on afterwards).
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.
@@ -185,11 +211,13 @@ Classes in [src/classes/](../src/classes/):
 - Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, the app's
   globals (v-tooltip) via [src/test/mountOptions.ts](../src/test/mountOptions.ts)): DataTable (columns, NULL, decimals, key styles),
   ParameterDialog (modal, named by its title, fields, remembered values, invalid date under the field, Run query,
-  Cancel, ×, Esc, Enter),
+  Cancel, ×, Esc, Enter), ExamDialog (modal, list order, search, click, Enter, arrow keys, failed download,
+  Cancel, ×, Esc, empty search on reopening),
   SettingsDrawer (switches reflect and save the log levels, label as accessible name, line), v-tooltip
   (foreign key and live indicator hints on hover, empty value, Esc, `aria-describedby`, removal),
   SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
-  affected rows, explained errors, choosing a database in the select box, output tabs with mouse and arrow
+  affected rows, explained errors, choosing a database in the select box, "Exams…" (last entry, loads a real exam
+  as "Exam: <name>", Cancel keeps the database), output tabs with mouse and arrow
   keys, the three drawers (open, close with × / Esc / backdrop, name, ☰ button)).
 - Not covered by rendering: CSS / layout (headless Chrome checks), the browser's real keys and focus for `<dialog>` (test-utils
   replaces transitions; Esc and the focus after opening are checked in the browser and by source checks).
@@ -213,19 +241,10 @@ Classes in [src/classes/](../src/classes/):
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).
-- Planned (designed with the user on 2026-12-01, not started): **"Exams…"** as the last entry of the database
-  select box. Opens an overlay (a `<dialog>` like ParameterDialog, at the top on phones/tablets) with a search
-  field and one flat list of old exam databases; choosing one loads it, Esc / Cancel keeps the current database;
-  the select box then shows "Exam: <name>". Files: flat folder `src/databases/exams/*.sql`, found at build time
-  with `import.meta.glob` (each exam its own lazily loaded chunk), public on purpose (old exams only). Name from a
-  first line `-- Exam: …`, else the file name. Order: by file name, newest first; naming convention
-  `YYYY-MM-description.sql` with a test that flags files not following it. Every exam file is loaded in the tests
-  with foreign keys enforced (old MySQL/Access scripts may need small fixes). First exam file:
-  [2025-sept-hotel.sql](../src/databases/exams/2025-sept-hotel.sql) (hotel: Chambres, Clients, Réservations,
-  Paiements; loads with foreign keys enforced, checked 2026-12-01); not used by the app yet. Open: its name
-  uses a month name, not `YYYY-MM` — kept for now by the user; month names sort alphabetically (feb before
-  jan), so the naming rule and the sort order must be settled when the feature is built. Its column `Étage`
-  only matches with the capital É (SQLite ignores case only for plain ASCII letters).
+- Exam dialog: not yet checked by the user in the browser (look on PC and phone, search, choosing, Esc). Further
+  exam files added by the user (`2023-juin-restaurant`, `2024-juin-cartes`, `2024-sept-gym`, `2025-juin-loisirs`)
+  are in the folder but not committed; the tests load whatever files are there. The column `Étage` of the hotel exam only matches with
+  the capital É (SQLite ignores case only for plain ASCII letters).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the
@@ -244,8 +263,9 @@ Classes in [src/classes/](../src/classes/):
   `js-beautify` (pulled in by `@vue/test-utils`; only its HTML formatter is used), which otherwise brought
   `minimatch` < 11.0.1 (GHSA-g3hv-75wg-m249) and `glob` ≤ 14.0.5 (GHSA-qxr8-q827-836c).
 - The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
-  SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 372 kB / 120 kB
-  gzipped since PrimeVue's removal (was 673 kB / 178 kB), editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
+  SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 377 kB / 122 kB
+  gzipped with the exam dialog (v1.4.0; 372 kB / 120 kB after PrimeVue's removal, was 673 kB / 178 kB), each
+  exam 7–12 kB / 1–2 kB gzipped, downloaded when chosen; editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
   CPU 4× slower, no cache, median of 3): page visible after 1.5 s (was 8.4 s), editor ready after 9.0 s
   (was 8.4 s). Checked by the user in the browser on 2026-12-01 (PC and phone). The build still warns about
   the editor file being larger than 500 kB.

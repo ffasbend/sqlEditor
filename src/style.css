@@ -943,6 +943,106 @@ table tr td,table tr th {
     background: #f5f8ff;
 }
 
+/* Exam dialog (ExamDialog.vue): uses the parameter-dialog classes above for the frame,
+   header, Cancel and the top position on phones; these rules add the search and list */
+.exam-dialog__label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #25265e;
+}
+
+.exam-dialog__search {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid var(--primary-border-color);
+    border-radius: 4px;
+    /* 16px: smaller text makes iOS Safari zoom in when the field gets focus */
+    font-size: 16px;
+    color: #25265e;
+    font-family: inherit;
+}
+
+.exam-dialog__search:focus {
+    outline: 2px solid #0556f3;
+    outline-offset: 1px;
+}
+
+.exam-dialog__count {
+    margin: 8px 0;
+    font-size: 13px;
+    color: #5c5f62;
+}
+
+/* The list scrolls on its own, so the search field and Cancel stay visible */
+.exam-dialog__list {
+    max-height: min(50vh, 360px);
+    overflow-y: auto;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+}
+
+.exam-dialog__list li + li {
+    border-top: 1px solid #e2e8f0;
+}
+
+.exam-dialog__exam {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    background: #fff;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.exam-dialog__exam:hover:not(:disabled) {
+    background: #f5f8ff;
+}
+
+.exam-dialog__exam:focus-visible {
+    outline: 2px solid #0556f3;
+    outline-offset: -2px;
+}
+
+.exam-dialog__exam:disabled {
+    cursor: wait;
+}
+
+.exam-dialog__name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #25265e;
+}
+
+.exam-dialog__file {
+    font-size: 12px;
+    color: #5c5f62;
+}
+
+.exam-dialog__status {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #25265e;
+}
+
+.exam-dialog__error {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #b42318;
+}
+
 .feedback--success {
     color: #067647;
     background: #ecfdf3;

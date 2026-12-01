@@ -18,6 +18,9 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 ## General notes
 
 - **First, use select box (on top) to select an existing database**.
+- Old exams: choose **Exams…** (last entry of the select box), search by year or topic and click an exam
+  (or press Enter for the first one listed); the select box then shows `Exam: <name>`. Cancel or Esc keeps
+  the current database.
 - SELECT queries have live updates (with error messages).
 - INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**.
 - Foreign keys are enforced as in MS Access (referential integrity): an INSERT or UPDATE that refers to a
@@ -69,6 +72,11 @@ Requirements: Node `^22.13`, `^24` or `>=26` (recommended: Node 26, the Active L
   `@vue/test-utils` in `happy-dom` (`// @vitest-environment happy-dom` at the top of the test file).
 - Sample databases: one `.sql` file per database in `src/databases/`, listed (label and order) in
   `src/utils/dbs.ts`. To add one, add its file and one line there; `src/databases/templates/` is not offered.
+- Exam databases: drop a `.sql` file into `src/databases/exams/` (no list to edit; the files are public, so
+  old exams only). Name: `YYYY-MM-description.sql` or with a month name (`2025-sept-hotel.sql`; English or
+  French, see `src/utils/examFiles.ts`), lower case; the list is sorted newest first by that date. Its first
+  line `-- Exam: <name>` gives the name shown (else the file name). The tests (`src/utils/exams.test.ts`) check
+  the name and load every exam with foreign keys enforced; a file that turns them off fails.
 - Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,
   see `eslint.config.js`); only correctness rules, no formatting rules; `any` is not allowed.
 - Licences: every dependency must be open source (checked by `src/licenses.test.ts`). PrimeVue was replaced

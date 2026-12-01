@@ -4160,3 +4160,85 @@ CHORE: add the first exam database, 2025-sept-hotel.sql (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## "Exams…" overlay for old exam databases (v1.4.0)
+
+### Context
+
+The user asked to build the planned "Exams…" feature: the last entry of the database select box opens an
+overlay with a search field and a flat list of old exam databases (files in `src/databases/exams/`); the
+chosen exam is loaded and the select box shows "Exam: <name>"; Cancel / Esc keeps the current database.
+
+### Analysis
+
+- `import.meta.glob` gives each exam its own lazily loaded chunk, but the list needs every exam's name from its
+  first line `-- Exam: …` without downloading the files. A small Vite plugin in `vite.config.js` answers
+  `<file>.sql?exam-title` with `export default "<name>"`; an eager glob with that query gives the names, a lazy
+  glob with `?raw` the scripts. Vitest uses the same config, so the tests see the same list.
+- vue3-select-component sets its model before emitting `option-selected`, so choosing "Exams…" can put the
+  previous label back at once and open the dialog.
+- The user named the file `2025-sept-hotel.sql` (month name). Sorting by file name would put feb before jan, so
+  the date is parsed from the name: `YYYY-MM-…` or an English / French month name, newest first.
+- The dialog downloads the exam before closing, so a failed download (no connection) is shown in the dialog.
+
+### Justification
+
+- Plugin + two globs instead of an eager `?raw` glob: keeps the main bundle small as exams are added
+  (378 kB vs 377 kB before; each exam 1–2 kB gzipped, downloaded only when chosen).
+- Month names accepted instead of renaming files: follows the user's naming and keeps the order right.
+- The exam dialog reuses the parameter dialog's CSS classes (same frame, header, Cancel, top position on phones)
+  instead of duplicating them.
+- The chosen exam stays as an entry of the select box, so the box can show it with the existing
+  label-as-value setup.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/examFiles.ts` | New: `examTitle`, `examDateKey` (naming rule, month names), `sortExams`, `filterExams`, type `ExamEntry` |
+| `src/utils/exams.ts` | New: the exam list from `src/databases/exams/*.sql` (names eager, SQL lazy), newest first |
+| `vite.config.js` | `examTitlePlugin` for the `?exam-title` import |
+| `src/components/ExamDialog.vue` | New: `<dialog>` with search, list, keyboard, loading / error, Cancel / × / Esc |
+| `src/components/SqlExercise.vue` | Select options = samples + last exam + "Exams…"; `onDatabaseOption` |
+| `src/style.css` | Exam dialog styles (search, count, scrolling list, status, error) |
+| `src/utils/examFiles.test.ts`, `src/utils/exams.test.ts`, `src/components/ExamDialog.test.ts` | New tests |
+| `src/components/SqlExercise.test.ts` | "Exams…" loads a real exam; Cancel keeps the database |
+| `src/components/HelpDrawer.vue`, `README.md` | How to use "Exams…"; how to add an exam file |
+| `package.json`, `package-lock.json`, `changelog.md` | v1.4.0 |
+| `docs/app_state.md` | Feature, data model, UI, rules, tests, open items |
+
+### Versioning
+
+1.3.2 → 1.4.0
+
+### Content Record
+
+- "Exams…" is the last entry of the select box (only shown if there are exam files). The dialog lists the exams
+  newest first with name and file name; typing narrows the list (every word, any case, accents ignored), Enter
+  chooses the first one, ↓ / ↑ move through the list. The exam is downloaded, the dialog closes, the select box
+  shows "Exam: <name>" and the tables and the live query update.
+- Adding an exam: drop `YYYY-MM-description.sql` or `YYYY-<month>-description.sql` (e.g. `2025-sept-hotel.sql`)
+  into `src/databases/exams/` with a first line `-- Exam: <name>`; no list to edit. The tests check the name and
+  load every exam with foreign keys enforced; a file that turns them off fails.
+- Only `2025-sept-hotel.sql` is committed; the exam files the user added during the session
+  (`2023-juin-restaurant`, `2024-juin-cartes`, `2024-sept-gym`, `2025-juin-loisirs`) were left uncommitted.
+- Not yet checked in a real browser (look on PC and phone, Esc, focus).
+- Lint OK; typecheck OK; 491 tests, OK (committed files; 500 with three of the user's extra exam files present);
+  build OK (Node 26.13.1). `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: "Exams…" overlay for old exam databases (v1.4.0)
+
+- last entry of the database select box opens a searchable list of
+  the exam files in src/databases/exams/, newest first; the chosen
+  exam is loaded and shown as "Exam: <name>", Cancel/Esc keeps the
+  current database
+- names come from each file's "-- Exam:" line at build time; each
+  exam is its own file, downloaded only when chosen
+- file names may use a month number or name (2025-sept-hotel.sql);
+  tests check the names and load every exam with foreign keys on
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
