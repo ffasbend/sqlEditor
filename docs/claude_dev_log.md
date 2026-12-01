@@ -3692,3 +3692,52 @@ FIX: drawers no longer cut off their content on the right (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C step 1: Divider and ToggleSwitch replaced (v1.3.2)
+
+### Context
+
+The user started option C (replace PrimeVue) with its two simplest pieces, both only in the settings drawer.
+
+### Analysis
+
+- Tests first, against the PrimeVue version: `SettingsDrawer.test.ts` (switches reflect the stored levels,
+  toggling saves to the logger and localStorage, a separator line, and each switch named by its label). The
+  first three passed with PrimeVue; the name test failed (PrimeVue's switches had no label in our use).
+- A screenshot of the drawer showed its content cut off on the right: fixed and committed separately (f485afa).
+- Replacement: `<input type="checkbox" role="switch" class="switch">` with `<label for>` and
+  `aria-describedby` (description), styled like Aura's switch (2.5 × 1.5 rem track, 1 rem white knob, green
+  `#10b981` when on, focus ring on keyboard focus); `<hr class="divider">`. Icons `aria-hidden`.
+- Before/after screenshots (headless Chrome, 1280 px): same look. No other file imports
+  `primevue/toggleswitch` or `primevue/divider`.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SettingsDrawer.vue` | Native switch and `<hr>`; header comment; docs for `toggle` |
+| `src/components/SettingsDrawer.test.ts` | New component test |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Option C progress, tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 453 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: switches look and work as before (mouse, label click, Tab + Space).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: replace PrimeVue's ToggleSwitch and Divider in the settings (v1.3.2)
+
+- the log level switches are native checkboxes (role="switch") with a
+  label, so screen readers name them; the line is an <hr>
+- same look as before; first step of replacing PrimeVue
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -15,23 +15,30 @@
     <div class="levels">
       <div v-for="level in levelDisplayOrder" :key="level" class="level-row">
         <div class="level-info">
-          <span class="icon">{{ LOG_LEVEL_META[level].icon }}</span>
+          <span class="icon" aria-hidden="true">{{ LOG_LEVEL_META[level].icon }}</span>
           <div class="text">
-            <div class="label">{{ LOG_LEVEL_META[level].label }}</div>
-            <div class="description">
+            <label :for="`log-level-${level}`" class="label">{{ LOG_LEVEL_META[level].label }}</label>
+            <div :id="`log-level-${level}-description`" class="description">
               {{ LOG_LEVEL_META[level].description }}
             </div>
           </div>
         </div>
 
-        <ToggleSwitch
-          :modelValue="levels[level]"
-          @update:modelValue="(val) => toggle(level, val)"
+        <!-- A native checkbox shown as a switch: keyboard (Space), label and state for
+             screen readers come with the element -->
+        <input
+          :id="`log-level-${level}`"
+          type="checkbox"
+          role="switch"
+          class="switch"
+          :checked="levels[level]"
+          :aria-describedby="`log-level-${level}-description`"
+          @change="toggle(level, ($event.target as HTMLInputElement).checked)"
         />
       </div>
     </div>
 
-    <Divider />
+    <hr class="divider" />
 
     <div class="hint">
       Changes are saved automatically and persist across reloads.
@@ -41,9 +48,10 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch } from "vue";
+// Settings drawer: one switch per log level (saved in localStorage by the logger).
+// The switches are native checkboxes (role="switch") and the line an <hr>: PrimeVue's
+// ToggleSwitch and Divider were replaced (step 1 of replacing PrimeVue, option C).
 import Drawer from "primevue/drawer";
-import ToggleSwitch from "primevue/toggleswitch";
-import Divider from "primevue/divider";
 
 import { LOG_LEVEL_META, type LogLevel } from "../classes/Logger";
 import { logger } from "../utils/logger";
@@ -56,7 +64,11 @@ const levels = reactive<Record<LogLevel, boolean>>(logger.getLevels());
 // define order for UI display
 const levelDisplayOrder: LogLevel[] = ["success", "error", "info", "debug"];
 
-// Toggle handler
+/**
+ * Switches a log level on or off and saves it.
+ * @param level - The level.
+ * @param enabled - True to log messages of this level.
+ */
 function toggle(level: LogLevel, enabled: boolean) {
   logger.setLevel(level, enabled);
   levels[level] = enabled;
@@ -131,5 +143,58 @@ h2 {
 .hint {
   font-size: 0.8rem;
   color: #777;
+}
+
+/* The line above the hint (was PrimeVue's Divider) */
+.divider {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 1rem 0;
+}
+
+/* Switch (was PrimeVue's ToggleSwitch with the Aura theme): a checkbox drawn as a
+   track with a knob; green when on */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: 2.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: 999px;
+  background: #e2e8f0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.switch:checked {
+  background: #10b981;
+}
+
+.switch:checked::before {
+  transform: translateX(1rem);
+}
+
+.switch:focus-visible {
+  outline: 2px solid #0556f3;
+  outline-offset: 2px;
+}
+
+.label {
+  cursor: pointer;
 }
 </style>

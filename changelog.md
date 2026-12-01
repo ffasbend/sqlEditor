@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
+- The log level switches in the settings have a name for screen readers; clicking the label text toggles them too
 - Development: components are tested by rendering them (`@vue/test-utils`, `happy-dom`), including the whole page
 - Development: `./app.sh devel start` and `devel preview` run the server in the background and show its addresses
   (`--fg` for the foreground); `./app.sh devel log` follows its output; the preview is reachable from phones too
