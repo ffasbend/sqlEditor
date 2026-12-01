@@ -1,4 +1,8 @@
-// src/utils/Logger.ts
+// src/classes/Logger.ts
+// Console logger with switchable levels (settings drawer); the levels are kept in
+// localStorage under "loggerLevels" (see utils/storage.js for the safe access).
+import { readItem, writeItem } from "../utils/storage";
+
 export type LogLevel = "success" | "error" | "info" | "debug";
 
 export const LOG_LEVEL_META: Record<
@@ -31,8 +35,9 @@ export const LOG_LEVEL_META: Record<
   },
 };
 
-const LEVELS: Record<LogLevel, boolean> = {
-  success: false,
+/** Levels used when nothing (valid) is stored: only successful queries are logged. */
+const DEFAULT_LEVELS: Record<LogLevel, boolean> = {
+  success: true,
   error: false,
   info: false,
   debug: false,
@@ -49,20 +54,29 @@ export class Logger {
     debug: "color: gray; font-weight: normal",
   };
 
+  /**
+   * Creates the logger with the levels stored in localStorage. Missing, broken or
+   * unreadable stored levels (blocked storage) fall back to the defaults, so the
+   * app still starts.
+   */
   constructor() {
-    const savedLevels = localStorage.getItem(Logger.STORAGE_KEY);
-    this.levels = savedLevels
-      ? JSON.parse(savedLevels)
-      : {
-          success: true,
-          error: false,
-          info: false,
-          debug: false,
-        };
+    this.levels = { ...DEFAULT_LEVELS };
+    try {
+      const saved = JSON.parse(readItem(Logger.STORAGE_KEY) ?? "null");
+      if (saved && typeof saved === "object") {
+        // take only known levels with a boolean value
+        for (const level of Object.keys(DEFAULT_LEVELS) as LogLevel[]) {
+          if (typeof saved[level] === "boolean") this.levels[level] = saved[level];
+        }
+      }
+    } catch {
+      // broken JSON: keep the defaults
+    }
   }
 
+  /** Stores the levels in localStorage; a failure (blocked storage) is ignored. */
   private saveLevels() {
-    localStorage.setItem(Logger.STORAGE_KEY, JSON.stringify(this.levels));
+    writeItem(Logger.STORAGE_KEY, JSON.stringify(this.levels));
   }
 
   private log(level: LogLevel, args: unknown[]): void {

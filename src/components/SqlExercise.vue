@@ -465,6 +465,7 @@ import LiveIndicator from './LiveIndicator.vue';
 import SqlEditor from './SqlEditor.vue';
 import ResizeHandle from './ResizeHandle.vue';
 import { isRunSqlDisabled } from '../utils/runButton.js';
+import { browserStorage, readItem, writeItem } from '../utils/storage.js';
 import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout.js';
 
 /**
@@ -512,13 +513,13 @@ const visibleHelp = ref(false)
 // App version, injected at build time from package.json (see vite.config.js)
 const appVersion = __APP_VERSION__
 
-// SQL Editor content
-const sqlContent = ref(localStorage.getItem('sqlQuery') 
+// SQL Editor content, restored from localStorage (empty if storage is blocked)
+const sqlContent = ref(readItem('sqlQuery')
   || '-- Write your SQL query here\nSELECT ;');
 
-// Save automatically on change
+// Save automatically on change (ignored if storage is blocked)
 watch(sqlContent, (newVal) => {
-  localStorage.setItem('sqlQuery', newVal);
+  writeItem('sqlQuery', newVal);
 });
 
 
@@ -731,15 +732,6 @@ const loadInitialTables = () => {
 // Resizable PC layout: left / right column width and editor height
 // (see src/utils/layout.js; the CSS uses the values only in the PC layout)
 // ---------------------------------------------------------------------------
-
-/** Window storage, or undefined when access to it is blocked. */
-const browserStorage = () => {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-};
 
 // Whether the left (table structure) / right (available tables) column is collapsed
 // with the ◀ / ▶ buttons. Collapsing keeps the dragged width for reopening.

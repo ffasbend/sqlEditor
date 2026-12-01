@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Switching databases no longer uses more and more memory (the previous database is closed, sql.js is loaded only once)
+- The app also starts when the browser blocks site storage (the query and settings are then not remembered)
 
 ## [v1.1.1] - 2026-12-01
 

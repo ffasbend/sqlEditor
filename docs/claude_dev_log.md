@@ -1208,3 +1208,58 @@ FIX: close the previous database and load sql.js once (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Safe localStorage access (v1.1.2)
+
+### Context
+
+Second of four fixes from the code review discussion: `localStorage` was used without protection in
+`SqlExercise.vue` (saved query) and `Logger.ts` (log levels). With blocked site storage the logger,
+created when the app loads, threw and the app did not start.
+
+### Analysis
+
+- `layout.js` already guarded its storage access; the query and the logger did not.
+- `Logger` also crashed on broken JSON and accepted any stored object (missing levels became `undefined`).
+- The unused `LEVELS` constant in `Logger.ts` became `DEFAULT_LEVELS` (success on, others off).
+- The Logger test stubs `window` / `localStorage` with a throwing storage; it failed before the fix.
+
+### Justification
+
+One small helper module (`browserStorage`, `readItem`, `writeItem`) instead of try/catch at every call
+site; `layout.js` keeps taking the storage as a parameter (testable), fed by `browserStorage()`.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/storage.js` | New: `browserStorage`, `readItem`, `writeItem` (never throw) |
+| `src/utils/storage.test.js` | New tests for the helpers |
+| `src/classes/Logger.ts` | Header, safe read/write, broken/partial levels → defaults, `DEFAULT_LEVELS`, docs |
+| `src/classes/Logger.test.ts` | New: blocked storage, read/save, broken/partial levels |
+| `src/components/SqlExercise.vue` | Saved query via `readItem`/`writeItem`; local `browserStorage` copy removed |
+| `changelog.md` | v1.1.2 Fixed entry |
+| `docs/app_state.md` | Configuration (storage keys, default log levels corrected), tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Tests: 331 tests, OK; build OK (Node 26.13.1). The Logger tests failed before the fix.
+- Corrected in `docs/app_state.md`: default log levels are "only successful queries", not "all off".
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: start the app even when localStorage is blocked (v1.1.2)
+
+- the logger read localStorage without protection when the app loaded,
+  so blocked site storage stopped the app from starting
+- all storage access goes through utils/storage.js, which never throws;
+  broken or partial stored log levels fall back to the defaults
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
