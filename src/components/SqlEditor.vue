@@ -14,7 +14,13 @@
 // Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
 // error label passed in the "error" prop (e.g. "Query error") below the editor.
 import { ref, onMounted, onUnmounted, watch } from 'vue';
-import * as monaco from 'monaco-editor';
+// Only what the app needs (Monaco >= 0.56 entry points): the editor, its features
+// (find, bracket matching, …) and the SQL language. The full 'monaco-editor' entry also
+// loads CSS/HTML/JSON/TypeScript support and their workers (about 1 MB more JavaScript).
+import * as monaco from 'monaco-editor/editor';
+import 'monaco-editor/features/register.all';
+import 'monaco-editor/languages/definitions/sql/register';
+import '../utils/monacoWorker'; // where Monaco gets its web worker from
 
 const props = withDefaults(defineProps<{
   /** The SQL text (v-model). */

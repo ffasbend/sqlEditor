@@ -99,7 +99,10 @@ Classes in [src/classes/](../src/classes/):
   successful queries), `layoutSizes` (dragged PC sizes). All access goes through
   [storage.ts](../src/utils/storage.ts): blocked storage or broken values are ignored, the app still starts.
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
-  `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
+  `node_modules/sql.js` (no CDN).
+- Monaco editor 0.58: only the editor core, its features and the SQL language are loaded
+  ([SqlEditor.vue](../src/components/SqlEditor.vue)); its one web worker (editor worker) is bundled by Vite
+  with a `?worker` import ([monacoWorker.ts](../src/utils/monacoWorker.ts)), no Vite plugin.
 - sql.js is loaded once per page; selecting a database closes the previous one
   ([database.ts](../src/utils/database.ts)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
@@ -176,12 +179,12 @@ Classes in [src/classes/](../src/classes/):
 - Live site runs v1.1.0 (deployed 2026-11-30); v1.1.1, v1.1.2 and v1.2.0 are local until the next `./app.sh live deploy`.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
-- `vite-plugin-monaco-editor-esm` imports `esbuild` without declaring it; `esbuild` is
-  therefore an explicit devDependency (Vite 8 no longer brings it).
-- Build warns that the main chunk is larger than 500 kB (Monaco editor).
+- Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped
+  (Monaco 0.47 was 943 kB gzipped). Possible next step: load the editor lazily.
 - Mobile layout has limited usability.
 - Not yet tried in a real browser (no browser test in the session): the parameter dialog (v1.2.0,
-  incl. keyboard on a phone) and the component refactoring of v1.1.2 (DataTable, HelpDrawer, composables).
+  incl. keyboard on a phone), the name note, the component refactoring of v1.1.2 (DataTable, HelpDrawer,
+  composables) and Monaco 0.58 (typing, SQL highlighting, no worker error in the console).
 - Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
   [database.ts](../src/utils/database.ts))? Currently not enforced (SQLite default).
 - `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),

@@ -2265,3 +2265,72 @@ CHORE: update Vitest to 5.1.2 (v1.2.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Monaco editor 0.58 (v1.2.0)
+
+### Context
+
+Next step of the package updates: monaco-editor 0.47.0 → 0.58.0. The user chose option A
+(update, accepting a larger download) after the size comparison.
+
+### Analysis
+
+- Changelog 0.48–0.58: 0.53 deprecates the AMD build; 0.55 moves `languages.css/json/…` namespaces;
+  0.56 reorganizes the ESM entry points (`exports` map `./*` → `./esm/vs/*.js`). The app's API use
+  (`editor.create`, `getValue`/`setValue`, `onDidChangeModelContent`, `dispose`) is unchanged.
+- Build failed: `vite-plugin-monaco-editor-esm` 2.0.3 (its newest) resolves
+  `monaco-editor/esm/vs/editor/editor.worker`, which the new `exports` map no longer allows.
+- Fix: plugin and `esbuild` (only needed by the plugin) removed; `src/utils/monacoWorker.ts` sets
+  `MonacoEnvironment.getWorker` with Vite's `?worker` import of `monaco-editor/editor/editor.worker`
+  (0.58 still honours `getWorker`, see `StandaloneWebWorkerService`). The editor worker is returned for
+  every label (only SQL is used; returning nothing for other labels would need a type cast).
+- `SqlEditor.vue` imports `monaco-editor/editor`, `features/register.all` and
+  `languages/definitions/sql/register` instead of the full `monaco-editor` (which also emitted the
+  CSS/HTML/JSON/TS workers: `dist` 15 MB → 5.8 MB).
+- Sizes: main JS 3,695 kB (943 kB gzip) with 0.47 → 4,582 kB (1,169 kB gzip) with 0.58; editor
+  worker 110 → 99 kB gzip. Measured by building both versions; during that comparison a stash pop
+  was refused because `npm install` had rewritten `package-lock.json`; the one stray line (the old
+  Node range of the committed lockfile) was reset and the stash restored, nothing lost.
+- The committed `package-lock.json` still had the old `engines` range from the Vitest commit; this
+  commit's lockfile has the current one.
+
+### Justification
+
+The plugin is not maintained for Monaco ≥ 0.56, so staying on it would freeze Monaco at 0.47; Vite's
+own worker bundling is the documented approach. Loading only SQL limits the size growth.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | monaco-editor ^0.58.0; vite-plugin-monaco-editor-esm and esbuild removed |
+| `vite.config.js` | Plugin removed |
+| `src/utils/monacoWorker.ts` | New: `MonacoEnvironment.getWorker` with the editor worker |
+| `src/components/SqlEditor.vue` | Slim Monaco imports (editor, features, SQL) + worker setup |
+| `changelog.md` | v1.2.0 Changed entry |
+| `docs/app_state.md` | Configuration, known issues (bundle size), open browser checks |
+
+### Versioning
+
+No version change (v1.2.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 381 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Download grows by about 226 kB gzipped; possible follow-up: load the editor lazily.
+- Not checked in a browser: typing, SQL highlighting, the error label, no worker error in the console.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: update the Monaco editor to 0.58 (v1.2.0)
+
+- Monaco 0.56 changed its module paths, which broke the unmaintained
+  vite-plugin-monaco-editor-esm; the plugin and esbuild are removed and
+  Vite bundles the editor worker itself (utils/monacoWorker.ts)
+- only the editor, its features and the SQL language are loaded
+- main bundle 943 -> 1,169 kB gzipped; dist 15 -> 5.8 MB
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

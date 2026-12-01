@@ -3,7 +3,6 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import monacoEditorEsmPlugin from 'vite-plugin-monaco-editor-esm';
 
 // package.json is the single source of truth for the app version.
 // It is injected at build time as the global constant __APP_VERSION__.
@@ -15,12 +14,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
-  plugins: [
-    vue(),
-    // https://classic.yarnpkg.com/en/package/vite-plugin-monaco-editor
-    // https://github.com/vdesjs/vite-plugin-monaco-editor/issues/21
-    monacoEditorEsmPlugin(),
-  ],  
+  // The Monaco editor worker is bundled by Vite itself (src/utils/monacoWorker.ts).
+  plugins: [vue()],
   server: {
     allowedHosts: true,
   },
