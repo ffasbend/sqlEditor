@@ -14,9 +14,10 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # v6 of both actions run on Node 24 (v4 ran on Node 20, which GitHub deprecated)
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           # Active LTS (Node 26 "Lithium", LTS since 2026-10-28)
           node-version: 26

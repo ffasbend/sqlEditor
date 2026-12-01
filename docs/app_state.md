@@ -113,7 +113,7 @@ Classes in [src/classes/](../src/classes/):
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js), no `any`),
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict); all sources are TypeScript.
 - Requirements: Node `^22.13`, `^24` or `>=26` (`engines`; Vitest 5 excludes 20 and 25, ESLint 10 excludes 22.12 and 23), git >= 2.48.
-- CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
+- CI: GitHub Actions (Node 26; `actions/checkout@v6`, `actions/setup-node@v6`) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, lists the commits not yet pushed and asks
   "Push these N commits and deploy vX.Y.Z?" (`--yes` skips the question), tag, push `main`,
   commit + push `gh-pages` from the `dist/` worktree). Tags and CI do not deploy.

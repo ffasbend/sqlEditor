@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Development: `./app.sh live deploy` lists the commits not yet pushed and asks "Push these N commits and deploy vX.Y.Z?"
+- Development: CI uses `actions/checkout` and `actions/setup-node` v6 (Node 24 runtime; v4 ran on the deprecated Node 20)
 
 ## [v1.3.0] - 2026-12-01
 

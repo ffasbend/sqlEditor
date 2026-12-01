@@ -3329,3 +3329,48 @@ CHORE: list unpushed commits before deploying (v1.3.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## CI actions v6 (v1.3.1)
+
+### Context
+
+The user checked GitHub Actions and saw a warning "Node.js 20 is deprecated … actions/upload-artifact@v4"
+in a job named `build`: that is GitHub's own "pages build and deployment" workflow (not in the repository),
+no action possible. Our workflow (job `test-and-build`) used `actions/checkout@v4` and `actions/setup-node@v4`,
+which also target Node 20. The user asked to update to v6.
+
+### Analysis
+
+- Web search: `actions/checkout` v6 and `actions/setup-node` v6 run on Node 24 (runner ≥ v2.327.1, given on
+  GitHub-hosted runners); a `setup-node` v7 tag appears on mirrors but was not confirmed on GitHub.
+- `ci.yml`: both actions → `@v6`, with a comment; options (`node-version: 26`, `cache: npm`) unchanged.
+  YAML parses (Ruby). The workflow cannot be run locally: the next push shows the result.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `.github/workflows/ci.yml` | `actions/checkout@v6`, `actions/setup-node@v6` |
+| `changelog.md` | v1.3.1 Changed entry |
+| `docs/app_state.md` | CI line |
+
+### Versioning
+
+No version change (v1.3.1, not yet released).
+
+### Content Record
+
+- No app code change (last run: lint OK; typecheck OK; 432 tests, OK; build OK).
+- To check after the next push: the "CI" run is green and has no Node 20 warning.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: use actions/checkout and setup-node v6 in CI (v1.3.1)
+
+- v4 of both actions ran on Node 20, which GitHub deprecated; v6 runs
+  on Node 24
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
