@@ -44,7 +44,9 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 
 ## Data model
 
-Sample databases (SQL scripts in [src/utils/dbs.ts](../src/utils/dbs.ts)), created in
+Sample databases (one SQL script per database in [src/databases/](../src/databases/), listed in order in
+[src/utils/dbs.ts](../src/utils/dbs.ts) and built into the app with Vite's `?raw` import; `src/databases/templates/`
+holds scripts that are not offered, e.g. `demo.sql`), created in
 an in-memory SQLite DB on selection; no migrations:
 
 - Exercice 0 - Supermarché: Produit
@@ -160,11 +162,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 420 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 422 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
@@ -211,5 +213,3 @@ Classes in [src/classes/](../src/classes/):
 - Checked by the user in the browser on 2026-12-01: the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server
   and production build, no "Could not create web worker" warning).
-- `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),
-  kept as content.

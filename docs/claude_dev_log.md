@@ -2838,3 +2838,61 @@ ADD: explain duplicate key and missing value errors (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Sample databases as .sql files (v1.3.0)
+
+### Context
+
+Item 9 of the "anything else" list. Options: A `src/databases/*.sql` built in with `?raw`, B
+`public/databases/*.sql` fetched on selection (downloadable). Sizes: the scripts are about 60 kB,
+10 kB gzipped (vs. 1,169 kB for the app), so download size was no argument for B. The user chose A
+without a download button.
+
+### Analysis
+
+- The 11 scripts were written to files by a throwaway Vitest script that imported the old `dbs` (the exact
+  runtime strings; no backslashes or `${` in the template literals), file names from the labels (lower case,
+  accents removed, other characters → `-`).
+- The commented-out Demo database → `src/databases/templates/demo.sql` (not offered, as before); the three
+  commented-out empty templates (label only, empty script) were dropped.
+- `dbs.ts`: 11 `?raw` imports and the list (label + script) in the old order; `SampleDatabase` unchanged.
+- Check: `JSON.stringify(dbs)` after the change is byte-identical to before (throwaway test).
+- New `dbs.test.ts`: every `.sql` file (outside `templates/`) has an entry and vice versa, unique labels, no
+  empty script. CLAUDE.md, README and app_state updated.
+
+### Justification
+
+Same app behaviour (scripts in memory, instant selection, no fetch errors), with the SQL in real `.sql` files.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/databases/*.sql` (11), `src/databases/templates/demo.sql` | New: the sample scripts |
+| `src/utils/dbs.ts` | `?raw` imports and the list only |
+| `src/utils/dbs.test.ts` | New: list vs. files |
+| `CLAUDE.md`, `README.md` | Where the sample databases are |
+| `changelog.md` | v1.3.0 Changed entry |
+| `docs/app_state.md` | Data model, known issues (commented entries gone), tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 422 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: sample databases as .sql files in src/databases (v1.3.0)
+
+- one .sql file per sample database, built into the app with ?raw;
+  dbs.ts keeps only the list (same databases, same order, same text)
+- the commented-out Demo DB is now templates/demo.sql; the empty
+  templates are gone; a test checks the list against the files
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
