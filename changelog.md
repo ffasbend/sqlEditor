@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- The page appears much sooner on slow connections: the SQL editor loads separately ("Loading editor…")
 - Development: the sample databases are `.sql` files in `src/databases/` (same databases, same order)
 
 ## [v1.2.1] - 2026-12-01

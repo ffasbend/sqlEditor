@@ -163,11 +163,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 429 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 432 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
@@ -207,8 +207,11 @@ Classes in [src/classes/](../src/classes/):
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
-- Build warns that the main chunk is larger than 500 kB (Monaco editor): 4.58 MB, 1,169 kB gzipped
-  (Monaco 0.47 was 943 kB gzipped). Possible next step: load the editor lazily.
+- The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
+  SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB
+  gzipped, editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
+  CPU 4× slower, no cache, median of 3): page visible after 1.5 s (was 8.4 s), editor ready after 9.0 s
+  (was 8.4 s). The build still warns about the editor file being larger than 500 kB.
 - Mobile layout has limited usability.
 - Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
   820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;

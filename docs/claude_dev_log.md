@@ -3152,3 +3152,66 @@ DOCS: record the browser check of the MS Access conversions (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Lazy-loaded SQL editor, with measurement (v1.3.0)
+
+### Context
+
+Item "faster first load": the page stayed blank until the whole JavaScript (mostly Monaco) was loaded.
+The user asked for lazy loading with a before/after measurement.
+
+### Analysis
+
+- Measurement script (scratchpad, installed Chrome headless via the DevTools protocol): slow 4G
+  (150 ms latency, 1.6 Mbit/s down, 750 kbit/s up), CPU 4× slower, cache off, 390×844 phone; time from
+  navigation start to first contentful paint, to the select box, to `.monaco-editor`; 3 runs, median.
+- Before: main JavaScript 4,691 kB / 1,206 kB gzipped; first content, select box and editor all at 8.4 s.
+- Change: `SqlExercise.vue` loads `SqlEditor.vue` with `defineAsyncComponent` (`delay: 0`), placeholder
+  `EditorLoading.vue` ("Loading editor…", classes `sql-editor` / `editor-container`, so the PC flex rules
+  size it like the editor; 180 px otherwise via `.editor-placeholder`), `EditorLoadError.vue` if the file
+  cannot be loaded. Monaco and the worker setup are imported only by `SqlEditor.vue`.
+- After: main JavaScript 673 kB / 178 kB gzipped, editor file 4,013 kB / 1,026 kB gzipped; first content and
+  select box at 1.5 s, editor at 9.0 s (about 0.6 s later: its file is requested once the page runs).
+  Screenshot 3 s into the load: page complete, placeholder at the editor's size.
+- A first CSS insertion failed (anchor `.sql-editor-input__area {` occurs twice); added at a unique anchor.
+- Test `lazyEditor.test.ts`: async loading with placeholder and error component, no static `SqlEditor`
+  import, Monaco imported only by the editor and its worker setup; failed before.
+
+### Justification
+
+Same total download, but students see and use the page about 7 s sooner on a slow phone; replacing
+Monaco with a lighter editor would save more but is a much larger change.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | `defineAsyncComponent` for the editor |
+| `src/components/EditorLoading.vue`, `EditorLoadError.vue` | New placeholder / error |
+| `src/style.css` | `.editor-placeholder` |
+| `src/components/lazyEditor.test.ts` | New source test |
+| `changelog.md` | v1.3.0 Changed entry |
+| `docs/app_state.md` | Known issues (measurement), tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 432 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: placeholder briefly visible, editor appears in place (PC and phone).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: load the SQL editor after the page appears (v1.3.0)
+
+- the Monaco editor is loaded as its own file, with a "Loading editor…"
+  placeholder of the same size and a message if it cannot be loaded
+- slow 4G phone: page visible after 1.5 s instead of 8.4 s; main
+  JavaScript 178 kB instead of 1,206 kB gzipped
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -77,6 +77,28 @@ header, .flex-item-fill-space {
     padding: 3px 15px;
 }
 
+/* Placeholder while the editor loads, or its load error (EditorLoading.vue,
+   EditorLoadError.vue): the editor's height on phones/tablets; on PC the flex rules
+   for .editor-container size it like the editor */
+.editor-placeholder {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1px solid #dee2e6;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background: #f8f9fa;
+    color: #5c5f62;
+    font-size: 14px;
+    text-align: center;
+}
+
+.editor-placeholder--error {
+    color: #b42318;
+}
+
 /* Note above the editor (SqlExercise.vue): informs, does not block; blue so it is
    not read as an error */
 .name-warning {

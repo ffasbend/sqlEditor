@@ -321,7 +321,7 @@
 // drawers, the editor with the Run SQL button and live indicator, the query output and
 // the table panels (PC: three resizable columns; tablet/mobile: drawer and tabs).
 // The query logic is in useQueryRunner, the resizable layout in useResizableLayout.
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, defineAsyncComponent } from 'vue';
 import { Select as VueSelect } from 'vue3-select-component';
 import 'vue3-select-component/styles.css'; // its look; see the box-sizing note in style.css
 import Tabs from 'primevue/tabs';
@@ -334,7 +334,8 @@ import TablesDisplay from './TablesDisplay.vue';
 import TablesInfo from './TablesInfo.vue';
 import ResultDisplay from './ResultDisplay.vue';
 import LiveIndicator from './LiveIndicator.vue';
-import SqlEditor from './SqlEditor.vue';
+import EditorLoading from './EditorLoading.vue';
+import EditorLoadError from './EditorLoadError.vue';
 import ResizeHandle from './ResizeHandle.vue';
 import HelpDrawer from './HelpDrawer.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
@@ -346,6 +347,18 @@ import { readItem, writeItem } from '../utils/storage';
 import dbs from '../utils/dbs';
 import { useQueryRunner } from '../composables/useQueryRunner';
 import { useResizableLayout } from '../composables/useResizableLayout';
+
+/**
+ * The SQL editor (Monaco) is most of the app's JavaScript: loaded as its own file after
+ * the page appears, so a slow phone shows the page instead of a blank screen. Its
+ * placeholder has the editor's size; on a failed load (connection) a message asks to reload.
+ */
+const SqlEditor = defineAsyncComponent({
+  loader: () => import('./SqlEditor.vue'),
+  loadingComponent: EditorLoading,
+  errorComponent: EditorLoadError,
+  delay: 0,
+});
 
 /** Mobile/tablet drawer with the table structure, and the help drawer. */
 const visibleLeft = ref(false);
