@@ -3797,3 +3797,57 @@ REFACTOR: own v-tooltip directive instead of PrimeVue's Tooltip (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C step 3: own output tabs (v1.3.2)
+
+### Context
+
+The user confirmed the tooltips in the browser and asked to go on with the Tabs (phone / tablet layout:
+"Output" and "Available Tables").
+
+### Analysis
+
+- Before: screenshots and computed styles (headless Chrome, 390 × 844): tabs 165 × 49 px, padding 16 × 18 px,
+  14 px / 600; active `#0556f3` on `#f5f8ff`, inactive `#64748b` on `#fbfbfb`; most of it came from PrimeVue's
+  own styles, the button text used the browser's default font.
+- Test first (SqlExercise.test.ts): tab names and roles, Output selected, one shown panel with the result,
+  click switches to the tables, ArrowLeft moves the focus. Passed with PrimeVue once the test event set `code`
+  as well as `key` (PrimeVue reads `code`).
+- Replacement: `role="tablist"` with two `role="tab"` buttons (`aria-selected`, `aria-controls`, roving
+  `tabindex`), two `role="tabpanel"` with `v-show` (keeps the scroll position); ←/→ (wrapping), Home, End
+  select and focus. CSS: PrimeVue tab rules (`.p-tab-active`, `.p-tablist`, `.p-tabpanels`, `.p-tabs`) replaced
+  by rules for the markup with the measured values; app font; focus ring.
+- After: the same computed values; screenshots the same except the app font and the blue line under the
+  active tab, which the old CSS asked for but PrimeVue's tab bar covered.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | Own tabs markup, `activeTab`, `onTabKey`; PrimeVue Tabs imports removed |
+| `src/style.css` | Tab rules for the new markup; PrimeVue tab rules removed |
+| `src/components/SqlExercise.test.ts` | New tabs test |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Option C progress (tooltip checked), tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 459 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check on a phone / narrow window: tabs look and switch as before, arrow keys.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: own output tabs instead of PrimeVue's Tabs (v1.3.2)
+
+- "Output" / "Available Tables" on phones and tablets: tablist, tab and
+  tabpanel markup with arrow keys, same sizes and colours as before
+- third step of replacing PrimeVue
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

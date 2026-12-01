@@ -388,34 +388,41 @@ textarea {
     background: var(--output-header-color)
 }
 
+/* Output tabs of the phone / tablet layout (SqlExercise.vue; own markup since PrimeVue's
+   Tabs were replaced, same sizes and colours as before) */
 .output-header__container {
+    display: flex;
     background-color: var(--output-header-color);
     border: 1px solid var(--primary-border-color)
 }
 
 .output-header {
-    margin-right: 24px;
-    white-space: nowrap;
-    padding: 20px 0 6px;
-    text-align: center;
+    margin: 0;
+    padding: 16px 18px;
     width: calc(100% / 3);
-    cursor: pointer;
-    color: var(--seconday-color);
-    font-weight: 500;
-    line-height: 16px;
-    font-size: 14px
-}
-
-.output-header__container .p-tab-active {
-    border-bottom: 1px solid;
-    border-color: var(--mob-view-border-color);
-    color: var(--mob-view-border-color);
-    background-color: var(--plusbtn-background-color);
-}
-
-.output-header__container button {
-    border-radius: 0pt;
+    border: 0;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0;
     background-color: var(--output-header-color);
+    color: #64748b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer
+}
+
+.output-header[aria-selected="true"] {
+    border-bottom-color: var(--mob-view-border-color);
+    color: var(--mob-view-border-color);
+    background-color: var(--plusbtn-background-color)
+}
+
+.output-header:focus-visible {
+    outline: 2px solid #0556f3;
+    outline-offset: -2px
 }
 
 .output-table {
@@ -424,15 +431,7 @@ textarea {
     /* height: calc(100% - 20px); */
     background-color: var(--output-header-color);
 }
-.p-tablist, .p-tabpanels {
-   background-color: var(--output-header-color) !important; 
-}
-
-.p-tabs {
-    background-color: var(--output-header-color);
-}
-
-.p-tabs > .output-panels {
+.output__wrapper > .output-panels {
     overflow: auto;
     height: calc(100% - 20px);
     padding: 0 0 0px 0;

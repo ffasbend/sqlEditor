@@ -267,15 +267,28 @@
       </div>
 
       <!-- MOBILE - Tabs -->
-      <Tabs value="0" class="output__wrapper mobile-view">
-        <TabList class="output-header__container">
-            <Tab value="0" class="output-header">Output</Tab>
-            <Tab value="1" class="output-header">Available Tables</Tab>
-        </TabList>
+      <div class="output__wrapper mobile-view">
+        <!-- Tabs (WAI-ARIA tabs pattern): arrow keys / Home / End move between them -->
+        <div role="tablist" aria-label="Output and tables" class="output-header__container">
+          <button
+            v-for="(tab, i) in OUTPUT_TABS"
+            :key="tab.id"
+            :id="`output-tab-${tab.id}`"
+            type="button"
+            role="tab"
+            class="output-header"
+            :aria-selected="activeTab === tab.id"
+            :aria-controls="`output-panel-${tab.id}`"
+            :tabindex="activeTab === tab.id ? 0 : -1"
+            @click="activeTab = tab.id"
+            @keydown="onTabKey($event, i)"
+          >{{ tab.label }}</button>
+        </div>
 
-        <TabPanels class="output-panels">
+        <div class="output-panels">
           <!-- MOBILE - User Query Result -->
-          <TabPanel value="0" class="output-table">
+          <div v-show="activeTab === 'output'" id="output-panel-output" role="tabpanel"
+            aria-labelledby="output-tab-output" class="output-table">
             <div class="output-area">
               <div class="output-area__table">
                 <div v-if="userResult && userResult.length" class="mt-4">
@@ -284,16 +297,15 @@
               </div>
               <p class="success-message"></p>
             </div>
-            </TabPanel>
+          </div>
 
-            <!-- MOBILE - Available Tables Display -->
-            <TabPanel value="1" class="available-tables">
-              <TablesDisplay 
-                :tables="currentDb.tables"
-              />
-            </TabPanel>
-        </TabPanels>
-      </Tabs>
+          <!-- MOBILE - Available Tables Display -->
+          <div v-show="activeTab === 'tables'" id="output-panel-tables" role="tabpanel"
+            aria-labelledby="output-tab-tables" class="available-tables">
+            <TablesDisplay :tables="currentDb.tables" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- PC - divider between editor and available tables -->
@@ -324,11 +336,6 @@
 import { ref, onMounted, watch, defineAsyncComponent } from 'vue';
 import { Select as VueSelect } from 'vue3-select-component';
 import 'vue3-select-component/styles.css'; // its look; see the box-sizing note in style.css
-import Tabs from 'primevue/tabs';
-import TabList from 'primevue/tablist';
-import Tab from 'primevue/tab';
-import TabPanels from 'primevue/tabpanels';
-import TabPanel from 'primevue/tabpanel';
 import Drawer from 'primevue/drawer';
 import TablesDisplay from './TablesDisplay.vue';
 import TablesInfo from './TablesInfo.vue';
@@ -359,6 +366,30 @@ const SqlEditor = defineAsyncComponent({
   errorComponent: EditorLoadError,
   delay: 0,
 });
+
+/** The output tabs of the phone / tablet layout (replaced PrimeVue's Tabs). */
+const OUTPUT_TABS = [
+  { id: 'output', label: 'Output' },
+  { id: 'tables', label: 'Available Tables' },
+] as const;
+
+/** The selected output tab. */
+const activeTab = ref<(typeof OUTPUT_TABS)[number]['id']>('output');
+
+/**
+ * Keyboard on a tab: ← / → go to the previous / next tab (wrapping), Home / End to the
+ * first / last; the tab reached is selected and focused.
+ * @param event - The key event.
+ * @param index - The position of the tab that has the focus.
+ */
+const onTabKey = (event: KeyboardEvent, index: number) => {
+  const last = OUTPUT_TABS.length - 1;
+  const target = { ArrowLeft: index === 0 ? last : index - 1, ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  activeTab.value = OUTPUT_TABS[target].id;
+  document.getElementById(`output-tab-${OUTPUT_TABS[target].id}`)?.focus();
+};
 
 /** Mobile/tablet drawer with the table structure, and the help drawer. */
 const visibleLeft = ref(false);

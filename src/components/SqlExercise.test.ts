@@ -157,6 +157,42 @@ describe('SqlExercise page', () => {
     expect(document.body.textContent).not.toContain('No Database selected')
   })
 
+  // Phone / tablet layout: "Output" and "Available Tables" tabs (PrimeVue Tabs before
+  // option C, own markup after; both had to pass).
+  it('switches between the output and the available tables with the tabs', async () => {
+    localStorage.setItem('sqlQuery', 'SELECT NumCommande FROM Commande WHERE NumCommande = 1')
+    await mountPage()
+    ;(document.querySelector('[data-select-trigger]') as HTMLElement).click()
+    await flushPromises()
+    ;([...document.querySelectorAll('[role=option]')]
+      .find((o) => o.textContent?.includes('Exercice 5')) as HTMLElement).click()
+    await new Promise((r) => setTimeout(r, 600))
+    await flushPromises()
+
+    const tabs = [...document.querySelectorAll<HTMLElement>('.output__wrapper [role="tab"]')]
+    expect(tabs.map((t) => t.textContent?.trim())).toEqual(['Output', 'Available Tables'])
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false'])
+    /** Text of the tab panels that are shown (an inactive one is hidden or not rendered). */
+    const shownPanels = () => [...document.querySelectorAll<HTMLElement>('.output__wrapper [role="tabpanel"]')]
+      .filter((p) => !p.hidden && p.style.display !== 'none')
+      .map((p) => p.textContent ?? '')
+    expect(shownPanels()).toHaveLength(1)
+    expect(shownPanels()[0]).toContain('NumCommande')
+    expect(shownPanels()[0]).not.toContain('Concerner')
+
+    tabs[1].click()
+    await flushPromises()
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true'])
+    expect(shownPanels()).toHaveLength(1)
+    expect(shownPanels()[0]).toContain('Concerner')
+
+    // keyboard: the arrow keys move between the tabs
+    tabs[1].focus()
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true }))
+    await flushPromises()
+    expect(document.activeElement).toBe(tabs[0])
+  })
+
   it('opens the help drawer with the app version', async () => {
     await mountPage()
     const help = [...document.querySelectorAll('button.editor-btn')][0] as HTMLButtonElement
