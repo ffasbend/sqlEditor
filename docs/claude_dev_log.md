@@ -3614,3 +3614,35 @@ DOCS: record the planned "Exams…" overlay (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the parameter dialog cancel (v1.3.2)
+
+### Context
+
+The user confirmed in the browser that Cancel, × and Esc close the parameter dialog and cancel the query
+("Query cancelled."), after the change to `watch(visible)` in v1.3.2.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Recorded as checked |
+
+### Versioning
+
+No version change (v1.3.2, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 448 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the dialog cancel (v1.3.2)
+
+- the user confirmed Cancel, x and Esc cancel the parameter query
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
