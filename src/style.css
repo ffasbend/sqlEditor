@@ -282,7 +282,20 @@ header {
 .shrink-btn {
     position: absolute;
     background-color: var(--primary-background);
-    z-index: 1
+    z-index: 1;
+    /* a <button> (keyboard and screen readers); same box as the <a> it replaced */
+    margin: 0;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: normal;
+    color: var(--secondary-border-color);
+    display: inline-block
+}
+
+/* visible only when reached with the keyboard */
+.shrink-btn:focus-visible {
+    outline: 2px solid #0556f3;
+    outline-offset: 2px
 }
 
 .shrink-btn svg {

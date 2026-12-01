@@ -2896,3 +2896,52 @@ REFACTOR: sample databases as .sql files in src/databases (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Collapse buttons as real buttons (v1.3.0)
+
+### Context
+
+Item 6 of the "anything else" list: the ‹ › buttons that hide / show the side columns (PC layout) were
+`<a @click>` without `href`, so Tab skipped them and screen readers did not see a button.
+
+### Analysis
+
+- `SqlExercise.vue`: `<button type="button">` with `:aria-label` (same text as the tooltip),
+  `:aria-expanded="!leftCollapsed"` / `!rightCollapsed` and `aria-controls="left-side"` / `"right-side"`.
+- `style.css` `.shrink-btn`: button defaults reset to the old link's box (the global `a` rule gave
+  `font-size: 14px`, `display: inline-block`, colour): margin 0, inherited font, 14px, normal line height;
+  `:focus-visible` outline (keyboard only).
+- Test `collapseButtons.test.ts` (source: button, type, ARIA, no `<a @click>` left, focus ring); failed before.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlExercise.vue` | Two `<a>` → `<button>` with ARIA |
+| `src/style.css` | `.shrink-btn` button reset, focus ring |
+| `src/components/collapseButtons.test.ts` | New source test |
+| `changelog.md` | v1.3.0 Fixed entry |
+| `docs/app_state.md` | User interface, tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 426 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Not checked in a browser: same look and position as before, Tab reaches both buttons, Enter / Space
+  toggle, focus ring only with the keyboard.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: make the side column collapse buttons keyboard accessible (v1.3.0)
+
+- the ‹ › buttons were <a> elements without href, skipped by Tab;
+  now buttons with aria-expanded / aria-controls and a focus ring
+- same look and position as before
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

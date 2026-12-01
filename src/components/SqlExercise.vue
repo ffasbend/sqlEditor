@@ -110,11 +110,14 @@
       <div class="sql-editor__area" ref="editorAreaEl">
         <!-- Editor topbar -->
         <div class="editor-topbar">
-          <a @click="leftCollapsed = !leftCollapsed"
+          <button type="button" @click="leftCollapsed = !leftCollapsed"
             id="shrink-btn-left"
             class="shrink-btn pc-view"
             :class="leftCollapsed ? 'shrink-btn--right-side' : 'shrink-btn--left'"
             :title="leftCollapsed ? 'Show the table structure' : 'Hide the table structure'"
+            :aria-label="leftCollapsed ? 'Show the table structure' : 'Hide the table structure'"
+            :aria-expanded="!leftCollapsed"
+            aria-controls="left-side"
           >
             <svg
               width="16"
@@ -133,7 +136,7 @@
                 stroke-linejoin="round"
               ></path>
             </svg>
-          </a>
+          </button>
           <div class="input-tab">
             <h2>Input</h2>
           </div>
@@ -188,11 +191,14 @@
             >
               Run SQL 
             </button>
-            <a @click="rightCollapsed = !rightCollapsed"
+            <button type="button" @click="rightCollapsed = !rightCollapsed"
               id="shrink-btn-right"
               class="shrink-btn pc-view"
               :class="rightCollapsed ? 'shrink-btn--left-side' : 'shrink-btn--right'"
               :title="rightCollapsed ? 'Show the available tables' : 'Hide the available tables'"
+              :aria-label="rightCollapsed ? 'Show the available tables' : 'Hide the available tables'"
+              :aria-expanded="!rightCollapsed"
+              aria-controls="right-side"
             >
               <svg
                 width="16"
@@ -211,7 +217,7 @@
                   stroke-linejoin="round"
                 ></path>
               </svg>
-            </a>
+            </button>
           </div>
         </div>
 

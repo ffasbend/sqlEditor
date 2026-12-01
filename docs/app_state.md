@@ -88,7 +88,8 @@ Classes in [src/classes/](../src/classes/):
 - **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
   drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
-  double-click resets; ‹ › buttons collapse the side columns (dragged width kept). Only ≥ 1120 px;
+  double-click resets; ‹ › buttons collapse the side columns (dragged width kept; real `<button>`s with
+  `aria-expanded` / `aria-controls`, reachable with Tab, focus ring on keyboard focus). Only ≥ 1120 px;
   there the Monaco editor fills its area (180 px fixed on tablet / mobile).
 - Result and table cells ([DataTable.vue](../src/components/DataTable.vue), one component for both) show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
   decimal numbers are shown with at most 12 significant digits ([formatCell.ts](../src/utils/formatCell.ts)), values are not rounded.
@@ -162,11 +163,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 422 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 426 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the

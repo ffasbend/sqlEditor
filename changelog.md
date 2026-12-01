@@ -11,6 +11,11 @@ All notable changes to this project will be documented in this file.
 - Error messages for a duplicate primary key (`UNIQUE constraint failed`) and a missing required value
   (`NOT NULL constraint failed`) explain what is wrong
 
+### Fixed
+
+- The ‹ › buttons that hide or show the side columns can be used with the keyboard (Tab, Enter / Space)
+  and are announced by screen readers
+
 ### Changed
 
 - Development: the sample databases are `.sql` files in `src/databases/` (same databases, same order)
