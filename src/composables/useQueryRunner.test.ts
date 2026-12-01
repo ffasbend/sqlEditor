@@ -104,6 +104,18 @@ describe('useQueryRunner', () => {
     expect(runner.currentDb.value.tables[0].values).toHaveLength(4)
   })
 
+  it('explains a duplicate primary key', async () => {
+    const { runner, setSql } = setup()
+    await runner.selectDatabase(SCRIPT)
+    setSql("INSERT INTO Client VALUES (1, 'Klein', 'Lux')")
+    await runner.runQuery(false)
+    expect(runner.feedbackKind.value).toBe('error')
+    expect(runner.feedback.value).toBe(
+      'UNIQUE constraint failed: Client.Num. A record with this Num already exists in Client: ' +
+      'the primary key (or a unique field) must not repeat.'
+    )
+  })
+
   it('warns about an empty query on Run SQL', async () => {
     const { runner, setSql } = setup()
     await runner.selectDatabase(SCRIPT)

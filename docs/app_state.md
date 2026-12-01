@@ -118,7 +118,9 @@ Classes in [src/classes/](../src/classes/):
 
 - Foreign keys are enforced (`PRAGMA foreign_keys = ON` in [database.ts](../src/utils/database.ts), set before
   the sample script runs, so a script with inconsistent data fails to load). The SQLite message
-  "FOREIGN KEY constraint failed" gets an explanation ([sqlErrors.ts](../src/utils/sqlErrors.ts)). All sample
+  "FOREIGN KEY constraint failed" gets an explanation ([sqlErrors.ts](../src/utils/sqlErrors.ts)), as do
+  "UNIQUE constraint failed: T.C[, T.C2]" (duplicate primary key / unique value) and "NOT NULL constraint
+  failed: T.C" (missing required value); the original SQLite message stays first. All sample
   databases pass `PRAGMA foreign_key_check` (tested). Decided by the user on 2026-12-01.
 
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
@@ -158,7 +160,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 415 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 420 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version

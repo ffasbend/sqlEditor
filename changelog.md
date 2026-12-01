@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 - Foreign keys are enforced as in MS Access (referential integrity): a value must refer to an existing record,
   and a record that is still referred to cannot be deleted; the error message explains this
+- Error messages for a duplicate primary key (`UNIQUE constraint failed`) and a missing required value
+  (`NOT NULL constraint failed`) explain what is wrong
 
 ## [v1.2.1] - 2026-12-01
 

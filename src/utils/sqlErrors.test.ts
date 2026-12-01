@@ -12,6 +12,32 @@ describe('explainSqlError', () => {
     expect(text).toMatch(/still refers to it/)
   })
 
+  // A duplicate primary key: SQLite names the column(s), students need the meaning.
+  it('explains a duplicate primary key or unique value', () => {
+    expect(explainSqlError('UNIQUE constraint failed: Commande.NumCommande')).toBe(
+      'UNIQUE constraint failed: Commande.NumCommande. A record with this NumCommande already exists ' +
+      'in Commande: the primary key (or a unique field) must not repeat.'
+    )
+  })
+
+  it('explains a duplicate key of several columns', () => {
+    expect(explainSqlError('UNIQUE constraint failed: Concerner.NumCommande, Concerner.NumArticle')).toBe(
+      'UNIQUE constraint failed: Concerner.NumCommande, Concerner.NumArticle. A record with this ' +
+      'combination of NumCommande and NumArticle already exists in Concerner: the primary key ' +
+      '(or a unique field) must not repeat.'
+    )
+  })
+
+  it('explains a missing required value', () => {
+    expect(explainSqlError('NOT NULL constraint failed: Commande.NumCommande')).toBe(
+      'NOT NULL constraint failed: Commande.NumCommande. NumCommande in Commande must have a value.'
+    )
+  })
+
+  it('keeps names with spaces or accents', () => {
+    expect(explainSqlError('NOT NULL constraint failed: Livre.Numéro')).toMatch(/Numéro in Livre must have a value\.$/)
+  })
+
   it('leaves other messages unchanged', () => {
     expect(explainSqlError('no such table: Clients')).toBe('no such table: Clients')
   })

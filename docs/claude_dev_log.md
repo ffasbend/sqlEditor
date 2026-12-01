@@ -2790,3 +2790,51 @@ ADD: enforce foreign keys as in MS Access (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Explain duplicate key and missing value errors (v1.3.0)
+
+### Context
+
+Testing the foreign keys, the user got "UNIQUE constraint failed: Commande.NumCommande": an INSERT with an
+existing primary key (correct behaviour, also refused by MS Access), not a foreign key error. Test queries
+for the foreign keys on "Exercice 5 - Commandes" were given. The user asked to explain such messages too.
+
+### Analysis
+
+- `explainSqlError` now also handles "UNIQUE constraint failed: T.C[, T.C2 …]" ("A record with this C /
+  combination of C1 and C2 already exists in T: the primary key (or a unique field) must not repeat.") and
+  "NOT NULL constraint failed: T.C" ("C in T must have a value."); the SQLite message stays first.
+- Real SQLite messages checked with a throwaway test: `Ma table.a`, `Ma table.b c`, `K.x, K.y`; the column
+  list is split at ", " and each item at its first dot.
+- Tests: single and composite keys, NOT NULL, accented names, other messages unchanged; query runner with a
+  duplicate primary key. The four new `sqlErrors` tests failed before.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/sqlErrors.ts`, `.test.ts` | UNIQUE and NOT NULL explanations; tests |
+| `src/composables/useQueryRunner.test.ts` | Duplicate primary key message |
+| `changelog.md` | v1.3.0 Added entry |
+| `docs/app_state.md` | Business rule, tests |
+
+### Versioning
+
+No version change (v1.3.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 420 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: explain duplicate key and missing value errors (v1.3.0)
+
+- "UNIQUE constraint failed" now says that a record with this key
+  already exists (also for keys of several columns)
+- "NOT NULL constraint failed" says which column needs a value
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
