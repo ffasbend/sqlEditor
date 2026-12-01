@@ -2211,3 +2211,57 @@ FIX: keep the cursor in the first field of the parameter dialog (v1.2.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Vitest 5 (v1.2.0)
+
+### Context
+
+The user asked which packages need updates (`npm outdated`: all at "Wanted", six major updates
+open; `npm audit`: 0 vulnerabilities) and chose to start with Vitest 5, the only update fully
+checked by the tests.
+
+### Analysis
+
+- `npm install -D vitest@^5.1.2`: 381 tests pass unchanged; no deprecation warnings; lint, type
+  check and build OK (the tests' Vitest types still fit).
+- Vitest 5 engines: Node `^22.12 || ^24 || >=26` (drops Node 20 and 25). Combined with Vite 8
+  (`^20.19 || >=22.12`) and ESLint 10 (`^20.19 || ^22.13 || >=24`): `^22.13 || ^24 || >=26`.
+  Updated `engines`, `app.sh check_node` (now also rejects 20 and 25), README, app_state.
+  Node 20 reached end of life in April 2026; CI and the local setup use Node 26.
+
+### Justification
+
+Dev-only update, verified completely by the test run; the Node range follows the tools' own requirements.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `package.json`, `package-lock.json` | vitest ^5.1.2; `engines` |
+| `app.sh` | Node check: ^22.13, ^24 or >=26 |
+| `README.md` | Requirements |
+| `changelog.md` | v1.2.0 Changed entry |
+| `docs/app_state.md` | Requirements, tests (Vitest 5.1.2) |
+
+### Versioning
+
+No version change (v1.2.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 381 tests, OK (Vitest 5.1.2); build OK (Node 26.13.1).
+- Remaining major updates: monaco-editor 0.58, primevue 5 + @primeuix/themes 3, vue3-select-component 1.0
+  (each needs a browser check); typescript 7 blocked by typescript-eslint (< 6.1).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: update Vitest to 5.1.2 (v1.2.0)
+
+- all tests pass unchanged
+- Vitest 5 needs Node ^22.12, ^24 or >=26: the project now requires
+  Node ^22.13, ^24 or >=26 (Node 20 is end of life)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

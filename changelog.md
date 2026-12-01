@@ -14,6 +14,10 @@ All notable changes to this project will be documented in this file.
 - A note above the editor when a table or column name in brackets stands where a value is expected
   (`Prix > [prix]` compares the column with itself; use a name like `[Prix minimum]` to be asked for a value)
 
+### Changed
+
+- Development: tests run on Vitest 5; development needs Node `^22.13`, `^24` or `>=26` (Node 20 is no longer supported)
+
 ## [v1.1.2] - 2026-12-01
 
 ### Fixed

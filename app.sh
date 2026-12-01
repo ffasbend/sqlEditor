@@ -57,9 +57,10 @@ check_node() {
   local v major minor
   v="$(node -p 'process.versions.node')"
   IFS=. read -r major minor _ <<<"$v"
-  # Vite 8 needs ^20.19 or >=22.12; ESLint 10 needs ^20.19, ^22.13 or >=24 (no 21 / 23).
-  if (( major < 20 || (major == 20 && minor < 19) || (major == 22 && minor < 13) || major == 21 || major == 23 )); then
-    die "Node $v is not supported: Vite 8 and ESLint 10 need ^20.19.0, ^22.13.0 or >=24."
+  # Vite 8 needs ^20.19 or >=22.12; ESLint 10 ^20.19, ^22.13 or >=24; Vitest 5 ^22.12,
+  # ^24 or >=26. Together: ^22.13, ^24 or >=26 (no 20, 21, 23, 25).
+  if (( major < 22 || (major == 22 && minor < 13) || major == 23 || major == 25 )); then
+    die "Node $v is not supported: Vite 8, ESLint 10 and Vitest 5 need ^22.13.0, ^24 or >=26."
   fi
   # Odd major versions never become LTS and reach end-of-life after ~8 months.
   if (( major % 2 == 1 )); then
