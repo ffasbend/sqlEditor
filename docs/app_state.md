@@ -97,7 +97,7 @@ Classes in [src/classes/](../src/classes/):
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict). Not checked yet:
-  `main.js`, the `.js` tests outside `src/utils` and components without `lang="ts"`.
+  `SqlExercise.vue` (the only component without `lang="ts"`).
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
@@ -135,7 +135,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict; `main.js`, `.js` tests outside `src/utils` and non-TS components not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict; `SqlExercise.vue` not checked yet); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version

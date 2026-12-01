@@ -1,4 +1,4 @@
-// src/version.test.js
+// src/version.test.ts
 // Guards against version drift: package.json is the single source of truth for
 // the app version, and changelog.md must document that same version on top.
 // If this test fails, fix the versions, never the test.
@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs'
 
 /**
  * Reads a file relative to the project root.
- * @param {string} name - File name relative to the project root.
- * @returns {string} The file content as UTF-8 text.
+ * @param name - File name relative to the project root.
+ * @returns The file content as UTF-8 text.
  */
-const readRootFile = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf-8')
+const readRootFile = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), 'utf-8')
 
 describe('app version', () => {
   const pkgVersion = JSON.parse(readRootFile('package.json')).version

@@ -14,19 +14,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// Structure of all tables of the current database (one TableInfo per table).
+import type { Table } from '../classes/Table';
 import TableInfo from './TableInfo.vue';
 
-/**
- * Props:
- * - tables: The result array returned by SQL.js exec method for all tables.
- */
-defineProps({
-  tables: {
-    type: Array,
-    required: true,
-  },
-});
-
+defineProps<{
+  /** All tables of the current database. */
+  tables: Table[];
+}>();
 </script>
 

@@ -9,8 +9,7 @@
               <span
                 :class="{ 'primary-key': col.isPrimaryKey(), 
                           'foreign-key': col.isForeignKey() }"
-                v-tooltip.top="col.isForeignKey() ? 
-                  col.fk.referencedTable + ' > ' + col.fk.referencedColumn : null"
+                v-tooltip.top="col.fk ? col.fk.referencedTable + ' > ' + col.fk.referencedColumn : null"
               >
                 {{ col.name }}
               </span>
@@ -34,22 +33,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // Shows the records of one database table; NULL values are shown greyed out,
 // decimal numbers with at most 12 significant digits (formatCell).
+import type { Table } from '../classes/Table';
 import { formatCell } from '../utils/formatCell';
 
-/**
- * Props:
- * - result: The result array returned by SQL.js exec method.
- */
-defineProps({
-  result: {
-    type: Object,
-    required: true,
-  },
-});
-
+defineProps<{
+  /** The table (columns with key information, and its rows). */
+  result: Table | null;
+}>();
 </script>
 
 <style scoped>

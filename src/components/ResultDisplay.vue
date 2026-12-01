@@ -27,22 +27,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // Shows a result table: column names and rows; NULL values are shown greyed out,
 // decimal numbers with at most 12 significant digits (formatCell).
+import type { QueryExecResult } from 'sql.js';
 import { formatCell } from '../utils/formatCell';
 
-/**
- * Props:
- * - result: The result array returned by SQL.js exec method.
- */
-defineProps({
-  result: {
-    type: Object,
-    required: true,
-  },
-});
-
+defineProps<{
+  /** The result sets returned by sql.js exec() (one per SELECT), or null. */
+  result: QueryExecResult[] | null;
+}>();
 </script>
 
 <style scoped>

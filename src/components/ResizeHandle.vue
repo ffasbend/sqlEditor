@@ -17,7 +17,7 @@
   ></div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // A draggable divider between two areas. It does not size anything itself: it reports
 // how far it was dragged and the parent changes the sizes.
 // - orientation "vertical": a vertical line between columns, dragged left/right
@@ -26,33 +26,36 @@
 import { ref } from 'vue';
 import { KEY_STEP } from '../utils/layout';
 
-const props = defineProps({
+const props = withDefaults(defineProps<{
   /** 'vertical' (between columns) or 'horizontal' (between rows). */
-  orientation: { type: String, default: 'vertical' },
+  orientation?: 'vertical' | 'horizontal';
   /** Accessible name and tooltip, e.g. "Resize the table structure". */
-  label: { type: String, default: 'Resize' },
-});
+  label?: string;
+}>(), { orientation: 'vertical', label: 'Resize' });
 
-/**
- * Events:
- * - start: a drag begins (the parent measures the current sizes)
- * - move(delta): px moved since start (x for vertical, y for horizontal handles)
- * - end: the drag ended (the parent saves the sizes)
- * - reset: double-click, back to the default size
- */
-const emit = defineEmits(['start', 'move', 'end', 'reset']);
+const emit = defineEmits<{
+  /** A drag begins (the parent measures the current sizes). */
+  start: [];
+  /** Px moved since start (x for vertical, y for horizontal handles). */
+  move: [delta: number];
+  /** The drag ended (the parent saves the sizes). */
+  end: [];
+  /** Double-click: back to the default size. */
+  reset: [];
+}>();
 
 const dragging = ref(false);
 let startPos = 0;
 
 /** Position along the drag axis. */
-const axisPos = (event) => (props.orientation === 'vertical' ? event.clientX : event.clientY);
+const axisPos = (event: PointerEvent): number =>
+  (props.orientation === 'vertical' ? event.clientX : event.clientY);
 
 /** Starts a drag; pointer capture keeps the events coming even over the editor. */
-const onPointerDown = (event) => {
+const onPointerDown = (event: PointerEvent) => {
   if (event.button !== 0) return;
   event.preventDefault();
-  event.currentTarget.setPointerCapture(event.pointerId);
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   dragging.value = true;
   startPos = axisPos(event);
   document.body.classList.add(`is-resizing-${props.orientation}`);
@@ -60,24 +63,25 @@ const onPointerDown = (event) => {
 };
 
 /** Reports the distance moved since the start of the drag. */
-const onPointerMove = (event) => {
+const onPointerMove = (event: PointerEvent) => {
   if (dragging.value) emit('move', axisPos(event) - startPos);
 };
 
 /** Ends the drag. */
-const onPointerUp = (event) => {
+const onPointerUp = (event: PointerEvent) => {
   if (!dragging.value) return;
   dragging.value = false;
-  if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-    event.currentTarget.releasePointerCapture(event.pointerId);
+  const target = event.currentTarget as HTMLElement;
+  if (target.hasPointerCapture?.(event.pointerId)) {
+    target.releasePointerCapture(event.pointerId);
   }
   document.body.classList.remove(`is-resizing-${props.orientation}`);
   emit('end');
 };
 
 /** Arrow keys move the divider by KEY_STEP px, as one short drag. */
-const onKeyDown = (event) => {
-  const keys = props.orientation === 'vertical'
+const onKeyDown = (event: KeyboardEvent) => {
+  const keys: Record<string, number> = props.orientation === 'vertical'
     ? { ArrowLeft: -KEY_STEP, ArrowRight: KEY_STEP }
     : { ArrowUp: -KEY_STEP, ArrowDown: KEY_STEP };
   if (!(event.key in keys)) return;

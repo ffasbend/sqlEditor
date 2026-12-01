@@ -1,4 +1,4 @@
-// src/components/feedbackStyles.test.js
+// src/components/feedbackStyles.test.ts
 // Checks that the message below the editor only uses styles the app defines.
 // Bug before v1.1.2: it used Bootstrap classes (alert, alert-danger, d-block, mt-2)
 // although Bootstrap is not installed, so errors and warnings had no colour, and
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** Reads a source file relative to this test. */
-const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf-8')
+const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf-8')
 
 const exercise = read('./SqlExercise.vue')
 const editor = read('./SqlEditor.vue')

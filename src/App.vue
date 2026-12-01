@@ -5,6 +5,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// Root component: the whole app is the SQL exercise page.
 import SqlExercise from './components/SqlExercise.vue';
 </script>

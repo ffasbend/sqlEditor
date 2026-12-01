@@ -20,34 +20,23 @@
 </template>
 
 <script setup lang="ts">
-/**
- * Component props:
- *
- * @prop isAutoDisabled
- * Indicates whether live updates are automatically disabled
- * due to a parametrized query or a non-SELECT query.
- *
- * @prop isUserDisabled
- * Indicates whether live updates are manually disabled by the user.
- */
-defineProps({
-  // Are live updates auto-disabled for unsupported query types?
-  isAutoDisabled: { 
-    type: Boolean,
-    required: true,
-  },
-  // Are live updates manually disabled by the user?
-  isUserDisabled: { 
-    type: Boolean,
-    required: false,
-  },
-});
+// Status indicator of the live updates (green: on; otherwise off, automatically
+// for queries that cannot run live, or by the user). A click toggles them.
+defineProps<{
+  /** Live updates are automatically off (parameter query, non-SELECT, several statements). */
+  isAutoDisabled: boolean;
+  /** Live updates were switched off by the user. */
+  isUserDisabled?: boolean;
+}>();
 
-// Declare emit
-const emit = defineEmits(["click"]);
+const emit = defineEmits<{
+  /** The user clicked the indicator (toggle live updates). */
+  click: [];
+}>();
 
+/** Forwards a click on the indicator. */
 function handleClick() {
-  emit("click");
+  emit('click');
 }
 </script>
 

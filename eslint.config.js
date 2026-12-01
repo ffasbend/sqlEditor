@@ -27,7 +27,7 @@ export default tseslint.config(
     },
     rules: {
       // Catches a URL pasted as a statement (`https://x.y/z();` = label + comment),
-      // which silently removed a call in v1.0.10 (see source-sanity.test.js).
+      // which silently removed a call in v1.0.10 (see source-sanity.test.ts).
       'no-labels': 'error',
       // Unused variables are dead code; `_name` marks an intentionally unused one.
       '@typescript-eslint/no-unused-vars': ['error', {

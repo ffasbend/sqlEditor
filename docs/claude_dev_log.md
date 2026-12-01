@@ -1781,3 +1781,65 @@ REFACTOR: convert accessSql and its tests to TypeScript (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## TypeScript step 3a: entry point, small components, remaining tests (v1.1.2)
+
+### Context
+
+Step 3 of the TypeScript plan: the components. Done in three commits: (a) entry point, the small
+components and the remaining `.js` tests; (b) splitting and converting `SqlExercise.vue`;
+(c) merging the two table components.
+
+### Analysis
+
+- `<script setup lang="ts">` with type-based `defineProps<…>()` / `defineEmits<…>()` in TableInfo,
+  TablesInfo, TableDisplay, TablesDisplay, ResultDisplay, ResizeHandle, SqlEditor, App;
+  LiveIndicator (already TS) switched to the same style. Props typed with the real types
+  (`Table`, `TableColumn`, sql.js `QueryExecResult`), DOM events (`PointerEvent`, `KeyboardEvent`),
+  Monaco `IStandaloneCodeEditor`.
+- `main.js` → `main.ts` (`index.html` updated); `version`, `source-sanity`, `feedbackStyles`
+  tests → `.ts`.
+- Type check findings: the FK tooltips used `col.isForeignKey() ? col.fk.…`, which TypeScript cannot
+  narrow → `col.fk ? …` (same result). Monaco `autoClosingBrackets: true` is not a valid value
+  (Monaco fell back to its default `'languageDefined'`) → set to `'languageDefined'` explicitly
+  (no change in behaviour).
+- A browser smoke test (Playwright in the scratchpad) was not possible: installing Playwright was
+  denied by the permission system in this session.
+
+### Justification
+
+Type-based props are checked in the templates (vue-tsc), runtime `type: Array` props were not.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/{TableInfo,TablesInfo,TableDisplay,TablesDisplay,ResultDisplay,ResizeHandle,SqlEditor,LiveIndicator}.vue`, `src/App.vue` | `lang="ts"`, typed props/emits, header comments |
+| `src/main.js` → `src/main.ts`, `index.html` | Entry point in TS, header comment |
+| `src/{version,source-sanity}.test.js`, `src/components/feedbackStyles.test.js` → `.ts` | Typed |
+| `CLAUDE.md`, `README.md`, `eslint.config.js` | File names |
+| `changelog.md` | v1.1.2 Changed entry extended |
+| `docs/app_state.md` | What is not type-checked yet |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 340 tests, OK; build OK (Node 26.13.1).
+- Not checked in a real browser (Playwright install denied); worth a manual look: editor, FK tooltips,
+  resize handles.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: convert the entry point, small components and tests to TypeScript (v1.1.2)
+
+- main.ts, App and all components except SqlExercise use lang="ts" with
+  typed props and emits; the remaining tests are TypeScript
+- the type check found a non-narrowing FK tooltip check and an invalid
+  Monaco option value (true); both fixed without a change in behaviour
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

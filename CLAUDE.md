@@ -153,7 +153,7 @@ used for the build.
   (`localStorage`, DOM) instead of using a real browser. The pure functions in
   `src/utils/accessSql.ts` (MS Access → SQLite conversion) are the first candidates.
 - Pass fixed dates (`now` parameters) instead of relying on the current time.
-- `src/version.test.js` fails if the version values (see "Versioning") drift
+- `src/version.test.ts` fails if the version values (see "Versioning") drift
   apart — fix the versions, never the test.
 
 ## Git repository
@@ -194,7 +194,7 @@ truth is the `version` field in `package.json`. `vite.config.js` injects it at
 build time as the global constant `__APP_VERSION__`, which the help drawer header
 in `src/components/SqlExercise.vue` shows. Never hard-code the version anywhere
 else. The newest version section in `changelog.md` must match it (checked by
-`src/version.test.js`).
+`src/version.test.ts`).
 
 - Patch fix (bug, typo, minor tweak) → increment last digit, e.g. `1.0.11` → `1.0.12`
 - New feature → increment middle digit and reset patch, e.g. `1.0.12` → `1.1.0`

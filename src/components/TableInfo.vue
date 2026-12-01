@@ -28,8 +28,7 @@
           <span
             :class="{ 'primary-key': res.isPrimaryKey(), 
                       'foreign-key': res.isForeignKey() }"
-            v-tooltip.top="res.isForeignKey() ? 
-              res.fk.referencedTable + ' > ' + res.fk.referencedColumn : null"
+            v-tooltip.top="res.fk ? res.fk.referencedTable + ' > ' + res.fk.referencedColumn : null"
           >
             {{ res.name }}
           </span>
@@ -42,23 +41,17 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// Structure of one table: its name and its columns with type, primary key (bold,
+// underlined) and foreign key (red italic, tooltip with the target table/column).
+import type { TableColumn } from '../classes/TableColumn';
 
-
-/**
- * Props:
- * - result: The result array returned by SQL.js exec method.
- */
-defineProps({
-  label: {
-    type: String,
-    required: true,
-  },
-  result: {
-    type: Array,
-    required: true,
-  },
-});
+defineProps<{
+  /** The table name. */
+  label: string;
+  /** The columns of the table. */
+  result: TableColumn[];
+}>();
 </script>
 
 

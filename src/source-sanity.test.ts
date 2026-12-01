@@ -1,4 +1,4 @@
-// src/source-sanity.test.js
+// src/source-sanity.test.ts
 // Static checks on the source files for mistakes that are valid JavaScript but
 // silently break the app, e.g. a URL pasted over a statement: `https://x.y/z();`
 // parses as the label `https:` followed by a `//` comment, so the call is lost
@@ -12,10 +12,10 @@ const SRC_DIR = fileURLToPath(new URL('.', import.meta.url))
 
 /**
  * Recursively lists all .js, .ts and .vue source files (tests excluded).
- * @param {string} dir - Directory to scan.
- * @returns {string[]} Absolute file paths.
+ * @param dir - Directory to scan.
+ * @returns Absolute file paths.
  */
-const listSourceFiles = (dir) =>
+const listSourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return listSourceFiles(path)

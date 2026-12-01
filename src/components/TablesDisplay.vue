@@ -13,20 +13,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// Records of all tables of the current database (one TableDisplay per table).
+import type { Table } from '../classes/Table';
 import TableDisplay from './TableDisplay.vue';
 
-/**
- * Props:
- * - tables: The result array returned by SQL.js exec method for all tables.
- */
-defineProps({
-  tables: {
-    type: Array,
-    required: true,
-  },
-});
-
+defineProps<{
+  /** All tables of the current database. */
+  tables: Table[];
+}>();
 </script>
 
 <style scoped>

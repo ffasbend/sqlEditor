@@ -10,29 +10,32 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
 // error label passed in the "error" prop (e.g. "Query error") below the editor.
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import * as monaco from 'monaco-editor';
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: ''
-  },
-  error: {
-    type: String,
-    default: ''
-  }
-});
+const props = withDefaults(defineProps<{
+  /** The SQL text (v-model). */
+  modelValue?: string;
+  /** Error label shown below the editor ('' = none). */
+  error?: string;
+}>(), { modelValue: '', error: '' });
 
-const emit = defineEmits(['update:modelValue', 'change']);
-const editorContainer = ref(null);
-let editor = null;
+const emit = defineEmits<{
+  /** v-model update with the new text. */
+  'update:modelValue': [value: string];
+  /** The text changed (every edit). */
+  change: [value: string];
+}>();
+
+const editorContainer = ref<HTMLElement | null>(null);
+let editor: monaco.editor.IStandaloneCodeEditor | null = null;
 
 onMounted(() => {
-  editor = monaco.editor.create(editorContainer.value, {
+  if (!editorContainer.value) return;
+  const instance = monaco.editor.create(editorContainer.value, {
     value: props.modelValue,
     language: 'sql',
     theme: 'vs',
@@ -43,17 +46,19 @@ onMounted(() => {
     automaticLayout: true,
     fontSize: 14,
     tabSize: 2,
-    folding: false, 
-    autoClosingBrackets: true,
+    folding: false,
+    // Monaco's default; `true` (used before) is not a valid value and fell back to it
+    autoClosingBrackets: 'languageDefined',
   });
-
-  editor.onDidChangeModelContent(() => {
-    const value = editor.getValue();
+  instance.onDidChangeModelContent(() => {
+    const value = instance.getValue();
     emit('update:modelValue', value);
     emit('change', value);
   });
+  editor = instance;
 });
 
+// Text set from outside (e.g. restored query): update the editor if it differs
 watch(() => props.modelValue, (newValue) => {
   if (editor && editor.getValue() !== newValue) {
     editor.setValue(newValue);
@@ -61,9 +66,7 @@ watch(() => props.modelValue, (newValue) => {
 });
 
 onUnmounted(() => {
-  if (editor) {
-    editor.dispose();
-  }
+  editor?.dispose();
 });
 </script>
 

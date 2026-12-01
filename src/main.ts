@@ -1,4 +1,7 @@
-// https://primevue.org/vite
+// src/main.ts
+// App entry point: creates the Vue app with PrimeVue (Aura theme, dark mode from the
+// system setting) and the tooltip directive, and mounts it on #app.
+// PrimeVue setup: https://primevue.org/vite
 
 import { createApp } from 'vue';
 import PrimeVue from 'primevue/config';

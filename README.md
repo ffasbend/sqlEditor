@@ -57,7 +57,7 @@ Use the helper script from the project root (`./app.sh help` lists all commands)
 Requirements: Node `^20.19`, `^22.13` or `>=24` (recommended: Node 26, the Active LTS), git `>= 2.48` (Sourcetree: use System Git).
 
 - Version: set it only in `package.json`; it is shown in the help section and must
-  match the newest entry in `changelog.md` (checked by `src/version.test.js`).
+  match the newest entry in `changelog.md` (checked by `src/version.test.ts`).
 - Tests live next to the code as `src/**/*.test.{js,ts}`.
 - Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,
   see `eslint.config.js`); only correctness rules, no formatting rules.
