@@ -186,8 +186,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.3.0 (tag `v1.3.0`, deployed 2026-12-01; v1.2.1 was never released on its own). v1.3.1 (deploy
-  script lists unpushed commits) is local until the next `./app.sh live deploy`.
+- Live site runs v1.3.1 (tag `v1.3.1` at ae0d4fa, deployed 2026-12-01). v1.2.1 was never released on its own.
 - Decided 2026-12-01: PrimeVue stays on 4.5.x (`~4.5.5`, MIT) and `@primeuix/themes` on 2.0.x (`~2.0.3`).
   PrimeVue 5 / themes 3 use the commercial "PrimeUI License" (licence key, yearly renewal of the free
   Community License, possible licence notice in the app). [licenses.test.ts](../src/licenses.test.ts) fails if a
@@ -212,8 +211,9 @@ Classes in [src/classes/](../src/classes/):
   menu is hidden; confirmed by the user on 2026-12-01: the warning is gone. Console errors from browser
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
 - CI confirmed green on GitHub for the v1.3.0 push (2026-12-01; checkout/setup-node v4). The switch to v6
-  (v1.3.1) is still to be confirmed after the next push. The "Node.js 20 is deprecated" warning of the job `build`
-  comes from GitHub's own "pages build and deployment" workflow, not from this repository.
+  (v1.3.1, pushed) is still to be confirmed (CI run of ae0d4fa green, no Node 20 warning). The "Node.js 20 is
+  deprecated … actions/upload-artifact@v4" warning of the job `build` comes from GitHub's own "pages build and
+  deployment" workflow (seen again for v1.3.1), not from this repository; it cannot be fixed here.
 - `npm audit`: 0 vulnerabilities.
 - The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
   SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB

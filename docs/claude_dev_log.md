@@ -3407,3 +3407,43 @@ DOCS: record the first green CI run on GitHub (v1.3.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## v1.3.1 deployed; pages warning explained again
+
+### Context
+
+The user deployed v1.3.1 (tag at ae0d4fa, gh-pages "Deploy build v1.3.1") while the previous docs commit
+(60f4afc) was being made; that commit is after the release (documentation only). The user saw the
+"Node.js 20 is deprecated … actions/upload-artifact@v4" warning again in "pages build and deployment".
+
+### Analysis
+
+- The warning belongs to GitHub's own pages workflow, not to this repository: nothing to change.
+- `docs/app_state.md` still said v1.3.1 was local: corrected to "live site runs v1.3.1"; the v6 actions are
+  to be confirmed with the CI run of ae0d4fa.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Live version, CI note |
+
+### Versioning
+
+No version change (v1.3.1 released; documentation only — the next code change gets v1.3.2 or higher).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 432 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: v1.3.1 is live; pages workflow warning is GitHub's own
+
+- app_state.md: live site runs v1.3.1; the Node 20 warning of "pages
+  build and deployment" cannot be fixed in this repository
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
