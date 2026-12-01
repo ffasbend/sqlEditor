@@ -541,8 +541,38 @@ table tr td,table tr th {
     font-style: italic;
 }
 
-.p-tooltip {
+/* Tooltip bubble of the v-tooltip directive (src/directives/tooltip.ts; looks like the
+   PrimeVue tooltip it replaced): dark, white 12 px text, arrow pointing at the element */
+.app-tooltip {
+    position: absolute;
+    z-index: 1300; /* above PrimeVue's drawers and dialogs */
+    max-width: 16rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    background: #334155;
+    color: #fff;
     font-size: 12px;
+    line-height: 1.4;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+}
+
+.app-tooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--arrow-left, 50%);
+    margin-left: -5px;
+    border: 5px solid transparent;
+}
+
+.app-tooltip--top::after {
+    top: 100%;
+    border-top-color: #334155;
+}
+
+.app-tooltip--bottom::after {
+    bottom: 100%;
+    border-bottom-color: #334155;
 }
 
 .table-info__content li div:before {

@@ -3741,3 +3741,59 @@ REFACTOR: replace PrimeVue's ToggleSwitch and Divider in the settings (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C step 2: own tooltip directive (v1.3.2)
+
+### Context
+
+The user confirmed the switches and drawers in the browser and asked to go on with the Tooltip.
+
+### Analysis
+
+- Uses: `v-tooltip.top` on foreign key columns (DataTable, TableInfo), `v-tooltip.bottom` on the live
+  indicator. PrimeVue adds a `role="tooltip"` element to `<body>` on mouseenter; it sets no
+  `aria-describedby`.
+- Tests first (`tooltip.test.ts`, 5): hover shows / leave hides the FK target, no tooltip for a column without
+  FK, the live indicator hint follows its state, `aria-describedby` + Esc, removal on unmount. PrimeVue passed
+  4; the `aria-describedby` test failed.
+- `src/directives/tooltip.ts`: same syntax; shows on mouseenter and focus, hides on mouseleave, blur and Esc;
+  bubble `role="tooltip"` in `<body>`, `aria-describedby` on the element; above or below, centred, kept in the
+  window (flips below when there is no room above), arrow via `--arrow-left`; updated text; removed on unmount.
+  Registered in `main.ts` and the test mount options instead of PrimeVue's; styles `.app-tooltip` in
+  `style.css` (replaces the `.p-tooltip` font rule; z-index 1300 above drawers and dialogs).
+- Screenshots (headless Chrome, 1280 px): before/after look the same (dark `#334155` bubble, white 12 px
+  text, arrow); the gap was set to the arrow's length (5 px) so the arrow touches the element as before;
+  the `bottom` placement checked on the live indicator.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/directives/tooltip.ts` | New directive |
+| `src/main.ts`, `src/test/mountOptions.ts` | Own directive instead of PrimeVue's |
+| `src/style.css` | `.app-tooltip` styles (instead of `.p-tooltip`) |
+| `src/components/tooltip.test.ts` | New component tests |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Option C progress (switches checked), tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 458 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: FK tooltips (record and structure view), live indicator tooltip.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: own v-tooltip directive instead of PrimeVue's Tooltip (v1.3.2)
+
+- same syntax and look; also shown on keyboard focus, closed with Esc
+  and linked with aria-describedby for screen readers
+- second step of replacing PrimeVue
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

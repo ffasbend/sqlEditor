@@ -5,7 +5,7 @@
 
 import { createApp } from 'vue';
 import PrimeVue from 'primevue/config';
-import Tooltip from 'primevue/tooltip';
+import { tooltip } from './directives/tooltip';
 import Aura from '@primeuix/themes/aura';
 import './style.css';
 import App from './App.vue';
@@ -27,5 +27,5 @@ app.use(PrimeVue, {
     }
 });
 
-app.directive('tooltip', Tooltip);
+app.directive('tooltip', tooltip);
 app.mount('#app')

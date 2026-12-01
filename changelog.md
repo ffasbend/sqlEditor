@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
+- Tooltips (foreign key target, live status) also show on keyboard focus, close with Esc and are read by screen readers
 - The log level switches in the settings have a name for screen readers; clicking the label text toggles them too
 - Development: components are tested by rendering them (`@vue/test-utils`, `happy-dom`), including the whole page
 - Development: `./app.sh devel start` and `devel preview` run the server in the background and show its addresses
