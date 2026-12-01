@@ -2726,3 +2726,67 @@ DOCS: record the browser check of the select box update (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Enforce foreign keys (v1.3.0)
+
+### Context
+
+Open decision from the code review: enforce foreign keys as MS Access does. The user chose to do it.
+
+### Analysis
+
+- Probe of all 11 sample databases: 13 foreign key columns in 5 databases, 0 violations
+  (`PRAGMA foreign_key_check`), and every script also loads with enforcement switched on first.
+- `initDatabase`: `PRAGMA foreign_keys = ON` before the script, so a sample script with inconsistent data
+  fails at once (and in `CurrentDB.test.ts`, which now loads every sample with enforcement on and checks
+  `foreign_key_check`).
+- `explainSqlError` (new `src/utils/sqlErrors.ts`) appends an explanation to "FOREIGN KEY constraint
+  failed" (missing related record, or a record still referred to); used by `useQueryRunner` for errors.
+- Tests (failed before): enforcement in `initDatabase` (orphan insert, delete of a referenced row, NULL
+  reference allowed), a script with broken data is refused, the explanation, and the query runner message
+  with the table panels unchanged after a refused DELETE.
+- A first `./app.sh devel test` run hung (no output for 400 s); not reproducible: the tests (415), lint,
+  type check, build and a full `./app.sh devel test` all finished normally afterwards. (A diagnosis attempt
+  used `timeout`, which macOS does not have; `perl -e 'alarm N; exec @ARGV'` was used instead.)
+
+### Justification
+
+Matches MS Access, which students learn; enforcing before the script keeps the sample data verifiably
+consistent.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/database.ts`, `database.test.ts` | `PRAGMA foreign_keys = ON`; tests |
+| `src/utils/sqlErrors.ts`, `sqlErrors.test.ts` | New: `explainSqlError` |
+| `src/composables/useQueryRunner.ts`, `.test.ts` | Explained error message; test |
+| `src/classes/CurrentDB.test.ts` | Samples loaded with enforcement, `foreign_key_check` |
+| `src/components/HelpDrawer.vue`, `README.md` | Help text |
+| `package.json`, `package-lock.json` | Version bump |
+| `changelog.md` | v1.3.0 section |
+| `docs/app_state.md` | Business rule, open decision removed, version, tests |
+
+### Versioning
+
+1.2.1 → 1.3.0 (new behaviour for students; 1.2.1 was never released, its section stays).
+
+### Content Record
+
+- Lint OK; typecheck OK; 415 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Not checked in a browser: e.g. on "Exercice 5 - Commandes", INSERT with a missing reference and DELETE of
+  a referenced row show the explained error.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: enforce foreign keys as in MS Access (v1.3.0)
+
+- PRAGMA foreign_keys = ON for every database, before the sample script,
+  so inconsistent sample data fails to load (all samples are consistent)
+- "FOREIGN KEY constraint failed" now explains the missing or still
+  referenced record
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -37,11 +37,12 @@ const loadSqlJs = (): Promise<SqlJsStatic> => {
 
 /**
  * Creates a new in-memory SQLite database with the MS Access functions installed
- * (see registerAccessFunctions) and runs the given SQL script in it. The previous
- * database is closed, so its wasm memory is freed.
+ * (see registerAccessFunctions) and foreign keys enforced, and runs the given SQL script
+ * in it. The previous database is closed, so its wasm memory is freed.
  * @param sql - SQL script that creates and fills the tables.
  * @returns The sql.js Database object (also kept for getDatabase()).
- * @throws {Error} If sql.js cannot be loaded or the SQL script fails.
+ * @throws {Error} If sql.js cannot be loaded or the SQL script fails (also when its
+ *   data breaks a foreign key).
  */
 export const initDatabase = async (sql: string): Promise<Database> => {
   const SQL = await loadSqlJs();
@@ -51,8 +52,11 @@ export const initDatabase = async (sql: string): Promise<Database> => {
   // MS Access rules for LIKE (wildcards * ? # or % _, [a-c], case-insensitive)
   registerAccessFunctions(db);
 
-  // Foreign keys are not enforced (SQLite default). Enforcing them as MS Access does
-  // (PRAGMA foreign_keys = ON) is an open decision, see docs/app_state.md.
+  // Referential integrity as in MS Access: a row may only refer to an existing record,
+  // and a referenced record cannot be deleted. SQLite enforces foreign keys only when
+  // asked; switched on before the script, so a sample script with inconsistent data
+  // fails at once (and in the tests) instead of loading silently.
+  db.run('PRAGMA foreign_keys = ON;');
   db.run(sql);
 
   return db;

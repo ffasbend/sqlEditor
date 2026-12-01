@@ -35,6 +35,29 @@ describe('initDatabase', () => {
 
   // Bug before v1.1.2: every database switch loaded sql.js again and left the
   // previous database open, so its wasm memory was never freed.
+  // Referential integrity as in MS Access: a row may only refer to an existing record,
+  // and a referenced record cannot be deleted. SQLite does not enforce foreign keys
+  // unless asked to.
+  it('enforces foreign keys', async () => {
+    const db = await initDatabase(`
+      CREATE TABLE Client (Num INTEGER PRIMARY KEY);
+      CREATE TABLE Compte (Nr INTEGER PRIMARY KEY, Num INTEGER REFERENCES Client(Num));
+      INSERT INTO Client VALUES (1); INSERT INTO Compte VALUES (10, 1);
+    `)
+    expect(db.exec('PRAGMA foreign_keys')[0].values).toEqual([[1]])
+    expect(() => db.run('INSERT INTO Compte VALUES (11, 99)')).toThrow(/FOREIGN KEY constraint failed/)
+    expect(() => db.run('DELETE FROM Client WHERE Num = 1')).toThrow(/FOREIGN KEY constraint failed/)
+    expect(() => db.run('INSERT INTO Compte VALUES (12, NULL)')).not.toThrow() // no reference: allowed
+  })
+
+  it('refuses a SQL script whose data breaks a foreign key', async () => {
+    await expect(initDatabase(`
+      CREATE TABLE Client (Num INTEGER PRIMARY KEY);
+      CREATE TABLE Compte (Nr INTEGER PRIMARY KEY, Num INTEGER REFERENCES Client(Num));
+      INSERT INTO Compte VALUES (10, 99);
+    `)).rejects.toThrow(/FOREIGN KEY constraint failed/)
+  })
+
   it('loads sql.js only once and closes the previous database', async () => {
     const first = await initDatabase('CREATE TABLE t (a);')
     const callsAfterFirst = loader.calls

@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.2.1** (source of truth: `package.json`)
+- Version: **1.3.0** (source of truth: `package.json`)
 - Last update: 2026-12-01
 
 ## What the app does
@@ -116,6 +116,11 @@ Classes in [src/classes/](../src/classes/):
 
 ## Business rules
 
+- Foreign keys are enforced (`PRAGMA foreign_keys = ON` in [database.ts](../src/utils/database.ts), set before
+  the sample script runs, so a script with inconsistent data fails to load). The SQLite message
+  "FOREIGN KEY constraint failed" gets an explanation ([sqlErrors.ts](../src/utils/sqlErrors.ts)). All sample
+  databases pass `PRAGMA foreign_key_check` (tested). Decided by the user on 2026-12-01.
+
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
   else, including several statements, needs **Run SQL**.
 - **Run SQL** is enabled when the query cannot run live or live updates are off; the result of
@@ -152,13 +157,13 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.2.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 411 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+- Last run 2026-12-01 (v1.3.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 415 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source, PrimeVue pins), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
-  sample database, tables with quotes in their names, empty tables, a database without tables and
+  sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
@@ -176,7 +181,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58, PrimeVue pinned, select box 1.0) is local until the next `./app.sh live deploy`.
+- Live site runs v1.2.0 (tag `v1.2.0`); v1.2.1 (Vitest 5, Monaco 0.58, PrimeVue pinned, select box 1.0; never released) and v1.3.0 (foreign keys) are local until the next `./app.sh live deploy`.
 - Decided 2026-12-01: PrimeVue stays on 4.5.x (`~4.5.5`, MIT) and `@primeuix/themes` on 2.0.x (`~2.0.3`).
   PrimeVue 5 / themes 3 use the commercial "PrimeUI License" (licence key, yearly renewal of the free
   Community License, possible licence notice in the app). [licenses.test.ts](../src/licenses.test.ts) fails if a
@@ -204,7 +209,5 @@ Classes in [src/classes/](../src/classes/):
 - Checked by the user in the browser on 2026-12-01: the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server
   and production build, no "Could not create web worker" warning).
-- Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
-  [database.ts](../src/utils/database.ts))? Currently not enforced (SQLite default).
 - `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),
   kept as content.

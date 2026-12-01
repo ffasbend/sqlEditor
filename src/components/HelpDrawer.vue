@@ -94,6 +94,11 @@
       <li>
         Accepts YES/NO as boolean values.
       </li>
+      <li>
+        Foreign keys are enforced (referential integrity, as in MS Access): a value must
+        refer to an existing record of the related table, and a record that another table
+        still refers to cannot be deleted or have its key changed.
+      </li>
     </ul>
 
     <h2>Small screen support</h2>

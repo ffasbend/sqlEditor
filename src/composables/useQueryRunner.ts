@@ -22,6 +22,7 @@ import {
   type ParameterInputs,
 } from '../utils/accessSql';
 import { CurrentDB } from '../classes/CurrentDB';
+import { explainSqlError } from '../utils/sqlErrors';
 import debounce from '../utils/debounce';
 import { logger } from '../utils/logger';
 
@@ -209,7 +210,7 @@ export function useQueryRunner(options: QueryRunnerOptions) {
       }
     } catch (error) {
       queryError.value = true;
-      showFeedback(error instanceof Error ? error.message : String(error), 'error');
+      showFeedback(explainSqlError(error instanceof Error ? error.message : String(error)), 'error');
       logger.error(query, error);
       userResult.value = null;
     }

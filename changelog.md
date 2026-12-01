@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.3.0] - 2026-12-01
+
+### Added
+
+- Foreign keys are enforced as in MS Access (referential integrity): a value must refer to an existing record,
+  and a record that is still referred to cannot be deleted; the error message explains this
+
 ## [v1.2.1] - 2026-12-01
 
 ### Changed

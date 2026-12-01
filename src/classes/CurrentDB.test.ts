@@ -13,7 +13,9 @@ describe('CurrentDB with sample databases', async () => {
   for (const { label, value } of dbs) {
     it(`loads all tables of "${label}"`, () => {
       const db = new SQL.Database()
+      db.run('PRAGMA foreign_keys = ON;') // as in the app (database.ts): the data must be consistent
       db.run(value)
+      expect(db.exec('PRAGMA foreign_key_check')).toEqual([])
       const tableCount = db.exec("SELECT count(*) FROM sqlite_master WHERE type='table'")[0].values[0][0]
 
       const current = new CurrentDB(db)

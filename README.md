@@ -20,6 +20,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 - **First, use select box (on top) to select an existing database**.
 - SELECT queries have live updates (with error messages).
 - INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**.
+- Foreign keys are enforced as in MS Access (referential integrity): an INSERT or UPDATE that refers to a
+  missing record, or a DELETE of a record that is still referred to, is refused with an explanation.
   After an error the button stays active, so a query (e.g. a parameter query) can be run again.
 - Parameter queries (`[Born before]`) ask for all values in one dialog when you click **RUN SQL**;
   running the same query again fills in the last values (until the page is reloaded).
