@@ -39,6 +39,13 @@ header, .flex-item-fill-space {
     box-sizing: border-box;
 }
 
+/* PrimeVue drawers (help, settings, table structure on phones) give their content
+   width: 100% plus padding, which only fits with border-box; with the app's default
+   content-box the content stuck out 40 px and was cut off on the right. */
+.p-drawer, .p-drawer * {
+    box-sizing: border-box;
+}
+
 .select-db {
     min-width: 300px;
     width: 100%;

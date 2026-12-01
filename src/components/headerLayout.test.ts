@@ -21,6 +21,12 @@ describe('header and database select box', () => {
     expect(styles).toContain('header, .flex-item-fill-space { box-sizing: border-box; }')
   })
 
+  // Found in a headless Chrome screenshot (v1.3.2): PrimeVue's drawer content is
+  // width: 100% plus padding; with content-box it stuck out 40 px and was cut off.
+  it('lets the PrimeVue drawers count their padding inside their width', () => {
+    expect(styles).toContain('.p-drawer, .p-drawer * { box-sizing: border-box; }')
+  })
+
   it('never makes the select box text smaller than 16 px (iOS Safari would zoom in)', () => {
     expect(styles).not.toMatch(/--vs-font-size: ?(9pt|1[0-5]px|[0-9]px)/)
   })

@@ -166,7 +166,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 448 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 449 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -241,7 +241,8 @@ Classes in [src/classes/](../src/classes/):
 - Mobile layout has limited usability.
 - Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
   820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;
-  wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`; the
+  wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`, as do PrimeVue's drawers (`.p-drawer *`, their content
+  stuck out 40 px with content-box); the
   select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). Confirmed by the
   user on 2026-12-01: desktop select box complete, no zoom on the iPhone after choosing a database.
 - Checked by the user in the browser on 2026-12-01 (v1.3.2): the parameter dialog closes and cancels the query

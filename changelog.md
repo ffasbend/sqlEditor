@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [v1.3.2] - 2026-12-01
 
+### Fixed
+
+- The settings, help and table drawers no longer cut off their content on the right
+
 ### Changed
 
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query

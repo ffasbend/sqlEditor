@@ -3646,3 +3646,49 @@ DOCS: record the browser check of the dialog cancel (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Fix: drawer content cut off on the right (v1.3.2)
+
+### Context
+
+Starting option C (replace PrimeVue's Divider and ToggleSwitch), a headless Chrome screenshot of the
+settings drawer showed its content cut off on the right (switches half visible, horizontal scrollbar).
+
+### Analysis
+
+- Measured: `.p-drawer` 320 px wide, `.p-drawer-content` `width: 100%` (320 px) plus 20 px padding each side
+  with `box-sizing: content-box` = 360 px. PrimeVue assumes border-box; the app uses the browser default.
+  The same applies to the help drawer (top) and the table structure drawer (phones).
+- Fix: `.p-drawer, .p-drawer * { box-sizing: border-box; }` (scoped to PrimeVue's drawers). After: content
+  316 px inside the 320 px drawer, rows 276 px; screenshot shows switches, text and line completely.
+- Test: `headerLayout.test.ts` checks the rule (fails without it). The new `SettingsDrawer.test.ts` (written
+  for the ToggleSwitch replacement) is not part of this commit.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/style.css` | Drawer box-sizing rule |
+| `src/components/headerLayout.test.ts` | Stylesheet check |
+| `changelog.md` | v1.3.2 Fixed entry |
+| `docs/app_state.md` | Layout note, tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 449 tests, OK (committed state); build OK (Node 26.13.1).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: drawers no longer cut off their content on the right (v1.3.2)
+
+- PrimeVue's drawer content is 100% wide plus padding, which only fits
+  with border-box; with the app's content-box it stuck out 40 px
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
