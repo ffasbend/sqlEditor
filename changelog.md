@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - The parameter dialog's Cancel and × no longer depend on the closing animation to stop the query
+- The help, settings and table structure panels are the browser's own dialogs (same look; also close with a click
+  beside them); the ☰ button can be used with the keyboard and is announced by screen readers
 - The parameter dialog is the browser's own dialog (same look; Esc, focus and the backdrop are handled by the browser)
 - The Output / Available Tables tabs on phones and tablets use the app's font and mark the selected tab with a line
 - Tooltips (foreign key target, live status) also show on keyboard focus, close with Esc and are read by screen readers

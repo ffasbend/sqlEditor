@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // src/components/SettingsDrawer.test.ts
-// Renders the settings drawer (log levels) and uses its switches. Written before
-// PrimeVue's ToggleSwitch and Divider were replaced by own markup, so both versions
-// had to pass (except the accessible name, which the PrimeVue switches lacked).
+// Renders the settings drawer (log levels, in an AppDrawer) and uses its switches.
+// Written before PrimeVue's ToggleSwitch and Divider were replaced by own markup, so both
+// versions had to pass (except the accessible name, which the PrimeVue switches lacked).
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import SettingsDrawer from './SettingsDrawer.vue'
@@ -56,7 +56,7 @@ describe('SettingsDrawer', () => {
 
   it('separates the levels from the hint with a line', async () => {
     await openDrawer()
-    expect(document.querySelector('.p-drawer hr, .p-drawer [role="separator"]')).not.toBeNull()
+    expect(document.querySelector('dialog hr')).not.toBeNull()
     expect(document.body.textContent).toContain('Changes are saved automatically')
   })
 })

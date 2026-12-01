@@ -1,5 +1,5 @@
 <template>
-  <Drawer
+  <AppDrawer
     v-model:visible="visible"
     position="right"
     header="Logger Settings"
@@ -43,7 +43,7 @@
     <div class="hint">
       Changes are saved automatically and persist across reloads.
     </div>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
@@ -51,7 +51,7 @@ import { ref, reactive, watch } from "vue";
 // Settings drawer: one switch per log level (saved in localStorage by the logger).
 // The switches are native checkboxes (role="switch") and the line an <hr>: PrimeVue's
 // ToggleSwitch and Divider were replaced (step 1 of replacing PrimeVue, option C).
-import Drawer from "primevue/drawer";
+import AppDrawer from "./AppDrawer.vue";
 
 import { LOG_LEVEL_META, type LogLevel } from "../classes/Logger";
 import { logger } from "../utils/logger";

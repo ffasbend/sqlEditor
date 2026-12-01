@@ -39,11 +39,114 @@ header, .flex-item-fill-space {
     box-sizing: border-box;
 }
 
-/* PrimeVue drawers (help, settings, table structure on phones) give their content
-   width: 100% plus padding, which only fits with border-box; with the app's default
-   content-box the content stuck out 40 px and was cut off on the right. */
-.p-drawer, .p-drawer * {
+/* Drawers (AppDrawer.vue: help, settings, table structure on phones): the browser's
+   <dialog> at an edge, styled like the PrimeVue Drawer it replaced (measured: white,
+   shadow, 24 px title, 40 px ×, content padding 0 20 px 20 px). Padding counts inside
+   the width (border-box), else the content sticks out and is cut off on the right. */
+.app-drawer, .app-drawer * {
     box-sizing: border-box;
+}
+
+.app-drawer {
+    position: fixed;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.app-drawer[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.app-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.app-drawer--top {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: auto;
+}
+
+.app-drawer--left,
+.app-drawer--right {
+    width: 320px;
+    height: 100%;
+}
+
+.app-drawer--left {
+    inset: 0 auto 0 0;
+}
+
+.app-drawer--right {
+    inset: 0 0 0 auto;
+}
+
+.app-drawer--top[open] { animation: app-drawer-from-top 0.2s ease-out; }
+.app-drawer--left[open] { animation: app-drawer-from-left 0.2s ease-out; }
+.app-drawer--right[open] { animation: app-drawer-from-right 0.2s ease-out; }
+
+@keyframes app-drawer-from-top { from { transform: translateY(-100%); } }
+@keyframes app-drawer-from-left { from { transform: translateX(-100%); } }
+@keyframes app-drawer-from-right { from { transform: translateX(100%); } }
+
+.app-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: 20px;
+}
+
+.app-drawer__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.app-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.app-drawer__close:hover {
+    background: #f1f5f9;
+}
+
+.app-drawer__close:focus-visible {
+    outline: 2px solid #0556f3;
+    outline-offset: 1px;
+}
+
+.app-drawer__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 20px 20px;
+}
+
+/* The help drawer at the top is as high as its text, at most 80 % of the screen */
+.app-drawer--top .app-drawer__content {
+    max-height: 80vh;
 }
 
 .select-db {
@@ -68,14 +171,9 @@ header, .flex-item-fill-space {
     padding-bottom: 0.2rem;
 }
 
-.help-section .p-drawer-header {
+.help-section .app-drawer__header {
     padding-bottom: 0;
     padding-top: 0;
-}
-
-.p-drawer-content {
-    overflow-y: auto; /* add vertical scrollbars */
-    max-height: 80vh; /* 80% of viewport height */
 }
 
 .info-message {
@@ -639,9 +737,20 @@ table tr td,table tr th {
     padding-left: 10px
 }
 
+/* ☰ button (phones / tablets): opens the table structure drawer */
 .hamburger-wrapper {
+    display: inline-flex;
     margin-top: 8px;
-    margin-bottom: 8px
+    margin-bottom: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer
+}
+
+.hamburger-wrapper:focus-visible {
+    outline: 2px solid #0556f3;
+    outline-offset: 2px
 }
 
 .success-message {

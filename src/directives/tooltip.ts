@@ -3,7 +3,9 @@
 // dark bubble above (v-tooltip.top, default) or below (v-tooltip.bottom) an element.
 // - shown on mouse hover and on keyboard focus, hidden on leave, blur and Esc
 // - the bubble is added to <body> with role="tooltip" and linked to the element with
-//   aria-describedby, so screen readers read it as the element's description
+//   aria-describedby, so screen readers read it as the element's description; inside an
+//   open modal <dialog> (the drawers) it goes into that dialog, because a modal dialog
+//   lies above everything else on the page (the browser's top layer)
 // - an empty value (null, undefined, '') shows nothing; a changed value updates a shown
 //   bubble; the bubble is removed when the element disappears
 // Styles: .app-tooltip in style.css.
@@ -37,6 +39,9 @@ let nextId = 1;
  * @param placement - The wanted side.
  */
 const position = (el: HTMLElement, tip: HTMLElement, placement: Placement) => {
+  const container = tip.parentElement;
+  const inDialog = container instanceof HTMLDialogElement;
+  const origin = inDialog ? container.getBoundingClientRect() : { top: -window.scrollY, left: -window.scrollX };
   const target = el.getBoundingClientRect();
   const bubble = tip.getBoundingClientRect();
   const side: Placement = placement === 'top' && target.top - bubble.height - GAP < 0 ? 'bottom' : placement;
@@ -44,8 +49,8 @@ const position = (el: HTMLElement, tip: HTMLElement, placement: Placement) => {
   const centre = target.left + target.width / 2;
   const left = Math.min(Math.max(centre - bubble.width / 2, EDGE), window.innerWidth - bubble.width - EDGE);
   tip.classList.add(`app-tooltip--${side}`);
-  tip.style.top = `${top + window.scrollY}px`;
-  tip.style.left = `${left + window.scrollX}px`;
+  tip.style.top = `${top - origin.top}px`;
+  tip.style.left = `${left - origin.left}px`;
   tip.style.setProperty('--arrow-left', `${centre - left}px`);
 };
 
@@ -69,7 +74,7 @@ const createState = (el: HTMLElement, text: string | null, placement: Placement)
       tip.setAttribute('role', 'tooltip');
       tip.className = 'app-tooltip';
       tip.textContent = state.text;
-      document.body.appendChild(tip);
+      (el.closest('dialog[open]') ?? document.body).appendChild(tip);
       position(el, tip, state.placement);
       el.setAttribute('aria-describedby', tip.id);
       state.tip = tip;

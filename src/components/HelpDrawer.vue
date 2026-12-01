@@ -1,6 +1,6 @@
 <!-- src/components/HelpDrawer.vue -->
 <template>
-  <Drawer v-model:visible="visible" :header="`Online SQL Editor Help (v${appVersion})`" position="top" style="height: auto" class="help-section">
+  <AppDrawer v-model:visible="visible" :header="`Online SQL Editor Help (v${appVersion})`" position="top" class="help-section">
   <a 
     href="https://github.com/ffasbend/sqlEditor"
     target="_blank"
@@ -114,13 +114,13 @@
         <strong>Available Tables</strong> tab: lists all tables and their records.
       </li>
     </ul>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
 // Help drawer (opened with the ? button): usage notes, MS Access support, small screen
 // layout, link to the repository and the app version.
-import Drawer from 'primevue/drawer';
+import AppDrawer from './AppDrawer.vue';
 
 /** Whether the drawer is open (v-model:visible). */
 const visible = defineModel<boolean>('visible', { default: false });

@@ -87,6 +87,23 @@ describe('v-tooltip', () => {
     expect(fkHeader.hasAttribute('aria-describedby')).toBe(false)
   })
 
+  // A modal <dialog> (the drawers) lies above everything else; a bubble added to <body>
+  // would be hidden behind it.
+  it('puts the bubble inside an open dialog when its element is in one', async () => {
+    const dialog = document.createElement('dialog')
+    document.body.appendChild(dialog)
+    dialog.showModal()
+    const fk = new ForeignKey('NumClient', 'Client', 'NumClient', 'NO ACTION', 'NO ACTION')
+    wrapper = mount(DataTable, {
+      props: { columns: [new TableColumn(1, 'NumClient', 'INT', false, null, false, fk)], rows: [] },
+      attachTo: dialog,
+      global: withPrimeVue,
+    })
+    ;(wrapper.find('th span').element as HTMLElement).dispatchEvent(new MouseEvent('mouseenter'))
+    await settle()
+    expect(dialog.querySelector('[role="tooltip"]')?.textContent).toBe('Client > NumClient')
+  })
+
   it('removes a visible tooltip when its element disappears', async () => {
     const [, fkHeader] = mountTable()
     fkHeader.dispatchEvent(new MouseEvent('mouseenter'))

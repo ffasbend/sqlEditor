@@ -3907,3 +3907,68 @@ REFACTOR: parameter dialog as the browser's <dialog> (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Option C step 5: drawers as AppDrawer (v1.3.2)
+
+### Context
+
+The user confirmed the native parameter dialog and asked to go on with the drawers (help top, settings
+right, table structure on phones left).
+
+### Analysis
+
+- Before (headless Chrome): white panel with xl shadow, header 20 px padding (help: 0 20 px), title 24 px /
+  600, × 40 px round grey, content padding 0 20 px 20 px with max-height 80vh (global rule), backdrop black
+  40 %; help 1280 × 684 at the top, settings 320 px right, phone drawer 320 px left; focus on × when opening.
+- Tests first (SqlExercise.test.ts, a `drawerShown` helper that works for PrimeVue and `<dialog>`): help,
+  settings and ☰ open their drawers; passed with PrimeVue. Closing could only be tested after the change
+  (test-utils skips PrimeVue's animations).
+- `AppDrawer.vue`: `<dialog>` + `showModal()` driven by `v-model:visible`, `position` top / left / right, header
+  with title (`aria-labelledby`) and × (`aria-label="Close"`), `@close` (Esc), click on the dialog element itself =
+  backdrop → close; slide-in animations; styles `.app-drawer*` (border-box, fixed at the edge, 320 px sides).
+- Used in HelpDrawer, SettingsDrawer and SqlExercise; the ☰ `<span>` became a `<button>` with
+  `aria-label="Show the table structure"` and `aria-expanded`.
+- Tooltips: a modal dialog is in the browser's top layer, above a bubble in `<body>` → the directive puts the
+  bubble into the open dialog containing its element and positions it relative to that dialog (test fails without).
+- After: same sizes and positions (help 1280 × 682, settings 960/0 320 × 800, phone 0/0 320 × 844), focus on ×;
+  the settings content now uses the full height (the old 80vh cap applied to all drawers). Real browser: the FK
+  tooltip shows above the phone drawer's content.
+- Tests: 3 opening tests (baseline), closing with × / Esc / backdrop, name + click inside does not close, ☰
+  button name and state, tooltip in dialog. No PrimeVue component is used any more.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/AppDrawer.vue` | New shared drawer |
+| `src/components/HelpDrawer.vue`, `SettingsDrawer.vue`, `SqlExercise.vue` | AppDrawer instead of PrimeVue Drawer; ☰ button |
+| `src/directives/tooltip.ts` | Bubble inside an open dialog |
+| `src/style.css` | `.app-drawer*` styles, ☰ button; PrimeVue drawer rules removed |
+| `src/components/SqlExercise.test.ts`, `SettingsDrawer.test.ts`, `tooltip.test.ts`, `headerLayout.test.ts` | Tests |
+| `changelog.md` | v1.3.2 Changed entry |
+| `docs/app_state.md` | Option C progress, UI, tests |
+
+### Versioning
+
+No version change (v1.3.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 467 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Needs a browser check: the three drawers (look, slide-in, ×, Esc, backdrop click), ☰ on a phone, FK tooltip
+  inside the phone drawer.
+- Next: remove primevue / @primeuix/themes (plugin setup, test options, licence pins).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: own AppDrawer instead of PrimeVue's Drawer (v1.3.2)
+
+- help, settings and the phone table structure use one drawer built on
+  the browser's <dialog>: same look, close with x, Esc or the backdrop
+- the menu icon is a real button; tooltips inside a drawer stay visible
+- fifth step of replacing PrimeVue: no PrimeVue component is used any more
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

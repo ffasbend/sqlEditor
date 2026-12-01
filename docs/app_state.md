@@ -77,7 +77,9 @@ Classes in [src/classes/](../src/classes/):
   ([SqlExercise.vue](../src/components/SqlExercise.vue); logic in [useQueryRunner](../src/composables/useQueryRunner.ts),
   dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
-- **Help drawer** ([HelpDrawer.vue](../src/components/HelpDrawer.vue)): usage notes, GitHub link, version.
+- **Drawers** ([AppDrawer.vue](../src/components/AppDrawer.vue), the browser's `<dialog>` at an edge; close with ×, Esc or a
+  click on the backdrop): help ([HelpDrawer.vue](../src/components/HelpDrawer.vue), top: usage notes, GitHub link, version),
+  settings (right), table structure on phones / tablets (left, ☰ button).
 - **Parameter dialog** ([ParameterDialog.vue](../src/components/ParameterDialog.vue), the browser's `<dialog>`): opened by **Run SQL** for a
   parameter query; one field per parameter, the cursor in the first field (text selected, so a remembered
   value is replaced by typing), invalid dates shown under the field, Run query / Cancel (Esc);
@@ -166,7 +168,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.3.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 462 tests, OK (Vitest 5.1.2, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 467 tests, OK (Vitest 5.1.2, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -188,7 +190,7 @@ Classes in [src/classes/](../src/classes/):
   (foreign key and live indicator hints on hover, empty value, Esc, `aria-describedby`, removal),
   SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
   affected rows, explained errors, choosing a database in the select box, output tabs with mouse and arrow
-  keys, help drawer).
+  keys, the three drawers (open, close with × / Esc / backdrop, name, ☰ button)).
 - Not covered by rendering: CSS / layout (headless Chrome checks), PrimeVue's open/close animations (test-utils
   replaces transitions; Esc and the focus after opening are checked in the browser and by source checks).
 
@@ -212,8 +214,11 @@ Classes in [src/classes/](../src/classes/):
   colours, app font, the blue line under the active tab now visible), Dialog → the browser's `<dialog>` with
   `showModal()` in ParameterDialog.vue (native backdrop, Esc, focus kept inside, autofocus field focused on
   opening; measured to match: 462 px / phones calc(100vw − 32px), 12 px corners, 20 px padding and title).
-  Still PrimeVue: Drawer (help, settings, mobile tables) and the Aura theme for it; next the Drawers, then
-  remove primevue / @primeuix/themes and the licence pins.
+  Dialog checked by the user. Drawers → [AppDrawer.vue](../src/components/AppDrawer.vue) (`<dialog>` at an edge,
+  slide-in; ×, Esc, backdrop click; focus on × when opening; measured to match) for help (top), settings (right)
+  and the table structure on phones (left; ☰ is now a button with a name and `aria-expanded`); tooltips inside an
+  open dialog go into it (top layer). No PrimeVue component is used any more; left: the plugin setup with the Aura
+  theme in `main.ts`, the test mount options and the licence pins → next step: remove primevue / @primeuix/themes.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;

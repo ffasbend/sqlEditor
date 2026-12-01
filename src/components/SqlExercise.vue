@@ -7,7 +7,8 @@
       <!-- MOBILE Header -->
       <div class="logo">
         <div class="mobile-navbar-logo-wrapper mobile-view">
-          <span class="hamburger-wrapper" @click="visibleLeft = true">
+          <button type="button" class="hamburger-wrapper" aria-label="Show the table structure"
+            :aria-expanded="visibleLeft" @click="visibleLeft = true">
             <svg
               width="24"
               height="24"
@@ -43,7 +44,7 @@
                 stroke-linejoin="round"
               ></path>
             </svg>
-          </span>
+          </button>
           <div>
             <h1 class="mobile-editor-name">1GCG Online SQL Editor</h1>
           </div>
@@ -79,11 +80,11 @@
   <ParameterDialog ref="parameterDialog" />
 
   <!-- MOBILE - Table Info (left side drawer) -->
-  <Drawer v-model:visible="visibleLeft" header="Table Infos">
+  <AppDrawer v-model:visible="visibleLeft" header="Table Infos" position="left">
     <TablesInfo 
       :tables="currentDb.tables"
     />
-  </Drawer>
+  </AppDrawer>
 
   <!-- Body -->
   <div class="sql-content" ref="sqlContentEl" :class="layoutClasses" :style="layoutStyle">
@@ -336,7 +337,7 @@
 import { ref, onMounted, watch, defineAsyncComponent } from 'vue';
 import { Select as VueSelect } from 'vue3-select-component';
 import 'vue3-select-component/styles.css'; // its look; see the box-sizing note in style.css
-import Drawer from 'primevue/drawer';
+import AppDrawer from './AppDrawer.vue';
 import TablesDisplay from './TablesDisplay.vue';
 import TablesInfo from './TablesInfo.vue';
 import ResultDisplay from './ResultDisplay.vue';

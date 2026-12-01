@@ -79,6 +79,34 @@ const typeQuery = async (sql: string) => {
   await flushPromises()
 }
 
+/**
+ * The drawer whose title is the given text (PrimeVue's .p-drawer before option C, a
+ * <dialog> after), or null.
+ * @param title - The drawer title.
+ */
+const drawerOf = (title: string): Element | null => {
+  const heading = [...document.querySelectorAll('.p-drawer-title, .app-drawer__title')]
+    .find((h) => h.textContent?.trim() === title)
+  return heading?.closest('.p-drawer, dialog') ?? null
+}
+
+/** Whether the drawer with that title is shown (PrimeVue: rendered; <dialog>: open). */
+const drawerShown = (title: string): boolean => {
+  const drawer = drawerOf(title)
+  if (!drawer) return false
+  return drawer instanceof HTMLDialogElement ? drawer.open : true
+}
+
+/** Selects "Exercice 5 - Commandes" in the select box and waits for the live update. */
+const selectExercice5 = async () => {
+  ;(document.querySelector('[data-select-trigger]') as HTMLElement).click()
+  await flushPromises()
+  ;([...document.querySelectorAll('[role=option]')]
+    .find((o) => o.textContent?.includes('Exercice 5')) as HTMLElement).click()
+  await new Promise((r) => setTimeout(r, 600))
+  await flushPromises()
+}
+
 const runSqlButton = () =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Run SQL') as HTMLButtonElement
 
@@ -196,9 +224,74 @@ describe('SqlExercise page', () => {
   it('opens the help drawer with the app version', async () => {
     await mountPage()
     const help = [...document.querySelectorAll('button.editor-btn')][0] as HTMLButtonElement
+    expect(drawerShown(`Online SQL Editor Help (v${__APP_VERSION__})`)).toBe(false)
     help.click()
     await flushPromises()
-    expect(document.body.textContent).toContain(`Online SQL Editor Help (v${__APP_VERSION__})`)
+    expect(drawerShown(`Online SQL Editor Help (v${__APP_VERSION__})`)).toBe(true)
     expect(document.body.textContent).toContain('Support for MS Access')
+  })
+
+  it('opens the settings drawer with the ⚙ button', async () => {
+    await mountPage()
+    expect(drawerShown('Logger Settings')).toBe(false)
+    ;([...document.querySelectorAll('button.editor-btn')][1] as HTMLButtonElement).click()
+    await flushPromises()
+    expect(drawerShown('Logger Settings')).toBe(true)
+  })
+
+  // Closing, the name and the focus are tested on the own drawers only: test-utils skips
+  // PrimeVue's animations, from which its drawer closed.
+  it('closes a drawer with ×, Esc and a click on the backdrop', async () => {
+    await mountPage()
+    const title = `Online SQL Editor Help (v${__APP_VERSION__})`
+    const openHelp = async () => {
+      ;([...document.querySelectorAll('button.editor-btn')][0] as HTMLButtonElement).click()
+      await flushPromises()
+      expect(drawerShown(title)).toBe(true)
+    }
+    await openHelp()
+    ;(drawerOf(title)?.querySelector('button[aria-label="Close"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(drawerShown(title)).toBe(false)
+
+    await openHelp()
+    ;(drawerOf(title) as HTMLDialogElement).close() // what the browser does on Esc
+    await flushPromises()
+    expect(drawerShown(title)).toBe(false)
+
+    await openHelp()
+    drawerOf(title)?.dispatchEvent(new MouseEvent('click', { bubbles: true })) // on the backdrop
+    await flushPromises()
+    expect(drawerShown(title)).toBe(false)
+  })
+
+  it('names each drawer by its title and opens it as a modal', async () => {
+    await mountPage()
+    ;([...document.querySelectorAll('button.editor-btn')][1] as HTMLButtonElement).click()
+    await flushPromises()
+    const drawer = drawerOf('Logger Settings') as HTMLDialogElement
+    expect(drawer.open).toBe(true)
+    expect(document.getElementById(drawer.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('Logger Settings')
+    // a click inside the content does not close it
+    ;(drawer.querySelector('.app-drawer__content') as HTMLElement).click()
+    await flushPromises()
+    expect(drawer.open).toBe(true)
+  })
+
+  it('opens the table structure drawer with the ☰ button (phones)', async () => {
+    await mountPage()
+    await selectExercice5()
+    expect(drawerShown('Table Infos')).toBe(false)
+    ;(document.querySelector('.hamburger-wrapper') as HTMLElement).click()
+    await flushPromises()
+    expect(drawerShown('Table Infos')).toBe(true)
+    const drawer = drawerOf('Table Infos') as HTMLElement
+    expect(drawer.textContent).toContain('Commande')
+    expect(drawer.textContent).toContain('NumCommande')
+    // ☰ is a real button with a name, telling whether the drawer is open
+    const menu = document.querySelector('.hamburger-wrapper') as HTMLElement
+    expect(menu.tagName).toBe('BUTTON')
+    expect(menu.getAttribute('aria-label')).toBe('Show the table structure')
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
   })
 })
