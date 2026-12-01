@@ -211,7 +211,8 @@ Classes in [src/classes/](../src/classes/):
   SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB
   gzipped, editor 4,013 kB / 1,026 kB gzipped. Measured on a simulated slow 4G phone (150 ms, 1.6 Mbit/s,
   CPU 4× slower, no cache, median of 3): page visible after 1.5 s (was 8.4 s), editor ready after 9.0 s
-  (was 8.4 s). The build still warns about the editor file being larger than 500 kB.
+  (was 8.4 s). Checked by the user in the browser on 2026-12-01 (PC and phone). The build still warns about
+  the editor file being larger than 500 kB.
 - Mobile layout has limited usability.
 - Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
   820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;

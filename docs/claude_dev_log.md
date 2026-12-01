@@ -3215,3 +3215,36 @@ ADD: load the SQL editor after the page appears (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the lazy-loaded editor
+
+### Context
+
+The user confirmed in the browser (PC and phone) that the editor appears in place of "Loading editor…"
+and works as before.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Lazy-loaded editor recorded as checked |
+
+### Versioning
+
+No version change (v1.3.0, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 432 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the lazy-loaded editor (v1.3.0)
+
+- the user confirmed the editor appears in place of the placeholder
+  on PC and phone
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
