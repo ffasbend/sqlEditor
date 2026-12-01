@@ -2155,3 +2155,59 @@ ADD: note when a column name in brackets is used as a value (v1.2.0)
   names like SELECT [Titre] or [Client].[NumClient] get no note
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+## Fix: parameter dialog loses the focus (v1.2.0)
+
+### Context
+
+The user reported that when the parameter dialog opens, the cursor is in the first field for a
+short moment, then the focus is lost.
+
+### Analysis
+
+PrimeVue 4.5.5 `Dialog` (node_modules/primevue/dialog/index.mjs): `show` is emitted in `onEnter`,
+when the open animation starts; `onAfterEnter` (animation end) calls its `focus()`, which looks for
+`[autofocus]` in the content and, finding none, focuses its close button (×). The dialog focused the
+first field on `@show`, so the focus jumped to × when the animation ended.
+
+Fix: `:autofocus="i === 0"` on the fields (PrimeVue then focuses the first field itself at the end
+of the animation), `@show` handler removed, text selection moved to the fields' `focus` event
+(`selectText`), so it also works for the PrimeVue focus and for Enter → next field.
+
+Test: a source check (no component mounting in the tests) that the first field has `autofocus`,
+that nothing focuses on `@show`, and that `@focus` selects the text; it failed before the fix.
+
+### Justification
+
+Using PrimeVue's own autofocus hook avoids a race with its animation (a timeout would depend on the
+animation duration).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/ParameterDialog.vue` | `autofocus` on the first field, `selectText` on focus, no `@show` |
+| `src/components/parameterDialogFocus.test.ts` | New source test |
+| `docs/app_state.md` | Parameter dialog line, tests |
+
+### Versioning
+
+No version change (v1.2.0, not yet released; the dialog never shipped, so no changelog entry).
+
+### Content Record
+
+- Lint OK; typecheck OK; 381 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Not checked in a browser.
+- `changelog.md` not changed (bug in an unreleased feature); `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: keep the cursor in the first field of the parameter dialog (v1.2.0)
+
+- the field was focused when the open animation started; at its end
+  PrimeVue's Dialog moved the focus to its close button
+- the first field is now marked autofocus, which PrimeVue focuses itself
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

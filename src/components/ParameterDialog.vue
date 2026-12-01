@@ -8,7 +8,6 @@
     :draggable="false"
     :style="{ width: '460px', maxWidth: 'calc(100vw - 32px)' }"
     class="parameter-dialog"
-    @show="focusField(0)"
     @hide="finish(null)"
   >
     <form novalidate @submit.prevent="submit">
@@ -24,10 +23,12 @@
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
+          :autofocus="i === 0"
           :enterkeyhint="i === names.length - 1 ? 'go' : 'next'"
           :aria-invalid="errors[name] ? 'true' : undefined"
           :aria-describedby="errors[name] ? `parameter-${i}-error` : undefined"
           :class="{ 'parameter-dialog__input--invalid': errors[name] }"
+          @focus="selectText"
           @keydown.enter.prevent="onEnter(i)"
         />
         <div v-if="errors[name]" :id="`parameter-${i}-error`" class="parameter-dialog__error">
@@ -51,6 +52,9 @@
 // - below the PC layout (< 1120 px: tablets and phones) it sits at the top of the
 //   screen, so the on-screen keyboard does not cover it; the keyboard's Enter key is
 //   "next" on each field and "go" on the last one, which runs the query
+// - the cursor starts in the first field: it is marked `autofocus`, which PrimeVue's
+//   Dialog focuses when its open animation ends (without it, PrimeVue focuses its ×
+//   button then, even if a field was focused before)
 import { nextTick, ref } from 'vue';
 import Dialog from 'primevue/dialog';
 import { parameterErrors, type ParameterInputs } from '../utils/accessSql';
@@ -97,15 +101,22 @@ const finish = (answers: ParameterInputs | null) => {
 };
 
 /**
- * Focuses a field and selects its text, so a remembered value is replaced by typing.
+ * Focuses a field (its text is then selected by selectText).
  * @param index - The field's position.
  */
 const focusField = async (index: number) => {
   await nextTick();
   // by id: refs collected in a v-for do not keep the list order
-  const field = document.getElementById(`parameter-${index}`) as HTMLInputElement | null;
-  field?.focus();
-  field?.select();
+  (document.getElementById(`parameter-${index}`) as HTMLInputElement | null)?.focus();
+};
+
+/**
+ * Selects a field's text when it gets the focus, so a remembered value is replaced
+ * by typing.
+ * @param event - The focus event of the field.
+ */
+const selectText = (event: FocusEvent) => {
+  (event.target as HTMLInputElement).select();
 };
 
 /** Checks the answers: runs the query if they are valid, else shows the errors. */

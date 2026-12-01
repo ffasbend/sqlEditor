@@ -77,7 +77,8 @@ Classes in [src/classes/](../src/classes/):
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer** ([HelpDrawer.vue](../src/components/HelpDrawer.vue)): usage notes, GitHub link, version.
 - **Parameter dialog** ([ParameterDialog.vue](../src/components/ParameterDialog.vue)): opened by **Run SQL** for a
-  parameter query; one field per parameter, invalid dates shown under the field, Run query / Cancel (Esc);
+  parameter query; one field per parameter, the cursor in the first field (text selected, so a remembered
+  value is replaced by typing), invalid dates shown under the field, Run query / Cancel (Esc);
   keyboard Enter = next field, "go" on the last. PC: centred; below 1120 px (tablet, mobile): at the top of
   the screen, so the on-screen keyboard does not cover it.
 - **Name note** (blue, above the editor, does not block): a table/column `[name]` used as a value, e.g.
@@ -149,7 +150,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.2.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 378 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 381 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
