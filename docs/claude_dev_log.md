@@ -2693,3 +2693,36 @@ FIX: avoid Chrome's aria-hidden warning when the select box closes (v1.2.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the select box update
+
+### Context
+
+The user confirmed in the browser: the vue3-select-component 1.0 select box works (look, selecting,
+mobile font, no layout shift) and the "Blocked aria-hidden" warning is gone.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Select box and aria-hidden fix recorded as checked |
+
+### Versioning
+
+No version change (v1.2.1, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 411 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the browser check of the select box update (v1.2.1)
+
+- the user confirmed the vue3-select 1.0 select box and that the
+  aria-hidden warning is gone
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

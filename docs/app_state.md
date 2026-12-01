@@ -188,14 +188,13 @@ Classes in [src/classes/](../src/classes/):
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
-  its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Not yet checked in a browser:
-  look of the select box (default colours/height of 1.0), selecting a database, mobile font size, no layout
-  shift elsewhere (PC, tablet, mobile). The selected value is the database label (`getOptionValue`), not its
+  its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the
+  browser on 2026-12-01: look, selecting a database, mobile font size, no layout shift. The selected value is the database label (`getOptionValue`), not its
   SQL script, which the component wrote into the page as a `modelvalue` attribute.
 - The select's menu (Reka UI popover) is hidden before the library moves the focus back to the select box,
   which made Chrome log "Blocked aria-hidden on an element because its descendant retained focus". The
   page now takes the focus out of the menu on `menu-closed` ([focus.ts](../src/utils/focus.ts)), before the
-  menu is hidden. Not yet confirmed in a browser that the warning is gone. Console errors from browser
+  menu is hidden; confirmed by the user on 2026-12-01: the warning is gone. Console errors from browser
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
 - CI workflow not yet run on GitHub (added in v1.0.16).
 - `npm audit`: 0 vulnerabilities.
