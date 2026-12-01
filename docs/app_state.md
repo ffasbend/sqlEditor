@@ -200,7 +200,7 @@ Classes in [src/classes/](../src/classes/):
 
 ## Open decisions and known issues
 
-- Live site runs v1.3.1 (tag `v1.3.1` at ae0d4fa, deployed 2026-12-01). v1.2.1 was never released on its own.
+- Live site runs v1.3.2 (tag `v1.3.2` at e9776a0, deployed 2026-12-01). v1.2.1 was never released on its own.
 - PrimeVue removed (v1.3.2, option C, decided 2026-12-01 after PrimeVue 5 / themes 3 moved to the commercial
   "PrimeUI License"): its pieces were replaced one at a time with tests, measurements and browser checks by the
   user — Divider → `<hr>`, ToggleSwitch → native checkbox `role="switch"` with `<label>`, Tooltip → own directive
@@ -231,8 +231,8 @@ Classes in [src/classes/](../src/classes/):
   page now takes the focus out of the menu on `menu-closed` ([focus.ts](../src/utils/focus.ts)), before the
   menu is hidden; confirmed by the user on 2026-12-01: the warning is gone. Console errors from browser
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
-- CI confirmed green on GitHub for the v1.3.0 push (2026-12-01; checkout/setup-node v4). The switch to v6
-  (v1.3.1, pushed) is still to be confirmed (CI run of ae0d4fa green, no Node 20 warning). The "Node.js 20 is
+- CI green on GitHub with checkout/setup-node v6 and no annotations (no Node 20 warning), checked
+  2026-12-01 for v1.3.1 (ae0d4fa) and v1.3.2 (e9776a0, first run without PrimeVue). The "Node.js 20 is
   deprecated … actions/upload-artifact@v4" warning of the job `build` comes from GitHub's own "pages build and
   deployment" workflow (seen again for v1.3.1), not from this repository; it cannot be fixed here.
 - `npm audit`: 0 vulnerabilities. `package.json` `overrides` lift `glob` (^15) and `editorconfig` (^4) inside

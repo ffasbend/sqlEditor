@@ -4058,3 +4058,52 @@ DOCS: record the browser check after removing PrimeVue (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Record the v1.3.2 release and green CI
+
+### Context
+
+The user asked which steps remain and how to see CI on GitHub, then asked to check the CI run of v1.3.1.
+
+### Analysis
+
+`gh` is not installed; the public GitHub API (`actions/runs`, `check-runs` with annotations) was read with
+curl. CI runs for ae0d4fa (v1.3.1) and e9776a0 (v1.3.2) both succeeded with 0 annotations. After
+`git fetch`, `main` matched `origin/main`, tag `v1.3.2` pointed at e9776a0 and `gh-pages` held
+"Deploy build v1.3.2" (f6875c6). The first answer ("v1.3.2 not pushed / not deployed") had used stale
+remote refs and was corrected in the chat.
+
+### Justification
+
+Documentation only, so no version bump, as for the earlier DOCS commits.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Live site is v1.3.2; CI with v6 actions confirmed green, no Node 20 warning |
+
+### Versioning
+
+No version change (v1.3.2, released; documentation only).
+
+### Content Record
+
+- CI on GitHub: https://github.com/ffasbend/sqlEditor/actions (workflow "CI"); with the GitHub CLI:
+  `gh run list --workflow ci.yml`, `gh run view --log-failed`, `gh run watch`.
+- v1.3.1 and v1.3.2 CI: `test-and-build` success, no annotations.
+- Remaining: "Exams…" overlay (needs the exam files), missing MS Access functions, mobile layout,
+  TypeScript 7 (waits for typescript-eslint).
+- No code change (last run: lint OK; typecheck OK; 464 tests, OK; build OK). `docs/app_state.md` updated;
+  `changelog.md` unchanged (nothing for users).
+
+### VCS
+
+```
+DOCS: record the v1.3.2 release and green CI (v1.3.2)
+
+- the live site runs v1.3.2; CI passed for v1.3.1 and v1.3.2 with the
+  v6 actions and without the Node 20 warning
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
