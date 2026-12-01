@@ -1318,3 +1318,59 @@ FIX: colour the messages below the editor (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Quote table names, load empty tables (v1.1.2)
+
+### Context
+
+Fourth of four fixes from the code review discussion: `CurrentDB` put table names into SQL as
+`'<name>'`, so a table name containing a quote broke the table panels. While writing the test,
+a second bug showed up: an empty table also broke `CurrentDB`.
+
+### Analysis
+
+- `PRAGMA table_info('…')`, `SELECT * FROM '…'` and `PRAGMA foreign_key_list('…')` used the raw name
+  in single quotes → `near "Brien": syntax error` for `O'Brien`.
+- sql.js returns no result set (`[]`) for a SELECT without rows, so `resultData[0].values` threw
+  `Cannot read properties of undefined`. In the app, `CREATE TABLE …` with **Run SQL** created the
+  table, but `loadInitialTables()` threw inside `runQuery`'s `try`: a JavaScript error was shown and
+  the table panels were not refreshed.
+- Tests (CurrentDB.test.ts): names with `'` and `"`, foreign key to such a table, empty table,
+  `quoteIdentifier`; all failed before the fix.
+
+### Justification
+
+Standard SQL identifier quoting (`"…"`, inner `"` doubled) works for every name SQLite accepts; the
+empty-table fix is one line in the same function, so it went into the same commit.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/classes/CurrentDB.ts` | `quoteIdentifier()` (exported); used in the three queries; empty table → no rows |
+| `src/classes/CurrentDB.test.ts` | Tests for quoted names, empty table, `quoteIdentifier` |
+| `changelog.md` | v1.1.2 Fixed entries |
+| `docs/app_state.md` | Data model (`CurrentDB`), tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Tests: 337 tests, OK; build OK (Node 26.13.1). The new tests failed before the fix.
+- Extra bug found and fixed: empty tables broke `CurrentDB` (e.g. right after `CREATE TABLE`).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: quote table names and load empty tables in CurrentDB (v1.1.2)
+
+- table names were put into SQL as '<name>', so a quote in a name broke
+  the table panels; names are now quoted as SQL identifiers
+- an empty table (e.g. right after CREATE TABLE) threw a JavaScript error
+  because sql.js returns no result set for it; it now loads with no rows
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -60,7 +60,7 @@ an in-memory SQLite DB on selection; no migrations:
 
 Classes in [src/classes/](../src/classes/):
 
-- `CurrentDB`: the selected database and its schema (tables, columns, keys).
+- `CurrentDB`: the selected database and its schema (tables, columns, keys); names are quoted with `quoteIdentifier`, so any table name works, also empty tables.
 - `Table`: one table with its columns and foreign keys.
 - `TableColumn`: one column (name, type, primary key flag).
 - `ForeignKey`: a foreign key from a column to a target table/column.
@@ -130,12 +130,12 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: 334 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
+- Last run 2026-12-01: 337 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
   (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
-  sample database.
+  sample database, tables with quotes in their names and empty tables.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.

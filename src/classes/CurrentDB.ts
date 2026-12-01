@@ -5,6 +5,15 @@ import { TableColumn } from "./TableColumn";
 import { getDatabase } from "../utils/database";
 
 /**
+ * Quotes a table or column name for use in SQL: wraps it in double quotes and
+ * doubles any double quote inside, so names with quotes or spaces are safe
+ * (e.g. O'Brien → "O'Brien", Say "hi" → "Say ""hi""").
+ * @param name - The table or column name.
+ * @returns The quoted name.
+ */
+export const quoteIdentifier = (name: string): string => `"${name.replace(/"/g, '""')}"`;
+
+/**
  * Represents the current database and provides access to tables, columns, and foreign keys.
  */
 export class CurrentDB {
@@ -94,7 +103,7 @@ export class CurrentDB {
     //      pk = 1 → first column in the primary key
     //      pk = 2 → second column
     //      pk = 3 → third column
-    const resultColumns = this.db.exec(`PRAGMA table_info('${tableName}')`);
+    const resultColumns = this.db.exec(`PRAGMA table_info(${quoteIdentifier(tableName)})`);
 
     // Get foreign key definitions as dictionary with
     // Array of ForeignKey objects, keyed by current column name
@@ -122,8 +131,9 @@ export class CurrentDB {
     }
 
     // Load table rows
-    const resultData = this.db.exec(`SELECT * FROM '${tableName}';`);
-    table.addValues(resultData[0].values);
+    // sql.js returns no result set at all (not an empty one) for an empty table
+    const resultData = this.db.exec(`SELECT * FROM ${quoteIdentifier(tableName)};`);
+    table.addValues(resultData.length > 0 ? resultData[0].values : []);
     // console.log(`+ Adding ${resultData[0].values.length} table rows`);
 
     this.addTable(table);
@@ -154,7 +164,7 @@ export class CurrentDB {
     //   on_delete = action on delete
     //   match = match type (can be ignored in SQLite)
     const resultForeignKeys = this.db.exec(
-      `PRAGMA foreign_key_list('${tableName}')`
+      `PRAGMA foreign_key_list(${quoteIdentifier(tableName)})`
     );
     if (resultForeignKeys.length > 0) {
       let keys = [];

@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - Switching databases no longer uses more and more memory (the previous database is closed, sql.js is loaded only once)
 - The app also starts when the browser blocks site storage (the query and settings are then not remembered)
 - Messages below the editor are coloured again: errors red, warnings orange, "row(s) affected" green (was meant to be red)
+- Tables whose names contain quotes (e.g. `"O'Brien"`) are shown in the table panels instead of breaking them
+- Creating an empty table (`CREATE TABLE …`) no longer shows a JavaScript error, and the table panels show the new table
 
 ## [v1.1.1] - 2026-12-01
 
