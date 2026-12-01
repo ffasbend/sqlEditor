@@ -3052,3 +3052,36 @@ FIX: keep the header within the screen and avoid iPhone zoom (v1.3.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check of the header / iPhone zoom fix
+
+### Context
+
+The user confirmed: the select box is complete on desktop and the iPhone no longer zooms after choosing
+a database.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Layout fix recorded as confirmed |
+
+### Versioning
+
+No version change (v1.3.0, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 429 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the check of the header and iPhone zoom fix (v1.3.0)
+
+- the user confirmed the complete select box on desktop and no zoom
+  on the iPhone
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

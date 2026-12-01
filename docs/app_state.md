@@ -214,8 +214,8 @@ Classes in [src/classes/](../src/classes/):
 - Layout measured on 2026-12-01 in headless Chrome (DevTools protocol, scratchpad script) at 375×667, 390×844,
   820×1180 and 1280×800, before and after selecting a database: the page is exactly as wide as the screen;
   wide result tables scroll inside their panel. `header` and `.flex-item-fill-space` use `border-box`; the
-  select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). iPhone zoom not
-  reproducible headless: to be confirmed on a phone.
+  select box keeps 16 px text on phones (iOS Safari zooms in on text fields under 16 px). Confirmed by the
+  user on 2026-12-01: desktop select box complete, no zoom on the iPhone after choosing a database.
 - Checked by the user in the browser on 2026-12-01: the parameter dialog (incl. keyboard on a phone),
   the name note, the v1.1.2 components (DataTable, HelpDrawer, composables) and Monaco 0.58 (dev server
   and production build, no "Could not create web worker" warning).
