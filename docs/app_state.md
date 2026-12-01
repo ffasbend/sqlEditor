@@ -66,9 +66,13 @@ an in-memory SQLite DB on selection; no migrations:
 
 Exam databases: every `.sql` file in [src/databases/exams/](../src/databases/exams/), found by
 [exams.ts](../src/utils/exams.ts) (`import.meta.glob`, no list to edit; each exam its own file in the build,
-downloaded when chosen; names read at build time by the `?exam-title` plugin in `vite.config.js`). Committed:
+downloaded when chosen; names read at build time by the `?exam-title` plugin in `vite.config.js`). Exams:
 
 - 2025 GCG sept (hotel) (`2025-sept-hotel.sql`): Chambres, Clients, Réservations, Paiements
+- 2025 GCG juin (loisirs) (`2025-juin-loisirs.sql`): Lieu, Employé, Activité, inscrire
+- 2024 GCG sept (gym) (`2024-sept-gym.sql`): Workout, Equipement, Exercice, Composer
+- 2024 GCG juin (cartes) (`2024-juin-cartes.sql`): Élève, TypeSalle, Carte, Salle, Accéder
+- 2023 GCG juin (restaurant) (`2023-juin-restaurant.sql`): Client, Catégorie, Réservation, Plat, Commander
 
 Classes in [src/classes/](../src/classes/):
 
@@ -190,8 +194,7 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.4.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 491 tests, OK with the committed exam file (500 with the user's
-  three uncommitted ones of that moment; 3 tests per exam file) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+  TypeScript 6.0.3, strict, all sources); 500 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
@@ -241,10 +244,9 @@ Classes in [src/classes/](../src/classes/):
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).
-- Exam dialog: not yet checked by the user in the browser (look on PC and phone, search, choosing, Esc). Further
-  exam files added by the user (`2023-juin-restaurant`, `2024-juin-cartes`, `2024-sept-gym`, `2025-juin-loisirs`)
-  are in the folder but not committed; the tests load whatever files are there. The column `Étage` of the hotel exam only matches with
-  the capital É (SQLite ignores case only for plain ASCII letters).
+- Exam dialog: not yet checked by the user in the browser (look on PC and phone, search, choosing, Esc). The
+  column `Étage` (hotel) and the table `Élève` (cartes) only match with the capital É (SQLite ignores case
+  only for plain ASCII letters). Each exam file's `-- Source:` comment shows the teacher's folder name (public).
 - vue3-select-component 1.0 (database select box): its stylesheet sets `box-sizing: border-box` on every
   element; `style.css` restores `content-box` for the app and keeps `border-box` inside the select box and
   its menu ([selectStyles.test.ts](../src/components/selectStyles.test.ts)). Checked by the user in the

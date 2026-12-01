@@ -8,7 +8,8 @@ All notable changes to this project will be documented in this file.
 
 - "Exams…" at the end of the database select box: a searchable list of old exam databases, newest first;
   the chosen exam is loaded and shown as "Exam: <name>" (Cancel or Esc keeps the current database)
-- The first exam database: 2025 GCG sept (hotel)
+- Five exam databases: 2023 juin (restaurant), 2024 juin (cartes), 2024 sept (gym), 2025 juin (loisirs),
+  2025 sept (hotel)
 
 ## [v1.3.2] - 2026-12-01
 

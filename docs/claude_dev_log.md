@@ -4242,3 +4242,56 @@ ADD: "Exams…" overlay for old exam databases (v1.4.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Five exam databases committed (v1.4.0)
+
+### Context
+
+The user asked to test and commit the exam files added during the session: `2023-juin-restaurant.sql`,
+`2024-juin-cartes.sql`, `2024-sept-gym.sql`, `2025-juin-loisirs.sql` (next to `2025-sept-hotel.sql`).
+
+### Analysis
+
+All pass the exam tests (naming rule, first-line name, loaded with foreign keys enforced, no violations,
+foreign keys still on). Tables (rows): restaurant — Client(6), Catégorie(4), Réservation(7), Plat(16),
+Commander(15); cartes — Élève(11), TypeSalle(8), Carte(11), Salle(10), Accéder(20); gym — Workout(6),
+Equipement(7), Exercice(11), Composer(15); loisirs — Lieu(10), Employé(15), Activité(15), inscrire(20).
+The table `Élève` (cartes), like the column `Étage` (hotel), only matches with the capital É.
+
+Correction to the previous entry: its "491 tests with the committed exam file" was measured with two exam
+files present (`2023-juin-restaurant.sql` had appeared and was not moved aside); with the hotel exam alone the
+suite has 488 tests.
+
+### Justification
+
+v1.4.0 is not released yet (latest tag v1.3.2), so the files go into v1.4.0 without a new version.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/databases/exams/2023-juin-restaurant.sql`, `2024-juin-cartes.sql`, `2024-sept-gym.sql`, `2025-juin-loisirs.sql` | New exam databases (by the user) |
+| `changelog.md` | v1.4.0: five exam databases |
+| `docs/app_state.md` | Exam list with tables, `Élève` note, `-- Source:` note, test count |
+
+### Versioning
+
+No version change (v1.4.0, not yet released).
+
+### Content Record
+
+- Each file's `-- Source:` comment shows the teacher's folder name, e.g. `2023 GCG INFOR juin (myTube,
+  restaurant)`; the exam files are public.
+- Lint OK; typecheck OK; 500 tests, OK (16 for the 5 exam files); build OK (Node 26.13.1).
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: add four more exam databases (v1.4.0)
+
+- restaurant (2023 juin), cartes (2024 juin), gym (2024 sept) and
+  loisirs (2025 juin); all load with foreign keys enforced
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
