@@ -3374,3 +3374,36 @@ CHORE: use actions/checkout and setup-node v6 in CI (v1.3.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## CI confirmed green
+
+### Context
+
+The user confirmed that the GitHub Actions "CI" run for the v1.3.0 push is green: the first confirmed
+run of the workflow (added in v1.0.16; lint and type check added in this session).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | "CI not yet run" note replaced: green for v1.3.0, v6 actions still to confirm, pages warning explained |
+
+### Versioning
+
+No version change (v1.3.1, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 432 tests, OK; build OK).
+- `docs/app_state.md` updated; `changelog.md` not changed.
+
+### VCS
+
+```
+DOCS: record the first green CI run on GitHub (v1.3.1)
+
+- the user confirmed the CI run for the v1.3.0 push is green; the v6
+  actions are to be confirmed with the next push
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

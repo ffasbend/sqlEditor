@@ -211,7 +211,9 @@ Classes in [src/classes/](../src/classes/):
   page now takes the focus out of the menu on `menu-closed` ([focus.ts](../src/utils/focus.ts)), before the
   menu is hidden; confirmed by the user on 2026-12-01: the warning is gone. Console errors from browser
   extensions (Adobe Acrobat `ShowOneChild.js`, M-Files `page.js`) are not from the app.
-- CI workflow not yet run on GitHub (added in v1.0.16).
+- CI confirmed green on GitHub for the v1.3.0 push (2026-12-01; checkout/setup-node v4). The switch to v6
+  (v1.3.1) is still to be confirmed after the next push. The "Node.js 20 is deprecated" warning of the job `build`
+  comes from GitHub's own "pages build and deployment" workflow, not from this repository.
 - `npm audit`: 0 vulnerabilities.
 - The SQL editor (Monaco) is loaded as its own file after the page appears (`defineAsyncComponent` in
   SqlExercise.vue, placeholder EditorLoading.vue, error EditorLoadError.vue): main JavaScript 673 kB / 178 kB
