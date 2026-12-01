@@ -218,6 +218,11 @@
         >
             {{ message }}
         </div>
+
+        <!-- Note: a table/column [name] used as a value (read as the column, not a parameter) -->
+        <div v-if="nameWarning" class="name-warning" role="status">
+          {{ nameWarning }}
+        </div>
         
         <!-- Editor -->
         <div class="sql-editor-input__area">
@@ -361,6 +366,7 @@ const {
   feedback,
   feedbackKind,
   message,
+  nameWarning,
   userResult,
   queryError,
   liveAutoDisabled,

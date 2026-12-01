@@ -2087,3 +2087,71 @@ ADD: parameter dialog for MS Access parameter queries (v1.2.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Note for column names used as parameter values (v1.2.0)
+
+### Context
+
+The user reported that `SELECT * from LIvre where prix > [prix]` is not recognised as a parameter
+query. Reproduced on "Exercice 1 - Gestion de livres": `Livre` has a column `Prix`, so `[prix]`
+is the column (case-insensitive), no parameter is found, the query runs live as `Prix > Prix` and
+returns 0 rows without an error. This matches MS Access (a bracketed name that is a field of the
+query's tables is the field). Discussed: a note for every bracketed column would fire on normal
+Access-style queries (`SELECT [Titre]`, `[Date de naissance]`, designer output `[Livre].[Prix]`);
+the user chose the rule "unqualified, right side of a comparison".
+
+### Analysis
+
+- `columnNamesUsedAsValues(sql, knownNames)` in `accessSql.ts`: closed `[name]` tokens that are a
+  known table/column, not qualified, and preceded (on the masked code, comments stripped) by
+  `= <> != < > <= >=`, `LIKE`, `BETWEEN`, the `AND` of a `BETWEEN` (no other AND in between) or an
+  `IN (` list without `SELECT`. Names once each (case-insensitive), as written.
+- `CurrentDB.describeName(name)`: kind (table/column) and the name as defined, for the message.
+- `useQueryRunner`: `nameWarning` is rebuilt on every run (live and Run SQL, also when live updates
+  are blocked or switched off); message "Note: [prix] is the column Prix, not a parameter. If you
+  want to enter a value, use a name that is not a table or column name, e.g. [Enter prix]."
+  plus "(also: [a], [b])".
+- Shown as a blue `.name-warning` line under the status message (does not block).
+- Tests: 18 detection cases (9 warn, 10 no warning incl. qualified names, text, comments, IN subquery,
+  AND after BETWEEN), `describeName`, composable message; all failed before the change.
+
+### Justification
+
+Keeps the MS Access rule (teaches the real behaviour) and explains the silent 0-row result where it
+happens; the narrow rule avoids notes on correct Access-style queries.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.ts`, `.test.ts` | `columnNamesUsedAsValues`; tests |
+| `src/classes/CurrentDB.ts`, `.test.ts` | `describeName`; tests |
+| `src/composables/useQueryRunner.ts`, `.test.ts` | `nameWarning`; test |
+| `src/components/SqlExercise.vue`, `src/style.css` | Blue note above the editor |
+| `src/components/HelpDrawer.vue`, `README.md` | Help line |
+| `changelog.md` | v1.2.0 Added entry |
+| `docs/app_state.md` | UI, business rules, tests |
+
+### Versioning
+
+No version change (v1.2.0, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 378 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Known limit: a comparison of two columns written `a < [b]` also gets the note (wording allows for it).
+- Not checked in a browser.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: note when a column name in brackets is used as a value (v1.2.0)
+
+- "Prix > [prix]" compares the column with itself (as in MS Access) and
+  silently returns no rows; a blue note above the editor now explains
+  that [prix] is the column, not a parameter
+- only for unqualified names right after a comparison, so Access-style
+  names like SELECT [Titre] or [Client].[NumClient] get no note
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

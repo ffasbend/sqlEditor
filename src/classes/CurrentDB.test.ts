@@ -106,3 +106,19 @@ describe('CurrentDB foreign keys', async () => {
     expect(new CurrentDB(new SQL.Database()).tables).toEqual([])
   })
 })
+
+describe('CurrentDB.describeName', async () => {
+  const SQL = await initSqlJs()
+  const db = new SQL.Database()
+  db.run('CREATE TABLE Livre (Titre TEXT, Prix REAL);')
+  const current = new CurrentDB(db)
+
+  it('finds a column or a table by its name in any case, as defined', () => {
+    expect(current.describeName('prix')).toEqual({ kind: 'column', name: 'Prix' })
+    expect(current.describeName('LIVRE')).toEqual({ kind: 'table', name: 'Livre' })
+  })
+
+  it('returns null for an unknown name', () => {
+    expect(current.describeName('Prix minimum')).toBeNull()
+  })
+})

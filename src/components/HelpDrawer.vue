@@ -86,7 +86,10 @@
         next field and runs the query from the last one; Cancel or Esc stops the query.
         Numbers, dates (<code>1/5/2024</code>) and text are recognised automatically; an
         invalid date is shown under its field. Running the same query again fills in the
-        last values (until the page is reloaded).
+        last values (until the page is reloaded).<br />
+        A parameter name must not be a table or column name: <code>Prix &gt; [Prix]</code>
+        compares the column with itself (a note above the editor points this out);
+        <code>Prix &gt; [Prix minimum]</code> asks for a value.
       </li>
       <li>
         Accepts YES/NO as boolean values.

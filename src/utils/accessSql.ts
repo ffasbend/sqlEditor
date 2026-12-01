@@ -1009,6 +1009,49 @@ export const findParameters = (sql: string, knownNames: Set<string> = new Set())
   return [...new Set(names)];
 };
 
+// A value is expected right after these (the text before the [name], comments and
+// non-code already masked): a comparison operator, LIKE / NOT LIKE, BETWEEN, the AND
+// of a BETWEEN (no other AND in between), or an IN (…) list that is not a subquery.
+const AFTER_COMPARISON = /(?:=|<>|!=|<|>|\bLIKE|\bBETWEEN)\s*$/i;
+const AFTER_BETWEEN_AND = /\bBETWEEN\b(?:(?!\bAND\b)[^;])*\bAND\s*$/i;
+const INSIDE_IN_LIST = /\bIN\s*\(([^()]*)$/i;
+
+/**
+ * Finds [names] that are a table or column but stand where a value is expected, e.g.
+ * "Prix > [prix]" or "Titre = [prix]". Like MS Access, the app reads such a name as the
+ * column, not as a parameter, so the query runs without asking and usually returns no
+ * rows. Only unqualified names right after a comparison count ([Prix] > 10,
+ * SELECT [Titre] and [Client].[NumClient] are normal Access-style names).
+ * @param sql - The SQL query.
+ * @param knownNames - Lowercase table and column names.
+ * @returns The names as written (without brackets), each once (case-insensitive), in order.
+ */
+export const columnNamesUsedAsValues = (sql: string, knownNames: Set<string>): string[] => {
+  const stripped = stripComments(sql);
+  const tokens = tokenize(stripped);
+  const mask = maskNonCode(stripped);
+  const found = new Map<string, string>();
+  let pos = 0;
+  tokens.forEach((t, i) => {
+    const start = pos;
+    pos += t.text.length;
+    if (t.type !== 'bracket' || !t.closed) return;
+    const name = t.text.slice(1, -1);
+    if (!knownNames.has(name.toLowerCase()) || found.has(name.toLowerCase())) return;
+    const before = i > 0 ? tokens[i - 1].text : '';
+    const after = i + 1 < tokens.length ? tokens[i + 1].text : '';
+    if (/\.\s*$/.test(before) || /^\s*\./.test(after)) return; // qualified name
+    const textBefore = mask.slice(0, start);
+    const inList = INSIDE_IN_LIST.exec(textBefore);
+    const isValuePosition =
+      AFTER_COMPARISON.test(textBefore) ||
+      AFTER_BETWEEN_AND.test(textBefore) ||
+      (inList !== null && !/\bSELECT\b/i.test(inList[1]));
+    if (isValuePosition) found.set(name.toLowerCase(), name);
+  });
+  return [...found.values()];
+};
+
 /**
  * Converts what the user typed for a parameter into a SQL literal.
  * - empty → NULL

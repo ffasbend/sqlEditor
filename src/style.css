@@ -54,6 +54,15 @@
     padding: 3px 15px;
 }
 
+/* Note above the editor (SqlExercise.vue): informs, does not block; blue so it is
+   not read as an error */
+.name-warning {
+    background-color: #eff8ff;
+    border-left: 6px solid #2e90fa;
+    color: #194185;
+    padding: 3px 15px;
+}
+
 .info-message-hidden {
     display: none;
 }

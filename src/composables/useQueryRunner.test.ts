@@ -167,6 +167,20 @@ describe('useQueryRunner', () => {
     expect(previous).toEqual([{}, { Town: 'Esch' }, {}])
   })
 
+  it('notes when a column name is used as a value ([nom] is the column, not a parameter)', async () => {
+    const { runner, type } = setup()
+    await runner.selectDatabase(SCRIPT)
+    type('SELECT * FROM Client WHERE Ville = [ville]')
+    expect(runner.nameWarning.value).toBe(
+      'Note: [ville] is the column Ville, not a parameter. If you want to enter a value, ' +
+      'use a name that is not a table or column name, e.g. [Enter ville].'
+    )
+    type('SELECT * FROM Client WHERE Ville = [nom] OR Nom = [ville] OR Num = [num]')
+    expect(runner.nameWarning.value).toMatch(/^Note: \[nom\] is the column Nom, .* \(also: \[ville\], \[num\]\)$/)
+    type('SELECT * FROM Client WHERE Ville = [Town]')
+    expect(runner.nameWarning.value).toBe('')
+  })
+
   it('does not run live when the user switched live updates off; on runs again', async () => {
     const { runner, type } = setup()
     await runner.selectDatabase(SCRIPT)

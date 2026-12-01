@@ -23,6 +23,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
   After an error the button stays active, so a query (e.g. a parameter query) can be run again.
 - Parameter queries (`[Born before]`) ask for all values in one dialog when you click **RUN SQL**;
   running the same query again fills in the last values (until the page is reloaded).
+  A parameter name must not be a table or column name: `[Prix]` is the column, `[Prix minimum]` asks for a value
+  (a blue note above the editor points out `Prix > [Prix]`).
 
 ## On PC (wide window)
 

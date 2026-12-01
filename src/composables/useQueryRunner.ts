@@ -15,6 +15,7 @@ import {
   liveBlockReason,
   isSelectQuery,
   findParameters,
+  columnNamesUsedAsValues,
   formatParameters,
   fillParameters,
   toSqlite,
@@ -69,6 +70,9 @@ export function useQueryRunner(options: QueryRunnerOptions) {
   /** Message below the editor ('' = hidden) and its colour. */
   const feedback = ref('');
   const feedbackKind = ref<FeedbackKind>('');
+  /** Note above the editor when a table/column [name] stands where a value is
+   *  expected, e.g. "Prix > [prix]" ('' = hidden). */
+  const nameWarning = ref('');
   /** Status message above the editor ('' = hidden). */
   const message = ref<string>(MESSAGES.noDatabase);
   /** Result sets of the last successful query (one per SELECT), or null. */
@@ -103,6 +107,23 @@ export function useQueryRunner(options: QueryRunnerOptions) {
   const knownNames = (): Set<string> => currentDb.value.allTableAndColumnNames;
 
   /**
+   * Builds the note for [names] that are a table or column but stand where a value is
+   * expected (they are read as the column, not as a parameter, as in MS Access).
+   * @param query - The query (comments removed).
+   * @returns The note, or '' if there is nothing to say.
+   */
+  const buildNameWarning = (query: string): string => {
+    const names = columnNamesUsedAsValues(query, knownNames());
+    if (names.length === 0) return '';
+    const [first, ...others] = names;
+    const what = currentDb.value.describeName(first);
+    const kind = what ? `the ${what.kind} ${what.name}` : 'a table or column name';
+    const also = others.length > 0 ? ` (also: ${others.map((n) => `[${n}]`).join(', ')})` : '';
+    return `Note: [${first}] is ${kind}, not a parameter. If you want to enter a value, ` +
+      `use a name that is not a table or column name, e.g. [Enter ${first}].${also}`;
+  };
+
+  /**
    * Executes the current SQL query safely: checks whether it may run live, asks for
    * parameters (Run SQL only), translates MS Access syntax, runs it and reports the
    * result, the affected rows or the error. A live update never waits for anything,
@@ -119,6 +140,7 @@ export function useQueryRunner(options: QueryRunnerOptions) {
 
     // Comments removed ("--" inside text such as 'a--b' is kept), spaces trimmed
     let query = stripComments(getSql()).trim();
+    nameWarning.value = buildNameWarning(query);
 
     if (!live && !query) {
       showFeedback('Query is empty.', 'warning');
@@ -233,6 +255,7 @@ export function useQueryRunner(options: QueryRunnerOptions) {
     feedback,
     feedbackKind,
     message,
+    nameWarning,
     userResult,
     queryError,
     liveAutoDisabled,

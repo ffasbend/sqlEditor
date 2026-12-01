@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 - An invalid date in a parameter value is shown under its field before the query runs
 - Running the same parameter query again fills in the last values (until the page is reloaded)
 - On tablets and phones the parameter dialog opens at the top of the screen, so the keyboard does not cover it
+- A note above the editor when a table or column name in brackets stands where a value is expected
+  (`Prix > [prix]` compares the column with itself; use a name like `[Prix minimum]` to be asked for a value)
 
 ## [v1.1.2] - 2026-12-01
 

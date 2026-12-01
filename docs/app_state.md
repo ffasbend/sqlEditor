@@ -80,6 +80,8 @@ Classes in [src/classes/](../src/classes/):
   parameter query; one field per parameter, invalid dates shown under the field, Run query / Cancel (Esc);
   keyboard Enter = next field, "go" on the last. PC: centred; below 1120 px (tablet, mobile): at the top of
   the screen, so the on-screen keyboard does not cover it.
+- **Name note** (blue, above the editor, does not block): a table/column `[name]` used as a value, e.g.
+  "Note: [prix] is the column Prix, not a parameter. … e.g. [Enter prix]." (more names: "(also: …)").
 - **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
   drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
@@ -131,6 +133,11 @@ Classes in [src/classes/](../src/classes/):
   rules (sql.js passes 10.0 to JS as 10). Operands are evaluated twice for non-date rows.
   Chains of numbers only and chains of more than 16 terms are not rewritten.
 - YES/NO → 1/0 anywhere in code, except `t.No`, `[No]`, `NO ACTION`.
+- A `[name]` that is a table or column is that name, not a parameter (as in MS Access). The note is shown
+  only for unqualified names right after `=` `<>` `!=` `<` `>` `<=` `>=` `LIKE`, `BETWEEN … AND …` or
+  inside `IN (…)` (not a subquery) ([columnNamesUsedAsValues](../src/utils/accessSql.ts)); `[Prix] > 10`,
+  `SELECT [Titre]` and `[Client].[NumClient]` get none. A comparison of two columns written as
+  `a < [b]` also gets the note (rare, the wording allows for it).
 - Parameter answers are remembered in memory for the same query only (comments and spacing
   ignored); an edited query or a page reload starts with empty fields.
 - Parameter values: number (decimal comma allowed) → number, date (with or without #)
@@ -142,19 +149,19 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01 (v1.2.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 356 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict, all sources); 378 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
-  date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
+  date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database, tables with quotes in their names, empty tables, a database without tables and
-  foreign keys without a target column.
+  foreign keys without a target column, `describeName`.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.
 - Covered: [useQueryRunner](../src/composables/useQueryRunner.ts) on a real sql.js database (live vs Run SQL,
   blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
-  last answers offered for the same query only,
+  last answers offered for the same query only, name note,
   live updates switched off/on).
 - Not covered: rendering of the Vue components (no component mounting tests).
 - The new Access conversions were not yet tried in a real browser.

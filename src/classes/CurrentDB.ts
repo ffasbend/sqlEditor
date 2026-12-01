@@ -58,6 +58,24 @@ export class CurrentDB {
   }
 
   /**
+   * Finds a table or column by name (case-insensitive) and gives its name as defined
+   * in the database, e.g. for "[prix] is the column Prix".
+   * @param name - The name as the user wrote it.
+   * @returns Its kind and defined name, or null if no table or column has that name
+   *   (a table wins over a column of the same name).
+   */
+  describeName(name: string): { kind: "table" | "column"; name: string } | null {
+    const lower = name.toLowerCase();
+    const table = this.tables.find((t) => t.tableName.toLowerCase() === lower);
+    if (table) return { kind: "table", name: table.tableName };
+    for (const t of this.tables) {
+      const column = t.columns.find((c) => c.name.toLowerCase() === lower);
+      if (column) return { kind: "column", name: column.name };
+    }
+    return null;
+  }
+
+  /**
    * Returns the database; only called while loading, when it is set.
    * @returns The sql.js database.
    * @throws {Error} If no database is set.

@@ -26,6 +26,7 @@ import {
   convertDateArithmetic,
   toSqlite,
   findParameters,
+  columnNamesUsedAsValues,
   formatParameterValue,
   formatParameters,
   parameterErrors,
@@ -392,6 +393,43 @@ describe('toSqlite', () => {
 // ---------------------------------------------------------------------------
 // Parameter queries
 // ---------------------------------------------------------------------------
+
+describe('columnNamesUsedAsValues', () => {
+  // Lowercase table and column names, as CurrentDB.allTableAndColumnNames has them
+  const known = new Set(['livre', 'titre', 'prix', 'nom', 'date de naissance', 'commande', 'numclient', 'client'])
+
+  // A [name] that is a column is the column, not a parameter (as in MS Access):
+  // "prix > [prix]" silently compares Prix with itself. Warn when such a name stands
+  // where a value is expected: right after a comparison, not qualified.
+  it.each([
+    ['WHERE prix > [prix]', ['prix']],
+    ['WHERE Titre = [prix]', ['prix']],
+    ['WHERE Nom LIKE [nom]', ['nom']],
+    ['WHERE Nom NOT LIKE [Nom]', ['Nom']],
+    ['WHERE Prix BETWEEN [prix] AND 50', ['prix']],
+    ['WHERE Prix BETWEEN 10 AND [prix]', ['prix']],
+    ["WHERE Titre IN ('A', [titre])", ['titre']],
+    ['WHERE prix >= [Prix] OR prix <> [PRIX]', ['Prix']],
+    ['WHERE Titre = [prix] AND Nom = [nom]', ['prix', 'nom']],
+  ])('warns for %s', (where, expected) => {
+    expect(columnNamesUsedAsValues(`SELECT * FROM Livre ${where}`, known)).toEqual(expected)
+  })
+
+  it.each([
+    ['WHERE [Prix] > 10'],
+    ['WHERE Prix > 10 AND [Prix] < 50'],
+    ['WHERE Prix BETWEEN 1 AND 5 AND [Prix] > 3'],
+    ['WHERE [Date de naissance] < #1/1/2000#'],
+    ['WHERE Commande.NumClient = [Client].[NumClient]'],
+    ['WHERE Commande.NumClient = Client.[NumClient]'],
+    ['WHERE Prix > [Prix minimum]'],
+    ["WHERE Titre = '[prix]'"],
+    ['WHERE Prix > 10 -- = [prix]'],
+    ['WHERE Titre IN (SELECT [Titre] FROM Livre)'],
+  ])('does not warn for %s', (where) => {
+    expect(columnNamesUsedAsValues(`SELECT [Titre], [Prix] FROM Livre ${where}`, known)).toEqual([])
+  })
+})
 
 describe('findParameters', () => {
   const known = new Set(['client', 'nom', 'datenaiss'])
