@@ -302,7 +302,8 @@ export const convertDoubleQuotedStrings = (sql) =>
 const escapeRegExp = (ch) => (/[\\^$.*+?()[\]{}|/]/.test(ch) ? `\\${ch}` : ch);
 
 /** Escapes a character for use inside a RegExp character class (u flag). */
-const escapeClassChar = (ch) => (/[\\\]\[^-]/.test(ch) ? `\\${ch}` : ch);
+// Escapes \ ] [ ^ - ; the [ needs no backslash inside the test class itself.
+const escapeClassChar = (ch) => (/[\\\][^-]/.test(ch) ? `\\${ch}` : ch);
 
 /**
  * Converts the inside of a character class ([a-c], [!a-c], [^a-c]) to RegExp syntax.

@@ -12,6 +12,11 @@ All notable changes to this project will be documented in this file.
 - Tables whose names contain quotes (e.g. `"O'Brien"`) are shown in the table panels instead of breaking them
 - Creating an empty table (`CREATE TABLE …`) no longer shows a JavaScript error, and the table panels show the new table
 
+### Changed
+
+- Development: the code is checked with ESLint (`npm run lint`, also in CI and `./app.sh devel test`);
+  development needs Node `^20.19`, `^22.13` or `>=24`
+
 ## [v1.1.1] - 2026-12-01
 
 ### Fixed

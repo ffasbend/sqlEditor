@@ -1374,3 +1374,67 @@ FIX: quote table names and load empty tables in CurrentDB (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## ESLint (v1.1.2)
+
+### Context
+
+From the code review discussion: add a linter, then clean up dead code. This entry covers the
+linter and the fixes for what it reported; the remaining dead code follows in its own commit.
+
+### Analysis
+
+- Flat config with `@eslint/js`, `typescript-eslint` and `eslint-plugin-vue` recommended rules;
+  template formatting rules of the Vue preset switched off (style, not correctness).
+- `no-labels` added: it catches a URL pasted as a statement (`source-sanity.test.js` stays as well).
+- `typescript-eslint` 8.74 needs TypeScript < 6.1 → `typescript@~6.0.3` (TS 7.0.2 is newer).
+- ESLint 10 needs Node `^20.19 || ^22.13 || >=24` → `engines`, `app.sh check_node`, README updated.
+- First run: 28 problems (20 errors, 8 warnings), all fixed:
+  unused imports/variables (`getDatabase` in CurrentDB, `ref` in dbs.js, `TableDisplay` and
+  `resetState` in SqlExercise, `levelKeys` + `computed` in SettingsDrawer, `hasObject` in Logger,
+  six unused `const props =`), `prefer-const`, missing `:key` in two `v-for`, a useless `\[` escape
+  in `escapeClassChar` (same characters matched), template spacing.
+
+### Justification
+
+ESLint is the standard for Vue projects and replaces hand-written source checks over time. Only
+correctness rules, so the diff stays small; formatting (Prettier) would touch every file and was left out.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `eslint.config.js` | New ESLint flat config |
+| `package.json`, `package-lock.json` | `lint` script; devDependencies eslint, @eslint/js, eslint-plugin-vue, vue-eslint-parser, typescript-eslint, typescript, globals; `engines` |
+| `.github/workflows/ci.yml` | Lint step |
+| `app.sh` | Lint in `run_tests_and_build`; Node check for ESLint 10 |
+| `README.md` | Linter, requirements |
+| `src/classes/CurrentDB.ts`, `Logger.ts` | Unused import / variable removed, `const` |
+| `src/components/*.vue` (8 files) | Unused `props` / imports / functions removed, `:key`, spacing |
+| `src/utils/accessSql.js`, `dbs.js` | Useless escape (with comment), unused import |
+| `changelog.md` | v1.1.2 Changed entry |
+| `docs/app_state.md` | Configuration, tests |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK (no warnings); 337 tests, OK; build OK (Node 26.13.1) via `./app.sh devel test`.
+- Prettier not added (would reformat every file); can be done separately if wanted.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+CHORE: add ESLint and fix its findings (v1.1.2)
+
+- ESLint with the recommended JS, TypeScript and Vue rules (no formatting
+  rules); runs in CI and in ./app.sh devel test
+- fixed the 28 findings: unused imports, variables and functions, missing
+  v-for keys, let -> const, a useless regex escape
+- development now needs Node ^20.19, ^22.13 or >=24 (ESLint 10)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -49,17 +49,19 @@ Use the helper script from the project root (`./app.sh help` lists all commands)
 | `./app.sh devel setup` | New machine / fresh clone: `npm ci`, `dist/` as `gh-pages` worktree, tests, build |
 | `./app.sh devel start` | Start the dev server (installs dependencies if needed) |
 | `./app.sh devel stop` | Stop the dev / preview server(s) of this project (other projects are not touched) |
-| `./app.sh devel test` | Unit tests (Vitest) and a production build |
+| `./app.sh devel test` | Linter (ESLint), unit tests (Vitest) and a production build |
 | `./app.sh devel preview` | Build and serve the production build locally |
 | `./app.sh live status` | Local version vs GitHub vs the live site |
 | `./app.sh live deploy` | Test, build, tag `v<version>`, push `main` + tag, deploy to GitHub Pages (`--dry-run`, `--yes`) |
 
-Requirements: Node `^20.19` or `>=22.12` (recommended: Node 26, the Active LTS), git `>= 2.48` (Sourcetree: use System Git).
+Requirements: Node `^20.19`, `^22.13` or `>=24` (recommended: Node 26, the Active LTS), git `>= 2.48` (Sourcetree: use System Git).
 
 - Version: set it only in `package.json`; it is shown in the help section and must
   match the newest entry in `changelog.md` (checked by `src/version.test.js`).
 - Tests live next to the code as `src/**/*.test.{js,ts}`.
-- CI: GitHub Actions (`.github/workflows/ci.yml`) runs tests and build on every push
+- Linter: `npm run lint` (ESLint with the recommended rules for JS, TypeScript and Vue,
+  see `eslint.config.js`); only correctness rules, no formatting rules.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests and build on every push
   to `main`; it does not deploy.
 - Deployment: `dist/` is a git worktree of the `gh-pages` branch; GitHub Pages serves
   that branch. Tags do not deploy anything.

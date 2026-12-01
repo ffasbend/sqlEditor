@@ -57,8 +57,9 @@ check_node() {
   local v major minor
   v="$(node -p 'process.versions.node')"
   IFS=. read -r major minor _ <<<"$v"
-  if (( major < 20 || (major == 20 && minor < 19) || (major == 22 && minor < 12) || major == 21 )); then
-    die "Node $v is too old: Vite 8 needs ^20.19.0 or >=22.12.0."
+  # Vite 8 needs ^20.19 or >=22.12; ESLint 10 needs ^20.19, ^22.13 or >=24 (no 21 / 23).
+  if (( major < 20 || (major == 20 && minor < 19) || (major == 22 && minor < 13) || major == 21 || major == 23 )); then
+    die "Node $v is not supported: Vite 8 and ESLint 10 need ^20.19.0, ^22.13.0 or >=24."
   fi
   # Odd major versions never become LTS and reach end-of-life after ~8 months.
   if (( major % 2 == 1 )); then
@@ -106,8 +107,10 @@ ensure_dist_worktree() {
   ok "$DIST/ is now the $PAGES_BRANCH worktree"
 }
 
-# Runs the unit tests and a production build.
+# Runs the linter, the unit tests and a production build.
 run_tests_and_build() {
+  info "Linting (ESLint)"
+  npm run lint
   info "Running unit tests"
   npm test
   info "Building"
@@ -187,12 +190,12 @@ devel_stop() {
   ok "Dev server stopped."
 }
 
-# devel test — runs the unit tests and a production build.
+# devel test — runs the linter, the unit tests and a production build.
 devel_test() {
   check_node
   ensure_deps
   run_tests_and_build
-  ok "Tests and build OK"
+  ok "Lint, tests and build OK"
 }
 
 # devel preview — builds and serves the production build locally.
@@ -338,7 +341,7 @@ Usage: ./app.sh <area> <command> [options]
   devel setup      New machine / fresh clone: npm ci, dist/ worktree, tests, build
   devel start      Start the dev server (installs dependencies if needed)
   devel stop       Stop the dev / preview server(s) of this project
-  devel test       Run unit tests and a production build
+  devel test       Run the linter, unit tests and a production build
   devel preview    Build and serve the production build locally
 
   live status      Compare local version, GitHub and the live site

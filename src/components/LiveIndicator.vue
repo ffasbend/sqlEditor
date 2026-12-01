@@ -11,7 +11,7 @@
     <span class="live-indicator-symbol"> 
       {{ isUserDisabled ? '⚪' : isAutoDisabled ? '🔴' : '🟢' }}
     </span>
-    <span class="live-indicator-content" >
+    <span class="live-indicator-content">
       {{ isUserDisabled ? 
           'User-disabled live updates': 
           isAutoDisabled ? 'Auto-disabled live updates' : 'Auto-enabled live updates' }}
@@ -30,7 +30,7 @@
  * @prop isUserDisabled
  * Indicates whether live updates are manually disabled by the user.
  */
-const props = defineProps({
+defineProps({
   // Are live updates auto-disabled for unsupported query types?
   isAutoDisabled: { 
     type: Boolean,

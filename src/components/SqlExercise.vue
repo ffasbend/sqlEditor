@@ -457,7 +457,6 @@ import {
   toSqlite,
 } from '../utils/accessSql';
 import VueSelect from "vue3-select-component";
-import TableDisplay from './TableDisplay.vue';
 import TablesDisplay from './TablesDisplay.vue';
 import TablesInfo from './TablesInfo.vue';
 import ResultDisplay from './ResultDisplay.vue';
@@ -711,13 +710,6 @@ const getSanitizedQuery = () => {
  * @returns {Set<string>} The names.
  */
 const knownNames = () => currentDb.value.allTableAndColumnNames;
-
-const resetState = () => {
-  sqlContent.value = '-- Write your SQL query here\nSELECT * FROM employees;';
-  showFeedback('', '');
-  userResult.value = null;
-  queryError.value = false;
-};
 
 /**
  * Load the initial tables from the database.

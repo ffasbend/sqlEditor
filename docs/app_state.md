@@ -93,9 +93,10 @@ Classes in [src/classes/](../src/classes/):
 - sql.js is loaded once per page; selecting a database closes the previous one
   ([database.js](../src/utils/database.js)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
-  (see README). Plain npm: `npm install`, `npm run dev`, `npm run build`, `npm test`.
-- Requirements: Node `^20.19` or `>=22.12` (`engines`), git >= 2.48.
-- CI: GitHub Actions (Node 26) runs tests + build on push to `main` / pull requests (no deploy).
+  (see README); `devel test` and deploy run lint + tests + build. Plain npm: `npm install`, `npm run dev`,
+  `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)).
+- Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
+- CI: GitHub Actions (Node 26) runs lint + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
   commit + push `gh-pages` from the `dist/` worktree). Tags and CI do not deploy.
 
@@ -130,8 +131,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01: 337 tests, OK (Vitest 4.1.12, Vite 8.4.0, Node 26.13.1); build OK. No type check
-  (no `tsconfig.json`). Nothing skipped.
+- Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); 337 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  Node 26.13.1); build OK. No type check (no `tsconfig.json`). Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every

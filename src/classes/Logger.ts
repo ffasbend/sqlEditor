@@ -97,8 +97,6 @@ export class Logger {
       labelArg !== null ? " " + labelArg : ""
     }`;
     const style = this.colors[level];
-    
-    const hasObject = restArgs.some((a) => typeof a === "object" && a !== null);
 
     if (restArgs.length > 0) {
       console.groupCollapsed(label, style);

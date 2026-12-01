@@ -1,7 +1,7 @@
 <!-- src/components/TableInfo.vue -->
 <template>
   <!-- Table Info icon -->
-  <div  class="table-icon">
+  <div class="table-icon">
     <svg
       width="24"
       height="24"
@@ -29,12 +29,12 @@
             :class="{ 'primary-key': res.isPrimaryKey(), 
                       'foreign-key': res.isForeignKey() }"
             v-tooltip.top="res.isForeignKey() ? 
-              res.fk.referencedTable + ' > ' + res.fk.referencedColumn :  null"
+              res.fk.referencedTable + ' > ' + res.fk.referencedColumn : null"
           >
-            {{res.name }}
+            {{ res.name }}
           </span>
           <span class="table-info__content-details--blue"
-            >{{res.type}}</span
+            >{{ res.type }}</span
           >
         </div>
       </li>
@@ -49,7 +49,7 @@
  * Props:
  * - result: The result array returned by SQL.js exec method.
  */
-const props = defineProps({
+defineProps({
   label: {
     type: String,
     required: true,

@@ -10,7 +10,7 @@
                 :class="{ 'primary-key': col.isPrimaryKey(), 
                           'foreign-key': col.isForeignKey() }"
                 v-tooltip.top="col.isForeignKey() ? 
-                  col.fk.referencedTable + ' > ' + col.fk.referencedColumn :  null"
+                  col.fk.referencedTable + ' > ' + col.fk.referencedColumn : null"
               >
                 {{ col.name }}
               </span>
@@ -43,7 +43,7 @@ import { formatCell } from '../utils/formatCell.js';
  * Props:
  * - result: The result array returned by SQL.js exec method.
  */
-const props = defineProps({
+defineProps({
   result: {
     type: Object,
     required: true,

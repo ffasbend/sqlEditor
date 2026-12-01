@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch } from "vue";
+import { ref, reactive, watch } from "vue";
 import Drawer from "primevue/drawer";
 import ToggleSwitch from "primevue/toggleswitch";
 import Divider from "primevue/divider";
@@ -55,9 +55,6 @@ const levels = reactive<Record<LogLevel, boolean>>(logger.getLevels());
 
 // define order for UI display
 const levelDisplayOrder: LogLevel[] = ["success", "error", "info", "debug"];
-
-// Computed list of keys (typed)
-const levelKeys = computed<LogLevel[]>(() => Object.keys(levels) as LogLevel[]);
 
 // Toggle handler
 function toggle(level: LogLevel, enabled: boolean) {

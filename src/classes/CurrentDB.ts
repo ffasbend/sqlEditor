@@ -2,7 +2,6 @@ import { Table } from "./Table";
 import { ForeignKey } from "./ForeignKey";
 import { TableColumn } from "./TableColumn";
 
-import { getDatabase } from "../utils/database";
 
 /**
  * Quotes a table or column name for use in SQL: wraps it in double quotes and
@@ -68,7 +67,7 @@ export class CurrentDB {
         "SELECT name FROM sqlite_master WHERE type='table';"
       );
 
-      for (let tableNameArray of resultTables[0].values) {
+      for (const tableNameArray of resultTables[0].values) {
         // get table name
         const tableName = tableNameArray[0];
         // add tableName to allTableAndColumnNames set
@@ -110,9 +109,9 @@ export class CurrentDB {
     const foreignKeys = this.getForeignKeys(tableName);
 
     // Add columns to table
-    for (let col of resultColumns[0].values) {
+    for (const col of resultColumns[0].values) {
       // col = [cid, name, type, notnull, dflt_value, pk]
-      let tableColumn = new TableColumn(
+      const tableColumn = new TableColumn(
         col[0],
         col[1],
         col[2],
@@ -167,9 +166,9 @@ export class CurrentDB {
       `PRAGMA foreign_key_list(${quoteIdentifier(tableName)})`
     );
     if (resultForeignKeys.length > 0) {
-      let keys = [];
+      const keys = [];
 
-      for (let fk of resultForeignKeys[0].values) {
+      for (const fk of resultForeignKeys[0].values) {
         // fk = [id, seq, table, from, to, on_update, on_delete, match]
         foreignKeys[fk[3]] = new ForeignKey(
           fk[3], // currentColumn
