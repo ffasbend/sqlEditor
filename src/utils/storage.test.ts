@@ -1,22 +1,8 @@
-// src/utils/storage.test.js
+// src/utils/storage.test.ts
 // Unit tests for the safe localStorage helpers.
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { browserStorage, readItem, writeItem } from './storage.js'
-
-/** Minimal in-memory localStorage. */
-const memoryStorage = () => {
-  const data = {}
-  return {
-    getItem: (key) => (key in data ? data[key] : null),
-    setItem: (key, value) => { data[key] = String(value) },
-  }
-}
-
-/** A storage whose every access throws, like blocked site data. */
-const throwingStorage = {
-  getItem: () => { throw new Error('SecurityError') },
-  setItem: () => { throw new Error('SecurityError') },
-}
+import { browserStorage, readItem, writeItem } from './storage'
+import { memoryStorage, throwingStorage } from './testStorage'
 
 afterEach(() => vi.unstubAllGlobals())
 

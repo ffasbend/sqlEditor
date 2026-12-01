@@ -1615,3 +1615,66 @@ CHORE: add a strict type check (vue-tsc) and fix its findings (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## TypeScript step 2a: small utils (v1.1.2)
+
+### Context
+
+Step 2 of the TypeScript plan: convert the utils and their tests. Done in two commits; this one
+covers the small modules, `accessSql.js` (1,034 lines) follows separately.
+
+### Analysis
+
+- Renamed with `git mv` (history kept): `debounce`, `formatCell`, `runButton`, `storage`, `layout`,
+  `database`, `dbs` and the tests of `formatCell`, `layout`, `runButton`, `storage`, `database`.
+- Imports without the `.js` extension; JSDoc types moved into TypeScript signatures
+  (`@param` text kept, types removed).
+- New types: `KeyValueStorage` (`getItem`/`setItem` of the Web Storage API, so test fakes fit
+  without casts), `LayoutSizes` (interface), `SampleDatabase`, sql.js `Database` / `SqlJsStatic` /
+  `SqlValue`; `debounce` is generic over the arguments.
+- The three copies of the in-memory test storage (layout, storage, Logger tests) were merged into
+  `src/utils/testStorage.ts`.
+- `tsconfig.json` `types` gets `node` (tests read files with `node:fs`).
+- `CLAUDE.md` said the MS Access conversion is in `database.js`; it is in `accessSql.js` (corrected).
+- Type check: 0 errors after the conversion; no runtime change.
+
+### Justification
+
+Small modules first keep the diff reviewable and give `accessSql` typed imports (`Database`).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/{debounce,formatCell,runButton,storage,layout,database,dbs}.js` → `.ts` | Typed |
+| `src/utils/{formatCell,layout,runButton,storage,database}.test.js` → `.test.ts` | Typed; shared storage fakes |
+| `src/utils/testStorage.ts` | New: `memoryStorage`, `throwingStorage` |
+| `src/classes/Logger.test.ts` | Uses `testStorage` |
+| `tsconfig.json` | `node` types |
+| `src/**` comments, `src/style.css` | File names `.js` → `.ts` |
+| `CLAUDE.md` | File names; MS Access conversion is in `accessSql.js` |
+| `changelog.md` | v1.1.2 Changed entry |
+| `docs/app_state.md` | File links, what is not type-checked yet |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 340 tests, OK; build OK (Node 26.13.1).
+- Not type-checked yet: `accessSql.js`, `main.js`, `.js` tests outside `src/utils`, components without `lang="ts"`.
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: convert the small utils and their tests to TypeScript (v1.1.2)
+
+- debounce, formatCell, runButton, storage, layout, database and dbs
+  are TypeScript now, with their tests; no change in behaviour
+- shared test storage fakes in utils/testStorage.ts
+- CLAUDE.md: the MS Access conversion is in accessSql.js, not database.js
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

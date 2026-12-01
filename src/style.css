@@ -967,7 +967,7 @@ table {
 }
 
 /* ---------------------------------------------------------------------------
-   Resizable PC layout (ResizeHandle.vue, layout.js). The dividers have no width of
+   Resizable PC layout (ResizeHandle.vue, layout.ts). The dividers have no width of
    their own: a transparent 8 px grab area lies over the existing border lines.
    Dragged sizes come as CSS variables and are used only in the PC layout.
    --------------------------------------------------------------------------- */

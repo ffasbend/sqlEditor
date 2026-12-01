@@ -1,6 +1,6 @@
 // src/classes/Logger.ts
 // Console logger with switchable levels (settings drawer); the levels are kept in
-// localStorage under "loggerLevels" (see utils/storage.js for the safe access).
+// localStorage under "loggerLevels" (see utils/storage.ts for the safe access).
 import { readItem, writeItem } from "../utils/storage";
 
 export type LogLevel = "success" | "error" | "info" | "debug";

@@ -2,22 +2,7 @@
 // Unit tests for the Logger's stored log levels (localStorage may be blocked or broken).
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { Logger } from './Logger'
-
-/** Minimal in-memory localStorage. */
-const memoryStorage = (initial: Record<string, string> = {}) => {
-  const data: Record<string, string> = { ...initial }
-  return {
-    getItem: (key: string) => (key in data ? data[key] : null),
-    setItem: (key: string, value: string) => { data[key] = String(value) },
-    data,
-  }
-}
-
-/** A storage whose every access throws, like blocked site data. */
-const throwingStorage = {
-  getItem: () => { throw new Error('SecurityError') },
-  setItem: () => { throw new Error('SecurityError') },
-}
+import { memoryStorage, throwingStorage } from '../utils/testStorage'
 
 const DEFAULT_LEVELS = { success: true, error: false, info: false, debug: false }
 

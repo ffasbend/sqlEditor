@@ -1,7 +1,7 @@
-// src/utils/database.js
+// src/utils/database.ts
 // In-browser SQLite database (sql.js). The MS Access → SQLite query conversions
 // are in accessSql.js.
-import initSqlJs from 'sql.js';
+import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 // The wasm binary is bundled by Vite from the installed sql.js package, so it always
 // matches the sql.js JavaScript code. Loading it from https://sql.js.org/dist/ broke
 // the app: that CDN serves the newest release, whose wasm does not fit sql.js 1.13
@@ -14,19 +14,20 @@ import { registerAccessFunctions } from './accessSql.js';
 /** URL of the bundled sql.js wasm binary (exported for tests). */
 export const SQL_WASM_URL = sqlWasmUrl;
 
-let db = null;
+/** The current database (null until the first initDatabase). */
+let db: Database | null = null;
 
 /** Promise of the loaded sql.js module; created on first use, then reused. */
-let sqlJsPromise = null;
+let sqlJsPromise: Promise<SqlJsStatic> | null = null;
 
 /**
  * Loads sql.js (JavaScript + wasm) once and returns the same module afterwards.
  * Loading it again for every database would compile the wasm binary again each time.
  * A failed load is not kept, so the next call tries again.
- * @returns {Promise<object>} The sql.js module (with the Database class).
+ * @returns The sql.js module (with the Database class).
  * @throws {Error} If sql.js or its wasm binary cannot be loaded.
  */
-const loadSqlJs = () => {
+const loadSqlJs = (): Promise<SqlJsStatic> => {
   sqlJsPromise ??= initSqlJs({ locateFile: () => SQL_WASM_URL }).catch((error) => {
     sqlJsPromise = null;
     throw error;
@@ -38,11 +39,11 @@ const loadSqlJs = () => {
  * Creates a new in-memory SQLite database with the MS Access functions installed
  * (see registerAccessFunctions) and runs the given SQL script in it. The previous
  * database is closed, so its wasm memory is freed.
- * @param {string} sql - SQL script that creates and fills the tables.
- * @returns {Promise<object>} The sql.js Database object (also kept for getDatabase()).
+ * @param sql - SQL script that creates and fills the tables.
+ * @returns The sql.js Database object (also kept for getDatabase()).
  * @throws {Error} If sql.js cannot be loaded or the SQL script fails.
  */
-export const initDatabase = async (sql) => {
+export const initDatabase = async (sql: string): Promise<Database> => {
   const SQL = await loadSqlJs();
   // Free the previous database; nothing keeps using it (callers ask getDatabase()).
   db?.close();
@@ -59,6 +60,6 @@ export const initDatabase = async (sql) => {
 
 /**
  * Returns the current database.
- * @returns {object|null} The sql.js Database, or null if none was created yet.
+ * @returns The sql.js Database, or null if none was created yet.
  */
-export const getDatabase = () => db;
+export const getDatabase = (): Database | null => db;

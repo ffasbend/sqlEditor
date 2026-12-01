@@ -1,5 +1,5 @@
 // src/classes/CurrentDB.test.ts
-// Builds a CurrentDB for every sample database in dbs.js, so a broken sample SQL
+// Builds a CurrentDB for every sample database in dbs.ts, so a broken sample SQL
 // script or a CurrentDB regression (empty table panels) is caught offline.
 import { describe, it, expect } from 'vitest'
 import initSqlJs from 'sql.js'

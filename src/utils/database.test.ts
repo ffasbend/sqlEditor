@@ -1,12 +1,12 @@
-// src/utils/database.test.js
-// Unit tests for database.js (the MS Access conversions are tested in accessSql.test.js).
+// src/utils/database.test.ts
+// Unit tests for database.ts (the MS Access conversions are tested in accessSql.test.js).
 import { describe, it, expect, vi } from 'vitest'
 
 // Wraps the real sql.js loader to count how often it is called. In Node, sql.js
 // finds its wasm binary by itself, so the browser locateFile option is dropped.
 const loader = vi.hoisted(() => ({ calls: 0 }))
 vi.mock('sql.js', async (importOriginal) => {
-  const actual = await importOriginal()
+  const actual = await importOriginal<typeof import('sql.js')>()
   return {
     default: () => {
       loader.calls++
@@ -15,7 +15,7 @@ vi.mock('sql.js', async (importOriginal) => {
   }
 })
 
-const { SQL_WASM_URL, initDatabase, getDatabase } = await import('./database.js')
+const { SQL_WASM_URL, initDatabase, getDatabase } = await import('./database')
 
 describe('SQL_WASM_URL', () => {
   // Regression: a wasm binary from a CDN can belong to another sql.js version

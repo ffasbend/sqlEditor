@@ -44,7 +44,7 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 
 ## Data model
 
-Sample databases (SQL scripts in [src/utils/dbs.js](../src/utils/dbs.js)), created in
+Sample databases (SQL scripts in [src/utils/dbs.ts](../src/utils/dbs.ts)), created in
 an in-memory SQLite DB on selection; no migrations:
 
 - Exercice 0 - Supermarché: Produit
@@ -74,13 +74,13 @@ Classes in [src/classes/](../src/classes/):
 - **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output.
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
 - **Help drawer**: usage notes, GitHub link, version.
-- **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.js](../src/utils/layout.js)):
+- **PC dividers** ([ResizeHandle.vue](../src/components/ResizeHandle.vue), [layout.ts](../src/utils/layout.ts)):
   drag the lines left/right of the editor (side column width, min 150 px, middle min 300 px) and
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
   double-click resets; ‹ › buttons collapse the side columns (dragged width kept). Only ≥ 1120 px;
   there the Monaco editor fills its area (180 px fixed on tablet / mobile).
 - Result and table cells show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
-  decimal numbers are shown with at most 12 significant digits ([formatCell.js](../src/utils/formatCell.js)), values are not rounded.
+  decimal numbers are shown with at most 12 significant digits ([formatCell.ts](../src/utils/formatCell.ts)), values are not rounded.
 - **Settings drawer** ("Logger Settings"): log level toggles.
 
 ## Configuration
@@ -88,15 +88,16 @@ Classes in [src/classes/](../src/classes/):
 - No environment variables.
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default: only
   successful queries), `layoutSizes` (dragged PC sizes). All access goes through
-  [storage.js](../src/utils/storage.js): blocked storage or broken values are ignored, the app still starts.
+  [storage.ts](../src/utils/storage.ts): blocked storage or broken values are ignored, the app still starts.
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN); Monaco workers are served from `monacoeditorwork/`.
 - sql.js is loaded once per page; selecting a database closes the previous one
-  ([database.js](../src/utils/database.js)).
+  ([database.ts](../src/utils/database.ts)).
 - Helper script `./app.sh`: `devel setup|start|stop|test|preview`, `live status|deploy`
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
-  `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict; `.js` not checked yet).
+  `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict). Not checked yet:
+  `accessSql.js`, `main.js`, the `.js` tests and components without `lang="ts"`.
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
@@ -107,7 +108,7 @@ Classes in [src/classes/](../src/classes/):
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
   else, including several statements, needs **Run SQL**.
 - **Run SQL** is enabled when the query cannot run live or live updates are off; the result of
-  the last run (error or not) never disables it ([runButton.js](../src/utils/runButton.js)).
+  the last run (error or not) never disables it ([runButton.ts](../src/utils/runButton.ts)).
 - All Access conversions only touch plain code: never text, [names] or comments.
 - Date literals are US order (month/day/year) as in Access; 2-digit years < 50 → 20xx,
   >= 50 → 19xx; impossible dates raise an error.
@@ -134,11 +135,11 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict; `.js` files not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict; `accessSql.js`, `main.js`, `.js` tests and non-TS components not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
 - Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
-  consistency, `formatCell` (display of decimals), `layout.js` (size limits, storage), `runButton.js` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.js` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
+  consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database, tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column.
 - No automated browser tests. The resizable layout was checked once in headless Chromium (Playwright, from the
@@ -161,6 +162,6 @@ Classes in [src/classes/](../src/classes/):
 - Build warns that the main chunk is larger than 500 kB (Monaco editor).
 - Mobile layout has limited usability.
 - Open decision: enforce foreign keys as MS Access does (`PRAGMA foreign_keys = ON` in
-  [database.js](../src/utils/database.js))? Currently not enforced (SQLite default).
-- `src/utils/dbs.js` still holds commented-out sample databases (a Demo DB and empty templates),
+  [database.ts](../src/utils/database.ts))? Currently not enforced (SQLite default).
+- `src/utils/dbs.ts` still holds commented-out sample databases (a Demo DB and empty templates),
   kept as content.

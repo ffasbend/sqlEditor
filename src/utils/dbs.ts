@@ -1,6 +1,14 @@
-// src/utils/dbs.js
+// src/utils/dbs.ts
+// The sample databases offered in the database select box: a label and the SQL
+// script that creates and fills its tables (run by initDatabase in database.ts).
 
-const dbs = [
+/** A sample database: shown as `label`, created by running the SQL script `value`. */
+export interface SampleDatabase {
+  label: string;
+  value: string;
+}
+
+const dbs: SampleDatabase[] = [
 // {
 //   label: 'Demo',
 //   value:

@@ -1,4 +1,4 @@
-// src/utils/layout.test.js
+// src/utils/layout.test.ts
 // Unit tests for the resizable layout sizes (limits and storage).
 import { describe, it, expect } from 'vitest'
 import {
@@ -9,23 +9,8 @@ import {
   defaultLayout,
   LAYOUT_STORAGE_KEY,
   MIN_SIDE_WIDTH,
-} from './layout.js'
-
-/** Minimal in-memory localStorage. */
-const memoryStorage = (initial = {}) => {
-  const data = { ...initial }
-  return {
-    getItem: (k) => (k in data ? data[k] : null),
-    setItem: (k, v) => { data[k] = String(v) },
-    data,
-  }
-}
-
-/** A storage whose every access throws (blocked site data). */
-const throwingStorage = {
-  getItem: () => { throw new Error('blocked') },
-  setItem: () => { throw new Error('blocked') },
-}
+} from './layout'
+import { memoryStorage, throwingStorage } from './testStorage'
 
 describe('clampColumnWidth', () => {
   it.each([

@@ -9,8 +9,9 @@
     // but do not report errors inside .js files until they are converted to TS.
     "allowJs": true,
     "checkJs": false,
-    // Vite client types (e.g. `?url` imports); the globals are in src/env.d.ts
-    "types": ["vite/client"]
+    // Vite client types (e.g. `?url` imports) and Node types (tests read files with
+    // node:fs); the app's own globals are in src/env.d.ts
+    "types": ["vite/client", "node"]
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.js"],
   "exclude": ["dist", "node_modules"]

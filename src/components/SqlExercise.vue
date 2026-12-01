@@ -421,9 +421,9 @@ import ResultDisplay from './ResultDisplay.vue';
 import LiveIndicator from './LiveIndicator.vue';
 import SqlEditor from './SqlEditor.vue';
 import ResizeHandle from './ResizeHandle.vue';
-import { isRunSqlDisabled } from '../utils/runButton.js';
-import { browserStorage, readItem, writeItem } from '../utils/storage.js';
-import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout.js';
+import { isRunSqlDisabled } from '../utils/runButton';
+import { browserStorage, readItem, writeItem } from '../utils/storage';
+import { clampColumnWidth, clampEditorRatio, loadLayout, saveLayout } from '../utils/layout';
 
 /**
  * Settings drawer component and control
@@ -498,7 +498,7 @@ const userResult = ref(null);
 let selected = ref('');     // sql to create selected db
 const isDbSelected = ref(false); // has user selected a database?
 // Whether the last run of the query failed (any error, not only syntax);
-// marks the editor, but does not disable "Run SQL" (see utils/runButton.js)
+// marks the editor, but does not disable "Run SQL" (see utils/runButton.ts)
 const queryError = ref(false);
 // Define a reactive variable to store the message from the child component
 const message = ref('No Database selected');
@@ -683,7 +683,7 @@ const loadInitialTables = () => {
 
 // ---------------------------------------------------------------------------
 // Resizable PC layout: left / right column width and editor height
-// (see src/utils/layout.js; the CSS uses the values only in the PC layout)
+// (see src/utils/layout.ts; the CSS uses the values only in the PC layout)
 // ---------------------------------------------------------------------------
 
 // Whether the left (table structure) / right (available tables) column is collapsed

@@ -1,7 +1,7 @@
-// src/utils/formatCell.test.js
+// src/utils/formatCell.test.ts
 // Unit tests for formatCell (display of result values).
 import { describe, it, expect } from 'vitest'
-import { formatCell } from './formatCell.js'
+import { formatCell } from './formatCell'
 
 describe('formatCell', () => {
   it.each([
