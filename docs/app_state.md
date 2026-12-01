@@ -207,7 +207,7 @@ Classes in [src/classes/](../src/classes/):
   [tooltip.ts](../src/directives/tooltip.ts), Tabs → own `tablist` markup in SqlExercise.vue, Dialog → the browser's
   `<dialog>` in ParameterDialog.vue, Drawer → [AppDrawer.vue](../src/components/AppDrawer.vue) (`<dialog>` at an edge);
   finally the plugin and Aura theme setup and both packages. Six views (PC page, help, settings, dialog; phone page,
-  drawer) were pixel-identical before and after the final removal. [licenses.test.ts](../src/licenses.test.ts) keeps
+  drawer) were pixel-identical before and after the final removal; checked by the user in the browser. [licenses.test.ts](../src/licenses.test.ts) keeps
   failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions

@@ -4027,3 +4027,34 @@ CHORE: remove PrimeVue and its theme (v1.3.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Browser check after removing PrimeVue
+
+### Context
+
+The user confirmed in the browser that the app works after PrimeVue's removal (help, settings, parameter
+query, phone drawer).
+
+### Delta
+
+| File | Change |
+|---|---|
+| `docs/app_state.md` | Recorded as checked |
+
+### Versioning
+
+No version change (v1.3.2, not yet released; documentation only).
+
+### Content Record
+
+- No code change (last run: lint OK; typecheck OK; 464 tests, OK; build OK).
+
+### VCS
+
+```
+DOCS: record the browser check after removing PrimeVue (v1.3.2)
+
+- the user confirmed the app works without PrimeVue
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
