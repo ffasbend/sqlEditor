@@ -9,7 +9,7 @@ Online SQL Editor for students (1GCG): a static single-page app (Vue 3 + Vite,
 PrimeVue, Monaco editor) that runs SQLite in the browser with `sql.js`. There is
 no backend, no API and no server-side database. MS Access syntax (date literals,
 `*`/`?` wildcards, YES/NO booleans, date functions) is translated to SQLite in
-`src/utils/accessSql.js`. The sample databases are defined in `src/utils/dbs.ts`.
+`src/utils/accessSql.ts`. The sample databases are defined in `src/utils/dbs.ts`.
 
 - Helper script `./app.sh` (see README "Development"): `devel setup|start|stop|test|preview`,
   `live status|deploy`. Claude may run `devel test` and `live status`, and
@@ -151,7 +151,7 @@ used for the build.
 - Add or update tests for every new feature or bug fix (for a bug, first a test that
   reproduces it). Keep tests fast and offline: mock the browser globals
   (`localStorage`, DOM) instead of using a real browser. The pure functions in
-  `src/utils/accessSql.js` (MS Access → SQLite conversion) are the first candidates.
+  `src/utils/accessSql.ts` (MS Access → SQLite conversion) are the first candidates.
 - Pass fixed dates (`now` parameters) instead of relying on the current time.
 - `src/version.test.js` fails if the version values (see "Versioning") drift
   apart — fix the versions, never the test.

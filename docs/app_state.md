@@ -27,7 +27,7 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   underlined, foreign keys red italic with a tooltip to the target table/column; without a named
   column the primary key of the target table) and
   the records of all tables.
-- **MS Access compatibility** ([src/utils/accessSql.js](../src/utils/accessSql.js)):
+- **MS Access compatibility** ([src/utils/accessSql.ts](../src/utils/accessSql.ts)):
   `"…"` text; date literals `#m/d/yyyy#`, `#yyyy-m-d#`, with time or time only, invalid
   dates reported; `YEAR()`, `MONTH()`, `DAY()` (also nested), `NOW()`, `DATE()`, `TIME()` (local time);
   date arithmetic (date − date = days, date ± number = date, also with times);
@@ -97,7 +97,7 @@ Classes in [src/classes/](../src/classes/):
   (see README); `devel test` and deploy run lint + type check + tests + build. Plain npm: `npm install`, `npm run dev`,
   `npm run build`, `npm test`, `npm run lint` (ESLint, [eslint.config.js](../eslint.config.js)),
   `npm run typecheck` (vue-tsc, [tsconfig.json](../tsconfig.json), strict). Not checked yet:
-  `accessSql.js`, `main.js`, the `.js` tests and components without `lang="ts"`.
+  `main.js`, the `.js` tests outside `src/utils` and components without `lang="ts"`.
 - Requirements: Node `^20.19`, `^22.13` or `>=24` (`engines`; ESLint 10 excludes 22.12 and 23), git >= 2.48.
 - CI: GitHub Actions (Node 26) runs lint + type check + tests + build on push to `main` / pull requests (no deploy).
 - Deployment: manual with `./app.sh live deploy` (tests, build, tag, push `main`,
@@ -135,9 +135,9 @@ Classes in [src/classes/](../src/classes/):
 ## Tests
 
 - Last run 2026-12-01: lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict; `accessSql.js`, `main.js`, `.js` tests and non-TS components not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
+  TypeScript 6.0.3, strict; `main.js`, `.js` tests outside `src/utils` and non-TS components not checked); 340 tests, OK (Vitest 4.1.12, Vite 8.4.0,
   Node 26.13.1); build OK. Nothing skipped.
-- Covered: `accessSql.js` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
+- Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
   sample database, tables with quotes in their names, empty tables, a database without tables and

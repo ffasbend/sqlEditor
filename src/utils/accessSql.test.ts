@@ -1,9 +1,9 @@
-// src/utils/accessSql.test.js
-// Unit tests for the MS Access → SQLite translation in accessSql.js.
+// src/utils/accessSql.test.ts
+// Unit tests for the MS Access → SQLite translation in accessSql.ts.
 // Text-level tests check the converted SQL; the "on SQLite" tests run Access
 // queries against a real sample database and compare them with plain SQLite SQL.
 import { describe, it, expect, beforeAll } from 'vitest'
-import initSqlJs from 'sql.js'
+import initSqlJs, { type Database, type SqlJsStatic, type SqlValue } from 'sql.js'
 import dbs from './dbs'
 import {
   AccessSqlError,
@@ -29,7 +29,19 @@ import {
   formatParameterValue,
   askParameters,
   fillParameters,
-} from './accessSql.js'
+} from './accessSql'
+
+/**
+ * Returns the SQL script of a sample database.
+ * @param match - Selects the database by its label.
+ * @returns The SQL script.
+ * @throws {Error} If no sample database matches (renamed in dbs.ts?).
+ */
+const sampleSql = (match: (label: string) => boolean): string => {
+  const sample = dbs.find(({ label }) => match(label))
+  if (!sample) throw new Error('sample database not found')
+  return sample.value
+}
 
 // ---------------------------------------------------------------------------
 // Tokenizer and comments
@@ -58,7 +70,7 @@ describe('tokenize', () => {
   })
 
   it('marks unterminated literals as not closed', () => {
-    expect(tokenize("x = 'abc").at(-1).closed).toBe(false)
+    expect(tokenize("x = 'abc").at(-1)?.closed).toBe(false)
   })
 })
 
@@ -434,7 +446,7 @@ describe('formatParameterValue', () => {
 
 describe('askParameters', () => {
   it('asks once per name and formats the answers', () => {
-    const asked = []
+    const asked: string[] = []
     const values = askParameters(['Min', 'Name'], (name) => {
       asked.push(name)
       return name === 'Min' ? '12,5' : "O'Brien"
@@ -444,7 +456,7 @@ describe('askParameters', () => {
   })
 
   it('returns null when the user cancels (todo: "Catch Cancel button")', () => {
-    const asked = []
+    const asked: string[] = []
     const values = askParameters(['A', 'B'], (name) => (asked.push(name), null))
     expect(values).toBeNull()
     expect(asked).toEqual(['A']) // stops asking after a cancel
@@ -465,16 +477,17 @@ describe('fillParameters', () => {
 // ---------------------------------------------------------------------------
 
 describe('on SQLite with the Client sample database', () => {
-  let db
+  let SQL: SqlJsStatic
+  let db: Database
 
   beforeAll(async () => {
-    const SQL = await initSqlJs()
+    SQL = await initSqlJs()
     db = registerAccessFunctions(new SQL.Database())
-    db.run(dbs.find((d) => d.label.startsWith('Exercice 2')).value)
+    db.run(sampleSql((label) => label.startsWith('Exercice 2')))
   })
 
   /** Runs a query and returns its rows (empty array if none). */
-  const rows = (sql) => db.exec(sql)[0]?.values ?? []
+  const rows = (sql: string): SqlValue[][] => db.exec(sql)[0]?.values ?? []
 
   it.each([
     ['date literal', 'SELECT Numéro FROM Client WHERE DateNaiss < #1/1/1980#',
@@ -522,9 +535,9 @@ describe('on SQLite with the Client sample database', () => {
   })
 
   it('matches a literal % or _ written in brackets', () => {
-    const t = registerAccessFunctions(new db.constructor())
+    const t = registerAccessFunctions(new SQL.Database())
     t.run("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('50%'), ('500'), ('a_b'), ('axb')")
-    const vals = (sql) => (t.exec(toSqlite(sql))[0]?.values ?? []).flat()
+    const vals = (sql: string) => (t.exec(toSqlite(sql))[0]?.values ?? []).flat()
     expect(vals("SELECT v FROM t WHERE v LIKE '50[%]'")).toEqual(['50%'])
     expect(vals("SELECT v FROM t WHERE v LIKE '50%'")).toEqual(['50%', '500'])
     expect(vals("SELECT v FROM t WHERE v LIKE 'a[_]b'")).toEqual(['a_b'])
@@ -542,7 +555,7 @@ describe('on SQLite with the Client sample database', () => {
   })
 
   it('matches accented letters in either case', () => {
-    const t = registerAccessFunctions(new db.constructor())
+    const t = registerAccessFunctions(new SQL.Database())
     t.run("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('Élodie'), ('élise'), ('Emma')")
     expect((t.exec("SELECT v FROM t WHERE v LIKE 'é*'")[0]?.values ?? []).flat()).toEqual(['Élodie', 'élise'])
   })
@@ -555,6 +568,7 @@ describe('on SQLite with the Client sample database', () => {
     const known = new Set(['client', 'nom', 'datenaiss', 'numéro'])
     const sql = 'SELECT [Numéro] FROM Client WHERE DateNaiss < [Born before] AND Nom LIKE [Name pattern]'
     const values = askParameters(findParameters(sql, known), (name) => (name === 'Born before' ? '1/1/1980' : 's*'))
+    if (!values) throw new Error('askParameters was cancelled')
     expect(rows(toSqlite(fillParameters(sql, values, known))))
       .toEqual(rows("SELECT Numéro FROM Client WHERE DateNaiss < '1980-01-01' AND lower(substr(Nom, 1, 1)) = 's'"))
   })
@@ -575,8 +589,8 @@ describe('parseDateValue', () => {
     ['06:00', 0.25, true],
   ])('%s → serial %s', (text, serial, hasTime) => {
     const d = parseDateValue(text)
-    expect(d.serial).toBeCloseTo(serial, 9)
-    expect(d.hasTime).toBe(hasTime)
+    expect(d?.serial).toBeCloseTo(serial, 9)
+    expect(d?.hasTime).toBe(hasTime)
   })
 
   it.each([['2026-02-30'], ['2026-13-01'], ['25:00'], ['12'], ['abc'], [''], [46356], [null]])(
@@ -664,19 +678,19 @@ describe('convertDateArithmetic', () => {
 })
 
 describe('date arithmetic on SQLite', () => {
-  let db
+  let db: Database
 
   beforeAll(async () => {
     const SQL = await initSqlJs()
     db = registerAccessFunctions(new SQL.Database())
-    db.run(dbs.find((d) => d.label.includes('Employé')).value)
-    db.run(dbs.find((d) => d.label.startsWith('Exercice 3')).value)
+    db.run(sampleSql((label) => label.includes('Employé')))
+    db.run(sampleSql((label) => label.startsWith('Exercice 3')))
     db.run('CREATE TABLE Nums (i INTEGER, r REAL, t TEXT); ' +
       "INSERT INTO Nums VALUES (7, 10.0, '12'), (-3, 2.5, 'abc'), (NULL, NULL, NULL), (0, 0.1, '1e2')")
   })
 
   /** Runs a query and returns its rows (empty array if none). */
-  const rows = (sql) => db.exec(sql)[0]?.values ?? []
+  const rows = (sql: string): SqlValue[][] => db.exec(sql)[0]?.values ?? []
 
   it.each([
     ['(r + 1) / 4'],

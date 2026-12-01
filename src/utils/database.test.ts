@@ -1,5 +1,5 @@
 // src/utils/database.test.ts
-// Unit tests for database.ts (the MS Access conversions are tested in accessSql.test.js).
+// Unit tests for database.ts (the MS Access conversions are tested in accessSql.test.ts).
 import { describe, it, expect, vi } from 'vitest'
 
 // Wraps the real sql.js loader to count how often it is called. In Node, sql.js

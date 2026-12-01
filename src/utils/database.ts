@@ -1,6 +1,6 @@
 // src/utils/database.ts
 // In-browser SQLite database (sql.js). The MS Access → SQLite query conversions
-// are in accessSql.js.
+// are in accessSql.ts.
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 // The wasm binary is bundled by Vite from the installed sql.js package, so it always
 // matches the sql.js JavaScript code. Loading it from https://sql.js.org/dist/ broke
@@ -9,7 +9,7 @@ import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 // In the browser, 'sql.js' resolves to dist/sql-wasm-browser.js (package "exports"),
 // so the matching dist/sql-wasm-browser.wasm is bundled.
 import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
-import { registerAccessFunctions } from './accessSql.js';
+import { registerAccessFunctions } from './accessSql';
 
 /** URL of the bundled sql.js wasm binary (exported for tests). */
 export const SQL_WASM_URL = sqlWasmUrl;

@@ -1,4 +1,4 @@
-// src/utils/accessSql.js
+// src/utils/accessSql.ts
 // Translates MS Access SQL, as taught in class, into SQL that SQLite (sql.js) runs.
 //
 // All conversions work on a tokenized query, so they only touch the part of the
@@ -21,12 +21,14 @@
 // - [Parameter] prompts: detection, value formatting, filling in
 // Not supported yet: IIf, Nz, Left/Mid/Len, UCase/LCase, & concatenation, DateDiff, …
 
+import type { Database, SqlValue } from 'sql.js';
+
 /** Error for Access syntax that cannot be translated (e.g. an invalid date). */
 export class AccessSqlError extends Error {
   /**
-   * @param {string} message - Message shown to the user.
+   * @param message - Message shown to the user.
    */
-  constructor(message) {
+  constructor(message: string) {
     super(message);
     this.name = 'AccessSqlError';
   }
@@ -36,23 +38,25 @@ export class AccessSqlError extends Error {
 // Tokenizer
 // ---------------------------------------------------------------------------
 
-/**
- * @typedef {object} Token
- * @property {'code'|'string'|'dstring'|'bracket'|'comment'} type
- *   code: plain SQL; string: '…'; dstring: "…"; bracket: […]; comment: -- or block comment
- * @property {string} text - The exact source text, including delimiters.
- * @property {boolean} [closed] - For string/dstring/bracket/comment: whether the
- *   closing delimiter was found (false while the user is still typing).
- */
+/** One piece of a query, see tokenize(). */
+export interface Token {
+  /** code: plain SQL; string: '…'; dstring: "…"; bracket: […]; comment: -- or block comment */
+  type: 'code' | 'string' | 'dstring' | 'bracket' | 'comment';
+  /** The exact source text, including delimiters. */
+  text: string;
+  /** For string/dstring/bracket/comment: whether the closing delimiter was found
+   *  (false while the user is still typing). */
+  closed?: boolean;
+}
 
 /**
  * Splits a SQL query into tokens. Joining all token texts gives back the input.
  * Quotes are escaped by doubling ('' and "") as in Access and SQLite.
- * @param {string} sql - The SQL query.
- * @returns {Token[]} The tokens in source order.
+ * @param sql - The SQL query.
+ * @returns The tokens in source order.
  */
-export const tokenize = (sql) => {
-  const tokens = [];
+export const tokenize = (sql: string): Token[] => {
+  const tokens: Token[] = [];
   let code = '';
   let i = 0;
 
@@ -112,27 +116,27 @@ export const tokenize = (sql) => {
 
 /**
  * Joins tokens back into SQL text.
- * @param {Token[]} tokens - Tokens from tokenize().
- * @returns {string} The SQL text.
+ * @param tokens - Tokens from tokenize().
+ * @returns The SQL text.
  */
-const join = (tokens) => tokens.map((t) => t.text).join('');
+const join = (tokens: Token[]): string => tokens.map((t) => t.text).join('');
 
 /**
  * Returns the query with everything except plain code replaced by \u0001, keeping
  * the length. Searching the mask finds only code; indexes match the original.
- * @param {string} sql - The SQL query.
- * @returns {string} The masked query.
+ * @param sql - The SQL query.
+ * @returns The masked query.
  */
-const maskNonCode = (sql) =>
+const maskNonCode = (sql: string): string =>
   tokenize(sql).map((t) => (t.type === 'code' ? t.text : '\u0001'.repeat(t.text.length))).join('');
 
 /**
  * Removes -- and block comments, also when they are the only content of a line.
  * Text that only looks like a comment inside a string ('a--b') is kept.
- * @param {string} sql - The SQL query.
- * @returns {string} The query without comments.
+ * @param sql - The SQL query.
+ * @returns The query without comments.
  */
-export const stripComments = (sql) =>
+export const stripComments = (sql: string): string =>
   tokenize(sql)
     .map((t) => (t.type !== 'comment' ? t.text : t.text.startsWith('/*') ? ' ' : ''))
     .join('');
@@ -144,10 +148,10 @@ export const stripComments = (sql) =>
 /**
  * Checks whether the query contains at most one statement (a trailing ; is fine).
  * Live updates must never run a second statement such as "SELECT 1; DELETE FROM t".
- * @param {string} sql - The SQL query.
- * @returns {boolean} True for zero or one statement.
+ * @param sql - The SQL query.
+ * @returns True for zero or one statement.
  */
-export const isSingleStatement = (sql) => {
+export const isSingleStatement = (sql: string): boolean => {
   const mask = maskNonCode(stripComments(sql)).replace(/[\s;]+$/, '');
   return !mask.includes(';');
 };
@@ -155,10 +159,10 @@ export const isSingleStatement = (sql) => {
 /**
  * Checks whether the query only reads data: it starts with SELECT, or with WITH
  * and contains no INSERT / UPDATE / DELETE / REPLACE.
- * @param {string} sql - The SQL query.
- * @returns {boolean} True for a read-only query.
+ * @param sql - The SQL query.
+ * @returns True for a read-only query.
  */
-export const isSelectQuery = (sql) => {
+export const isSelectQuery = (sql: string): boolean => {
   const mask = maskNonCode(stripComments(sql)).trim();
   if (/^\(*\s*SELECT\b/i.test(mask)) return true;
   return /^WITH\b/i.test(mask) && !/\b(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(mask);
@@ -166,12 +170,12 @@ export const isSelectQuery = (sql) => {
 
 /**
  * Tells why a query must not run as a live update while the user types.
- * @param {string} sql - The SQL query.
- * @param {Set<string>} [knownNames] - Lowercase table and column names.
- * @returns {null|'multiple-statements'|'not-select'|'parameters'} null if the
+ * @param sql - The SQL query.
+ * @param knownNames - Lowercase table and column names.
+ * @returns null if the
  *   query may run live (an empty query may too: it does nothing).
  */
-export const liveBlockReason = (sql, knownNames = new Set()) => {
+export const liveBlockReason = (sql: string, knownNames: Set<string> = new Set()): LiveBlockReason | null => {
   if (!stripComments(sql).trim()) return null;
   if (!isSingleStatement(sql)) return 'multiple-statements';
   if (!isSelectQuery(sql)) return 'not-select';
@@ -188,15 +192,15 @@ const DATE_MDY = /^(\d{1,2})[/-](\d{1,2})[/-](\d+)$/;
 const TIME = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AaPp][Mm]))?$/;
 
 /** Pads a number to two digits. */
-const pad2 = (n) => String(n).padStart(2, '0');
+const pad2 = (n: number): string => String(n).padStart(2, '0');
 
 /**
  * Returns the number of days of a month.
- * @param {number} year - Four-digit year.
- * @param {number} month - Month 1–12.
- * @returns {number} Days in that month.
+ * @param year - Four-digit year.
+ * @param month - Month 1–12.
+ * @returns Days in that month.
  */
-const daysInMonth = (year, month) => {
+const daysInMonth = (year: number, month: number): number => {
   if (month === 2) {
     const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
     return leap ? 29 : 28;
@@ -209,13 +213,14 @@ const daysInMonth = (year, month) => {
  * Accepts #m/d/y# and #m-d-y# (US order, like Access; 1-, 2- or 4-digit year,
  * 2-digit years < 50 → 20xx, ≥ 50 → 19xx), #yyyy-m-d# and #yyyy/m/d#, each with
  * an optional time (H:MM, H:MM:SS, optional AM/PM), or a time alone.
- * @param {string} literal - The literal including # delimiters, e.g. "#1/5/2023#".
- * @returns {string} 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS' (without quotes).
+ * @param literal - The literal including # delimiters, e.g. "#1/5/2023#".
+ * @returns 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS' (without quotes).
  * @throws {AccessSqlError} If the literal is not a valid date and/or time.
  */
-export const parseAccessDate = (literal) => {
+export const parseAccessDate = (literal: string): string => {
   const inner = literal.replace(/^#|#$/g, '').trim();
-  const fail = (why) => {
+  /** Throws the error for this literal; `never`, so the checks below narrow types. */
+  const fail = (why: string): never => {
     throw new AccessSqlError(
       `Invalid date ${literal}: ${why}. Use #month/day/year#, e.g. #12/31/2024#, ` +
       'optionally with a time, e.g. #12/31/2024 14:30#.'
@@ -230,7 +235,7 @@ export const parseAccessDate = (literal) => {
 
   let date = '';
   if (datePart) {
-    let year, month, day;
+    let year: number, month: number, day: number;
     let m = DATE_YMD.exec(datePart);
     if (m) {
       [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -239,7 +244,7 @@ export const parseAccessDate = (literal) => {
       if (m[3].length === 3 || m[3].length > 4) fail('the year must have 1, 2 or 4 digits');
       if (m[3].length <= 2) year += year < 50 ? 2000 : 1900;
     } else {
-      fail('not a date');
+      return fail('not a date');
     }
     if (month < 1 || month > 12) fail(`month ${month} does not exist (Access dates are month/day/year)`);
     if (day < 1 || day > daysInMonth(year, month)) fail(`day ${day} does not exist in month ${month} of ${year}`);
@@ -249,7 +254,7 @@ export const parseAccessDate = (literal) => {
   let time = '';
   if (timePart) {
     const t = TIME.exec(timePart);
-    if (!t) fail('not a valid time');
+    if (!t) return fail('not a valid time');
     let hour = Number(t[1]);
     const minute = Number(t[2]);
     const second = t[3] ? Number(t[3]) : 0;
@@ -267,11 +272,11 @@ export const parseAccessDate = (literal) => {
 
 /**
  * Replaces Access date literals (#…#) in plain code with SQLite text dates.
- * @param {string} sql - The SQL query.
- * @returns {string} The converted query.
+ * @param sql - The SQL query.
+ * @returns The converted query.
  * @throws {AccessSqlError} If a date literal is invalid.
  */
-export const convertDateLiterals = (sql) =>
+export const convertDateLiterals = (sql: string): string =>
   tokenize(sql)
     .map((t) =>
       t.type !== 'code'
@@ -286,10 +291,10 @@ export const convertDateLiterals = (sql) =>
 
 /**
  * Converts "…" text literals to '…' (in Access "…" is text, in SQLite a name).
- * @param {string} sql - The SQL query.
- * @returns {string} The converted query.
+ * @param sql - The SQL query.
+ * @returns The converted query.
  */
-export const convertDoubleQuotedStrings = (sql) =>
+export const convertDoubleQuotedStrings = (sql: string): string =>
   tokenize(sql)
     .map((t) => {
       if (t.type !== 'dstring' || !t.closed) return t.text;
@@ -299,18 +304,18 @@ export const convertDoubleQuotedStrings = (sql) =>
     .join('');
 
 /** Escapes a character for use in a RegExp (u flag), outside a character class. */
-const escapeRegExp = (ch) => (/[\\^$.*+?()[\]{}|/]/.test(ch) ? `\\${ch}` : ch);
+const escapeRegExp = (ch: string): string => (/[\\^$.*+?()[\]{}|/]/.test(ch) ? `\\${ch}` : ch);
 
 /** Escapes a character for use inside a RegExp character class (u flag). */
 // Escapes \ ] [ ^ - ; the [ needs no backslash inside the test class itself.
-const escapeClassChar = (ch) => (/[\\\][^-]/.test(ch) ? `\\${ch}` : ch);
+const escapeClassChar = (ch: string): string => (/[\\\][^-]/.test(ch) ? `\\${ch}` : ch);
 
 /**
  * Converts the inside of a character class ([a-c], [!a-c], [^a-c]) to RegExp syntax.
- * @param {string} body - Text between [ and ].
- * @returns {string} The RegExp class including brackets.
+ * @param body - Text between [ and ].
+ * @returns The RegExp class including brackets.
  */
-const classToRegExp = (body) => {
+const classToRegExp = (body: string): string => {
   let negate = false;
   if (body.startsWith('!') || body.startsWith('^')) { // Access [!a-c], SQL [^a-c]
     negate = true;
@@ -336,11 +341,11 @@ const classToRegExp = (body) => {
  * - SQL / Access ANSI-92: % any text, _ one character
  * In both styles: [a-c] one character in a range, [!a-c] or [^a-c] not in it,
  * [*] [?] [#] [%] [_] the literal character, [] nothing (zero-length).
- * @param {string} pattern - The LIKE pattern.
- * @returns {RegExp} The equivalent regular expression.
+ * @param pattern - The LIKE pattern.
+ * @returns The equivalent regular expression.
  * @throws {AccessSqlError} If the pattern mixes both styles or has an invalid range.
  */
-export const likePatternToRegExp = (pattern) => {
+export const likePatternToRegExp = (pattern: string): RegExp => {
   // Characters inside [...] are literal or part of a class: they do not count.
   const outsideClasses = pattern.replace(/\[[^\]]*\]/g, '');
   if (/[*?#]/.test(outsideClasses) && /[%_]/.test(outsideClasses)) {
@@ -381,17 +386,17 @@ export const likePatternToRegExp = (pattern) => {
 };
 
 /** Cache of converted patterns: LIKE is evaluated once per row. */
-const likeCache = new Map();
+const likeCache = new Map<string, RegExp>();
 
 /**
  * Evaluates "value LIKE pattern" with the rules of likePatternToRegExp().
  * Used as SQLite's like() function, see registerAccessFunctions().
- * @param {string|null} pattern - The pattern (right side of LIKE).
- * @param {string|number|null} value - The value to test (left side of LIKE).
- * @returns {1|0|null} 1 if it matches, 0 if not, null if pattern or value is NULL.
+ * @param pattern - The pattern (right side of LIKE).
+ * @param value - The value to test (left side of LIKE).
+ * @returns 1 if it matches, 0 if not, null if pattern or value is NULL.
  * @throws {AccessSqlError} If the pattern is invalid (see likePatternToRegExp()).
  */
-export const accessLike = (pattern, value) => {
+export const accessLike = (pattern: SqlValue | undefined, value: SqlValue | undefined): 1 | 0 | null => {
   if (pattern === null || pattern === undefined || value === null || value === undefined) return null;
   const key = String(pattern);
   let regex = likeCache.get(key);
@@ -408,16 +413,16 @@ export const accessLike = (pattern, value) => {
  * LIKE operator (SQLite calls like(pattern, value) for "value LIKE pattern"), so
  * queries keep their LIKE as typed. "LIKE … ESCAPE …" still uses SQLite's own LIKE.
  * Must be called for every new database.
- * @param {object} db - A sql.js Database.
- * @returns {object} The same database.
+ * @param db - A sql.js Database.
+ * @returns The same database.
  */
-export const registerAccessFunctions = (db) => {
-  db.create_function('like', (pattern, value) => accessLike(pattern, value));
+export const registerAccessFunctions = (db: Database): Database => {
+  db.create_function('like', (pattern: SqlValue, value: SqlValue) => accessLike(pattern, value));
   // acc_calc2 … acc_calc16 for date arithmetic (see convertDateArithmetic()).
   // sql.js has no variadic functions and replaces a function registered twice
   // under one name, so there is one name per number of values.
   for (let n = 2; n <= MAX_CHAIN_TERMS; n++) {
-    const fn = (ops, ...values) => accessCalc(ops, ...values);
+    const fn = (ops: string, ...values: SqlValue[]) => accessCalc(ops, ...values);
     Object.defineProperty(fn, 'length', { value: n + 1 }); // sql.js uses length as nArg
     db.create_function(`acc_calc${n}`, fn);
   }
@@ -428,11 +433,11 @@ export const registerAccessFunctions = (db) => {
  * Checks the LIKE patterns written as text right after LIKE, so a mixed or invalid
  * pattern is reported even when no row is compared (e.g. an empty table).
  * The query itself is not changed: LIKE is evaluated by registerAccessFunctions().
- * @param {string} sql - The SQL query ("…" literals already converted to '…').
- * @returns {string} The unchanged query.
+ * @param sql - The SQL query ("…" literals already converted to '…').
+ * @returns The unchanged query.
  * @throws {AccessSqlError} If a pattern is invalid.
  */
-export const checkLikePatterns = (sql) => {
+export const checkLikePatterns = (sql: string): string => {
   const tokens = tokenize(sql);
   for (let i = 1; i < tokens.length; i++) {
     const prev = tokens[i - 1];
@@ -451,10 +456,10 @@ export const checkLikePatterns = (sql) => {
 /**
  * Replaces the Access constants YES and NO with 1 and 0 in plain code.
  * Not replaced: text, [names], qualified names (t.No), NO ACTION, NoTel, ….
- * @param {string} sql - The SQL query.
- * @returns {string} The converted query.
+ * @param sql - The SQL query.
+ * @returns The converted query.
  */
-export const convertYesNo = (sql) =>
+export const convertYesNo = (sql: string): string =>
   tokenize(sql)
     .map((t) =>
       t.type !== 'code'
@@ -465,16 +470,17 @@ export const convertYesNo = (sql) =>
     )
     .join('');
 
-const DATE_PARTS = { YEAR: '%Y', MONTH: '%m', DAY: '%d' };
+/** strftime() formats of YEAR(), MONTH() and DAY(). */
+const DATE_PARTS: Record<string, string> = { YEAR: '%Y', MONTH: '%m', DAY: '%d' };
 
 /**
  * Converts YEAR(x), MONTH(x), DAY(x) to CAST(strftime(…, x) AS INTEGER) and NOW(),
  * DATE(), TIME() to the local date and time. Arguments may contain parentheses (YEAR(MAX(d))).
  * Calls without a closing parenthesis (still being typed) are left unchanged.
- * @param {string} sql - The SQL query.
- * @returns {string} The converted query.
+ * @param sql - The SQL query.
+ * @returns The converted query.
  */
-export const convertDateFunctions = (sql) => {
+export const convertDateFunctions = (sql: string): string => {
   let result = sql;
   // Innermost/last call first, so nested calls are handled; recompute after each edit.
   for (;;) {
@@ -483,7 +489,7 @@ export const convertDateFunctions = (sql) => {
     let replaced = false;
     for (let k = calls.length - 1; k >= 0 && !replaced; k--) {
       const call = calls[k];
-      const open = call.index + call[0].length - 1;
+      const open = (call.index ?? 0) + call[0].length - 1;
       let depth = 0;
       for (let j = open; j < mask.length; j++) {
         if (mask[j] === '(') depth++;
@@ -501,11 +507,12 @@ export const convertDateFunctions = (sql) => {
 
   // NOW(), DATE() and TIME() without arguments: the current local date/time (SQLite's
   // date('now') would be UTC). date(x) and time(x) with arguments stay SQLite calls.
-  const NO_ARG_CALLS = { NOW: "datetime('now', 'localtime')", DATE: "date('now', 'localtime')", TIME: "time('now', 'localtime')" };
+  const NO_ARG_CALLS: Record<string, string> = { NOW: "datetime('now', 'localtime')", DATE: "date('now', 'localtime')", TIME: "time('now', 'localtime')" };
   const mask = maskNonCode(result);
   const calls = [...mask.matchAll(/(?<![.\w])\b(NOW|DATE|TIME)\s*\(\s*\)/gi)].reverse();
   for (const m of calls) {
-    result = `${result.slice(0, m.index)}${NO_ARG_CALLS[m[1].toUpperCase()]}${result.slice(m.index + m[0].length)}`;
+    const at = m.index ?? 0;
+    result = `${result.slice(0, at)}${NO_ARG_CALLS[m[1].toUpperCase()]}${result.slice(at + m[0].length)}`;
   }
   return result;
 };
@@ -535,7 +542,7 @@ const MS_PER_DAY = 86400000;
  * Returns the UTC milliseconds of a date and time (also for years 0–99, which
  * Date.UTC would map to 1900–1999).
  */
-const utcMs = (year, month, day, hour = 0, minute = 0, second = 0) => {
+const utcMs = (year: number, month: number, day: number, hour = 0, minute = 0, second = 0): number => {
   const d = new Date(0);
   d.setUTCFullYear(year, month - 1, day);
   d.setUTCHours(hour, minute, second, 0);
@@ -548,11 +555,11 @@ const ACCESS_EPOCH_MS = utcMs(1899, 12, 30);
 /**
  * Recognizes a date/time value as SQLite stores it: 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM[:SS]'
  * (also with T) or a time alone 'HH:MM[:SS]'.
- * @param {*} value - A value passed from SQLite.
- * @returns {{serial: number, hasTime: boolean, timeOnly: boolean}|null} The Access
+ * @param value - A value passed from SQLite.
+ * @returns The Access
  *   serial number (days since 12/30/1899, time as fraction), or null if not a date.
  */
-export const parseDateValue = (value) => {
+export const parseDateValue = (value: unknown): DateValue | null => {
   if (typeof value !== 'string') return null;
   const v = value.trim();
   let m = DATE_TEXT.exec(v);
@@ -575,12 +582,12 @@ export const parseDateValue = (value) => {
 
 /**
  * Formats an Access serial number as SQLite date text.
- * @param {number} serial - Days since 12/30/1899, time as fraction.
- * @param {boolean} withTime - Always include the time.
- * @param {boolean} timeOnly - Only the time when the date part is day 0.
- * @returns {string} 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS'.
+ * @param serial - Days since 12/30/1899, time as fraction.
+ * @param withTime - Always include the time.
+ * @param timeOnly - Only the time when the date part is day 0.
+ * @returns 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS'.
  */
-const formatSerial = (serial, withTime, timeOnly) => {
+const formatSerial = (serial: number, withTime: boolean, timeOnly: boolean): string => {
   const seconds = Math.round(serial * 86400); // round away float noise (0.1 day …)
   const d = new Date(ACCESS_EPOCH_MS + seconds * 1000);
   const time = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
@@ -593,7 +600,7 @@ const formatSerial = (serial, withTime, timeOnly) => {
  * Converts a non-date value to a number like SQLite does in arithmetic:
  * numbers stay, text uses its leading number ('12abc' → 12, 'abc' → 0).
  */
-const toNumber = (value) => {
+const toNumber = (value: unknown): number => {
   if (typeof value === 'number') return value;
   const m = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(String(value));
   return m ? Number(m[0]) : 0;
@@ -605,12 +612,12 @@ const toNumber = (value) => {
  * number + date → date, date + date → date (serials added, as in Access).
  * A date result includes the time when an operand had one or the result has a
  * fraction of a day; a time alone ('14:30:00') ± time stays a time.
- * @param {string} ops - The operators between the values, e.g. '-+'.
- * @param {...*} values - The values from SQLite (one more than operators).
- * @returns {string|number|null} The result, or null when a value is NULL or no
+ * @param ops - The operators between the values, e.g. '-+'.
+ * @param values - The values from SQLite (one more than operators).
+ * @returns The result, or null when a value is NULL or no
  *   value is a date (SQLite then computes the expression itself).
  */
-export const accessCalc = (ops, ...values) => {
+export const accessCalc = (ops: string, ...values: unknown[]): string | number | null => {
   if (values.some((v) => v === null || v === undefined)) return null;
   const items = values.map((v) => {
     const date = parseDateValue(v);
@@ -658,27 +665,52 @@ const CALL_KEYWORDS = new Set(['CAST', 'REPLACE', 'LEFT', 'RIGHT']);
 /** Splits plain code into whitespace, numbers, names, operators and punctuation. */
 const CODE_LEX = /\s+|0[xX][0-9a-fA-F]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|[\p{L}_$][\p{L}\p{N}_$]*|`[^`]*`?|\|\||->>|->|<=|>=|<>|!=|==|<<|>>|[^]/gu;
 
-/**
- * @typedef {object} LexToken
- * @property {'ws'|'num'|'ident'|'name'|'str'|'op'} kind - name: [x], `x` or "x";
- *   str: '…'; op: operators and punctuation.
- * @property {string} text - Source text.
- */
+/** A scanner token of the date arithmetic rewrite, see lexSql(). */
+interface LexToken {
+  /** ws: whitespace/comment; num; ident: word; name: [x], `x` or "x"; str: '…';
+   *  op: operators and punctuation. */
+  kind: 'ws' | 'num' | 'ident' | 'name' | 'str' | 'op';
+  /** Source text. */
+  text: string;
+}
+
+/** Why a query cannot run as a live update, see liveBlockReason(). */
+export type LiveBlockReason = 'multiple-statements' | 'not-select' | 'parameters';
+
+/** A date/time value as an Access serial number, see parseDateValue(). */
+export interface DateValue {
+  /** Days since 12/30/1899, the time as a fraction of a day. */
+  serial: number;
+  /** The value had a time part. */
+  hasTime: boolean;
+  /** The value was a time alone ('HH:MM[:SS]'). */
+  timeOnly: boolean;
+}
+
+/** A piece of rewritten SQL and the token range it came from (ArithmeticRewriter). */
+interface Span {
+  /** First token. */
+  start: number;
+  /** End token (exclusive). */
+  end: number;
+  /** The (rewritten) text. */
+  text: string;
+}
 
 /**
  * Splits a query into scanner tokens (strings and [names] stay one token).
- * @param {string} sql - The SQL query (comments already removed).
- * @returns {LexToken[]} The tokens.
+ * @param sql - The SQL query (comments already removed).
+ * @returns The tokens.
  */
-const lexSql = (sql) => {
-  const out = [];
+const lexSql = (sql: string): LexToken[] => {
+  const out: LexToken[] = [];
   for (const t of tokenize(sql)) {
     if (t.type === 'string') out.push({ kind: 'str', text: t.text });
     else if (t.type === 'bracket' || t.type === 'dstring') out.push({ kind: 'name', text: t.text });
     else if (t.type === 'comment') out.push({ kind: 'ws', text: t.text });
     else {
       for (const [text] of t.text.matchAll(CODE_LEX)) {
-        const kind = /^\s/.test(text) ? 'ws'
+        const kind: LexToken['kind'] = /^\s/.test(text) ? 'ws'
           : /^(\d|\.\d)/.test(text) ? 'num'
           : /^[\p{L}_$]/u.test(text) ? 'ident'
           : text.startsWith('`') ? 'name'
@@ -697,24 +729,27 @@ const lexSql = (sql) => {
  * understand is copied unchanged.
  */
 class ArithmeticRewriter {
-  /** @param {LexToken[]} tokens - The tokens of the whole query. */
-  constructor(tokens) {
+  /** The tokens of the whole query. */
+  private readonly T: LexToken[];
+
+  /** @param tokens - The tokens of the whole query. */
+  constructor(tokens: LexToken[]) {
     this.T = tokens;
   }
 
   /** Source text of tokens [a, b). */
-  raw(a, b) {
+  raw(a: number, b: number): string {
     return this.T.slice(a, b).map((t) => t.text).join('');
   }
 
   /** Index of the first non-whitespace token at or after i (hi if none). */
-  skipWs(i, hi) {
+  skipWs(i: number, hi: number): number {
     while (i < hi && this.T[i].kind === 'ws') i++;
     return i;
   }
 
   /** Index of the ")" matching the "(" at i, or -1. */
-  matchParen(i, hi) {
+  matchParen(i: number, hi: number): number {
     let depth = 0;
     for (let j = i; j < hi; j++) {
       if (this.T[j].kind !== 'op') continue;
@@ -725,7 +760,7 @@ class ArithmeticRewriter {
   }
 
   /** Index of the END matching the CASE at i, or -1. */
-  matchEnd(i, hi) {
+  matchEnd(i: number, hi: number): number {
     let depth = 0;
     for (let j = i; j < hi; j++) {
       if (this.T[j].kind !== 'ident') continue;
@@ -739,9 +774,9 @@ class ArithmeticRewriter {
   /**
    * Reads a value: number, text, name (also t.c, t.*), function call (with
    * FILTER/OVER), (…) or CASE … END. Inner expressions are rewritten.
-   * @returns {{end: number, text: string}|null} null if no value starts at k.
+   * @returns null if no value starts at k.
    */
-  readPrimary(k, hi) {
+  readPrimary(k: number, hi: number): { end: number; text: string } | null {
     const t = this.T[k];
     if (!t || k >= hi) return null;
     if (t.kind === 'num' || t.kind === 'str') return { end: k + 1, text: t.text };
@@ -796,7 +831,7 @@ class ArithmeticRewriter {
   }
 
   /** Reads a value with unary + - ~ signs in front. */
-  readFactor(i, hi) {
+  readFactor(i: number, hi: number): Span | null {
     const start = this.skipWs(i, hi);
     let k = start;
     while (k < hi && this.T[k].kind === 'op' && ['+', '-', '~'].includes(this.T[k].text)) k = this.skipWs(k + 1, hi);
@@ -806,9 +841,8 @@ class ArithmeticRewriter {
 
   /**
    * Reads one operand of + / -: factors joined by || * / %.
-   * @returns {{start: number, end: number, text: string}|null}
-   */
-  readTerm(i, hi) {
+   * @returns */
+  readTerm(i: number, hi: number): Span | null {
     const first = this.readFactor(i, hi);
     if (!first) return null;
     let { end, text } = first;
@@ -824,17 +858,17 @@ class ArithmeticRewriter {
   }
 
   /** True if tokens [a, b) contain only numbers and operators (e.g. 5 + 1). */
-  isNumericOnly(a, b) {
+  isNumericOnly(a: number, b: number): boolean {
     return this.T.slice(a, b).every((t) => t.kind === 'ws' || t.kind === 'num' || t.kind === 'op');
   }
 
   /**
    * Rewrites tokens [lo, hi) and returns the new text.
-   * @param {number} lo - First token.
-   * @param {number} hi - End (exclusive).
-   * @returns {string} The rewritten text.
+   * @param lo - First token.
+   * @param hi - End (exclusive).
+   * @returns The rewritten text.
    */
-  rewrite(lo, hi) {
+  rewrite(lo: number, hi: number): string {
     let out = '';
     let i = lo;
     while (i < hi) {
@@ -850,7 +884,7 @@ class ArithmeticRewriter {
         continue;
       }
       const terms = [first];
-      const ops = [];
+      const ops: string[] = [];
       let fallback = first.text;
       for (;;) {
         const prev = terms[terms.length - 1];
@@ -879,10 +913,10 @@ class ArithmeticRewriter {
  * Rewrites + and - so that date arithmetic works like in Access (see the section
  * comment). CREATE / ALTER / DROP statements are left unchanged (their CHECK and
  * DEFAULT expressions must not call app functions).
- * @param {string} sql - The SQL query (after the other conversions).
- * @returns {string} The rewritten query.
+ * @param sql - The SQL query (after the other conversions).
+ * @returns The rewritten query.
  */
-export const convertDateArithmetic = (sql) => {
+export const convertDateArithmetic = (sql: string): string => {
   const tokens = lexSql(sql);
   const rw = new ArithmeticRewriter(tokens);
   let out = '';
@@ -903,12 +937,12 @@ export const convertDateArithmetic = (sql) => {
  * Order: comments, "…" text, date literals, LIKE pattern check, YES/NO, date
  * functions, date arithmetic. LIKE and date arithmetic are evaluated by the functions
  * from registerAccessFunctions().
- * @param {string} sql - The Access query.
- * @returns {string} The SQLite query.
+ * @param sql - The Access query.
+ * @returns The SQLite query.
  * @throws {AccessSqlError} For an invalid date literal or a LIKE pattern that
  *   mixes Access and SQL wildcards.
  */
-export const toSqlite = (sql) => {
+export const toSqlite = (sql: string): string => {
   let q = stripComments(sql);
   q = convertDoubleQuotedStrings(q);
   q = convertDateLiterals(q);
@@ -925,11 +959,11 @@ export const toSqlite = (sql) => {
 
 /**
  * Finds the aliases a query defines (AS name, AS [name]), in lowercase.
- * @param {Token[]} tokens - Tokens of the query.
- * @returns {Set<string>} Alias names.
+ * @param tokens - Tokens of the query.
+ * @returns Alias names.
  */
-const findAliases = (tokens) => {
-  const aliases = new Set();
+const findAliases = (tokens: Token[]): Set<string> => {
+  const aliases = new Set<string>();
   tokens.forEach((t, i) => {
     if (t.type === 'code') {
       for (const m of t.text.matchAll(/\bAS\s+([\p{L}\p{N}_]+)/giu)) aliases.add(m[1].toLowerCase());
@@ -943,13 +977,13 @@ const findAliases = (tokens) => {
 /**
  * Returns the indexes of the [bracket] tokens that are parameters, i.e. not a
  * table, column or alias name and not part of a qualified name ([t].[c]).
- * @param {Token[]} tokens - Tokens of the query.
- * @param {Set<string>} knownNames - Lowercase table and column names.
- * @returns {number[]} Token indexes.
+ * @param tokens - Tokens of the query.
+ * @param knownNames - Lowercase table and column names.
+ * @returns Token indexes.
  */
-const parameterIndexes = (tokens, knownNames) => {
+const parameterIndexes = (tokens: Token[], knownNames: Set<string>): number[] => {
   const aliases = findAliases(tokens);
-  const indexes = [];
+  const indexes: number[] = [];
   tokens.forEach((t, i) => {
     if (t.type !== 'bracket' || !t.closed) return;
     const name = t.text.slice(1, -1).toLowerCase();
@@ -965,11 +999,11 @@ const parameterIndexes = (tokens, knownNames) => {
 /**
  * Lists the parameters of an Access parameter query, each name once, in order.
  * [Names] of tables, columns and aliases (case-insensitive) are not parameters.
- * @param {string} sql - The SQL query.
- * @param {Set<string>} [knownNames] - Lowercase table and column names.
- * @returns {string[]} Parameter names as written, without brackets.
+ * @param sql - The SQL query.
+ * @param knownNames - Lowercase table and column names.
+ * @returns Parameter names as written, without brackets.
  */
-export const findParameters = (sql, knownNames = new Set()) => {
+export const findParameters = (sql: string, knownNames: Set<string> = new Set()): string[] => {
   const tokens = tokenize(stripComments(sql));
   const names = parameterIndexes(tokens, knownNames).map((i) => tokens[i].text.slice(1, -1));
   return [...new Set(names)];
@@ -981,11 +1015,11 @@ export const findParameters = (sql, knownNames = new Set()) => {
  * - number (123, -1.5, 12,5) → number, decimal comma becomes a dot
  * - date (#1/5/2024#, 1/5/2024, 2024-01-05, also with time) → '2024-01-05'
  * - anything else → text, apostrophes escaped ('O''Brien')
- * @param {string} input - The text the user typed.
- * @returns {string} The SQL literal.
+ * @param input - The text the user typed.
+ * @returns The SQL literal.
  * @throws {AccessSqlError} If the input is written as a date (#…#) but invalid.
  */
-export const formatParameterValue = (input) => {
+export const formatParameterValue = (input: string): string => {
   const value = input.trim();
   if (value === '') return 'NULL';
   if (/^-?\d+([.,]\d+)?$/.test(value)) return value.replace(',', '.');
@@ -1002,14 +1036,17 @@ export const formatParameterValue = (input) => {
 
 /**
  * Asks the user for each parameter (once per name) and formats the answers.
- * @param {string[]} names - Parameter names from findParameters().
- * @param {(name: string) => (string|null)} ask - Asks for one value; null = cancelled
+ * @param names - Parameter names from findParameters().
+ * @param ask - Asks for one value; null = cancelled
  *   (in the app: window.prompt).
- * @returns {Map<string, string>|null} Name → SQL literal, or null if the user cancelled.
+ * @returns Name → SQL literal, or null if the user cancelled.
  * @throws {AccessSqlError} If an answer is an invalid date literal.
  */
-export const askParameters = (names, ask) => {
-  const values = new Map();
+export const askParameters = (
+  names: string[],
+  ask: (name: string) => string | null | undefined
+): Map<string, string> | null => {
+  const values = new Map<string, string>();
   for (const name of names) {
     const input = ask(name);
     if (input === null || input === undefined) return null;
@@ -1020,16 +1057,21 @@ export const askParameters = (names, ask) => {
 
 /**
  * Replaces the parameters of a query with their SQL literals.
- * @param {string} sql - The SQL query.
- * @param {Map<string, string>} values - Name → SQL literal (from askParameters()).
- * @param {Set<string>} [knownNames] - Lowercase table and column names.
- * @returns {string} The query with the parameters filled in.
+ * @param sql - The SQL query.
+ * @param values - Name → SQL literal (from askParameters()).
+ * @param knownNames - Lowercase table and column names.
+ * @returns The query with the parameters filled in.
  */
-export const fillParameters = (sql, values, knownNames = new Set()) => {
+export const fillParameters = (
+  sql: string,
+  values: Map<string, string>,
+  knownNames: Set<string> = new Set()
+): string => {
   const tokens = tokenize(stripComments(sql));
   for (const i of parameterIndexes(tokens, knownNames)) {
     const name = tokens[i].text.slice(1, -1);
-    if (values.has(name)) tokens[i].text = values.get(name);
+    const value = values.get(name);
+    if (value !== undefined) tokens[i].text = value;
   }
   return join(tokens);
 };

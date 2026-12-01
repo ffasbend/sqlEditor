@@ -1719,3 +1719,65 @@ FIX: commit the component imports missing from 421aae8 (v1.1.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## TypeScript step 2b: accessSql (v1.1.2)
+
+### Context
+
+Second part of TypeScript step 2: convert `src/utils/accessSql.js` (MS Access → SQLite translation,
+1,034 lines) and its test (747 lines) to TypeScript.
+
+### Analysis
+
+- Renamed with `git mv`; first type check: 146 errors (122 in the module, 24 in the test), almost
+  all untyped parameters.
+- JSDoc `@typedef`s became interfaces: `Token`, `LexToken`; new types `LiveBlockReason`,
+  `DateValue`, `Span` (ArithmeticRewriter results). sql.js `Database` / `SqlValue` for
+  `registerAccessFunctions`, `accessLike` and the SQL functions.
+- `parseAccessDate`: the local `fail()` is typed `never` and called with `return` where the
+  compiler must know the code stops (no behaviour change: it always threw).
+- `matchAll` indexes (`index ?? 0`, always set for matchAll) and `Map.get` without `!`.
+- JSDoc `{type}` annotations removed from `@param` / `@returns` (descriptions kept).
+- Test: `sampleSql()` helper instead of `dbs.find(…).value`; the sql.js module kept in a variable
+  instead of `new db.constructor()`; a cancelled `askParameters` throws in the test.
+- No logic change; the 340 tests are the same and pass.
+
+### Justification
+
+Types on the token and scanner structures document the rewrite better than JSDoc and are now
+checked; the existing end-to-end tests on SQLite guard the behaviour.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/accessSql.js` → `.ts` | Typed (interfaces, signatures, `never` for `fail`) |
+| `src/utils/accessSql.test.js` → `.test.ts` | Typed; `sampleSql()` helper |
+| `src/utils/database.ts`, `database.test.ts` | Import / comments |
+| `CLAUDE.md` | File name `accessSql.ts` |
+| `changelog.md` | v1.1.2 Changed entry extended |
+| `docs/app_state.md` | File links, what is not type-checked yet |
+
+### Versioning
+
+No version change (v1.1.2, not yet released).
+
+### Content Record
+
+- Lint OK; typecheck OK; 340 tests, OK; build OK (Node 26.13.1).
+- All of `src/utils` and `src/classes` is TypeScript now. Not type-checked yet: `main.js`,
+  `version.test.js`, `source-sanity.test.js`, `components/feedbackStyles.test.js` and the
+  components without `lang="ts"` (step 3).
+- `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+REFACTOR: convert accessSql and its tests to TypeScript (v1.1.2)
+
+- the MS Access -> SQLite translation is TypeScript now: interfaces for
+  the tokens and scanner results, sql.js types for the SQL functions
+- no change in behaviour; the existing tests are typed as well
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
