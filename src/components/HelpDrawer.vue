@@ -34,7 +34,8 @@
         parameter values may also use a comma (<code>12,5</code>).
       </li>
       <li>
-        To manually enable or disable live updates, click the status indicator (🟢). On a phone it
+        To manually enable or disable live updates, click the status indicator (🟢), or reach it
+        with <kbd>Tab</kbd> and press <kbd>Enter</kbd>. On a phone it
         shows just <strong>Live</strong> or <strong>Live off</strong>: 🔴 means off for this query
         (it needs <strong>RUN SQL</strong>), ⚪ means switched off by you.
       </li>  

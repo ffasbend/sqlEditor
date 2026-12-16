@@ -4745,3 +4745,67 @@ FIX: phone editor toolbar stays on one line (v1.7.3)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Live indicator as a real button (v1.7.4)
+
+### Context
+
+The user asked whether the live indicator could become a real button and still look the same, then chose the plain
+button (name = state text) and the tooltip "Click or press Enter to …".
+
+### Analysis
+
+- LiveIndicator.vue was a `<div @click>`: not focusable, no Enter / Space, no button role.
+- Now `<button type="button">` with a reset (`appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; text-align: inherit`), `position: relative` for the visually hidden phone label, and
+  `:focus-visible` ring (#0556f3, as the other buttons). The dot is `aria-hidden`.
+- First attempt put an HTML comment before the `<button>`: Vue then renders a fragment with two roots (tests saw a
+  DIV root, the tooltip directive did not attach); the comment moved inside the button.
+- Headless Chrome: 8 toolbar screenshots (390 / 1366 px × Normal / Extra large × on / off, including right after a mouse
+  click) byte-identical to the div version; Tab reaches it after 5 presses, outline solid rgb(5, 86, 243), tooltip shown,
+  Enter → "User-disabled live updates", Space → back.
+
+### Justification
+
+A native button gives focus, Enter / Space and the role without own key handling; option 2 (`aria-pressed`) could
+not express "off for this query".
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/LiveIndicator.vue` | `<button type="button">`, text-look reset, focus ring, dot aria-hidden, tooltip text |
+| `src/components/LiveIndicator.test.ts` | Button role/type/name, focus + click, style checks |
+| `src/components/tooltip.test.ts` | New tooltip text |
+| `src/components/HelpDrawer.vue`, `README.md` | Tab + Enter mentioned |
+| `package.json`, `package-lock.json` | Version 1.7.4 |
+| `changelog.md` | v1.7.4 |
+| `docs/app_state.md` | UI, tests |
+
+### Versioning
+
+1.7.3 → 1.7.4
+
+### Content Record
+
+- The indicator looks the same (screenshots byte-identical); keyboard users reach it with Tab and toggle it with
+  Enter or Space; screen readers say e.g. "Auto-enabled live updates, button, Click or press Enter to disable live updates".
+- Lint OK; typecheck OK; 560 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: live indicator is a real button, usable with the keyboard (v1.7.4)
+
+- the indicator was a clickable div: not reachable with Tab, no Enter /
+  Space, read as plain text; it is now a <button type="button">
+- drawn without the browser button look (font, colour, spacing
+  inherited), so it looks the same; focus ring on keyboard focus only
+- the dot is aria-hidden (not read as "green circle"); tooltip says
+  "Click or press Enter to ..."
+- headless Chrome: screenshots byte-identical to before; Tab, focus
+  ring, tooltip, Enter and Space checked
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

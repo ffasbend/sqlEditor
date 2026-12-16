@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.7.3** (source of truth: `package.json`)
+- Version: **1.7.4** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -88,8 +88,8 @@ Classes in [src/classes/](../src/classes/):
 
 - **Top bar**: app title, database select box, help button, settings button.
 - **Left side bar (PC) / menu drawer (tablet, mobile)**: table structures.
-- **Centre**: SQL editor, **Run SQL** button, live indicator (on phones only "Live" / "Live off", the full text
-  stays for screen readers) and status message, query output
+- **Centre**: SQL editor, **Run SQL** button, live indicator (a `<button>` drawn as text: Tab + Enter / Space toggle
+  it, focus ring on keyboard focus; on phones only "Live" / "Live off", the full text stays for screen readers) and status message, query output
   ([SqlExercise.vue](../src/components/SqlExercise.vue); logic in [useQueryRunner](../src/composables/useQueryRunner.ts),
   dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
@@ -210,8 +210,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-16 (v1.7.3): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 557 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.7.4): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 560 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
 - Covered: [fontSize.ts](../src/utils/fontSize.ts) (presets, stored value incl. blocked/broken storage, scale on `<html>`,
@@ -224,7 +224,10 @@ Classes in [src/classes/](../src/classes/):
   the screen height, output from the editor's bottom edge to the screen's, rows scroll inside it; 844 × 390 output
   200 px and the page scrolls; PC (1366 px) unchanged. Phone toolbar (v1.7.3) at 320 / 360 / 390 px, all four font
   sizes, live on and off: one line (48 px) everywhere except 320 px + Extra large + "Live off" (wraps to 2 rows, no
-  overflow); [LiveIndicator.test.ts](../src/components/LiveIndicator.test.ts) checks the labels.
+  overflow); [LiveIndicator.test.ts](../src/components/LiveIndicator.test.ts) checks the labels and the button (v1.7.4:
+  role, name without the dot, focusable, text look). The button was checked in headless Chrome: toolbar screenshots
+  byte-identical to the `div` version (390 / 1366 px, Normal / Extra large, on / off, also right after a mouse click);
+  Tab reaches it, focus ring, tooltip, Enter and Space toggle.
 - Covered: [SqlEditor.test.ts](../src/components/SqlEditor.test.ts) with a fake Monaco (start size from the setting,
   `mouseWheelZoom` on, a new preset resizes and resets the zoom).
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,

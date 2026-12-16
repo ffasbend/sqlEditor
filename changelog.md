@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.4] - 2026-12-16
+
+### Fixed
+
+- The live updates indicator can be used with the keyboard (Tab, then Enter or Space) and is read as a button by
+  screen readers; it looks the same as before, with a focus ring when reached with Tab
+
 ## [v1.7.3] - 2026-12-16
 
 ### Fixed

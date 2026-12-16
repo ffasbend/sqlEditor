@@ -66,12 +66,12 @@ describe('v-tooltip', () => {
     const indicator = wrapper.element as HTMLElement
     indicator.dispatchEvent(new MouseEvent('mouseenter'))
     await settle()
-    expect(tooltipText()).toBe('Click to disable live updates')
+    expect(tooltipText()).toBe('Click or press Enter to disable live updates')
     indicator.dispatchEvent(new MouseEvent('mouseleave'))
     await wrapper.setProps({ isUserDisabled: true })
     indicator.dispatchEvent(new MouseEvent('mouseenter'))
     await settle()
-    expect(tooltipText()).toBe('Click to re-enable live updates')
+    expect(tooltipText()).toBe('Click or press Enter to re-enable live updates')
   })
 
   it('links the tooltip to its element for screen readers and closes with Esc', async () => {
