@@ -4565,3 +4565,61 @@ ADD: Ctrl + mouse wheel zoom in the SQL editor (v1.7.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Grey gap between editor and output on phone and tablet (v1.7.1)
+
+### Context
+
+The user asked to fix the grey gap between the editor and the output on mobile (noted as a known issue in v1.6.0).
+
+### Analysis
+
+- Measured in headless Chrome (390 × 844): `.sql-editor__area` = 50% of `.sql-section` (396 px),
+  `.sql-editor-input__area` = `calc(100% - 35px)` = 361 px with a grey background, but the Monaco editor is a fixed 180 px
+  on phone / tablet. The toolbar + status line are 79 px, not 35 px, so the grey box also reached 44 px into the output.
+- Fix (only below 1120 px, `@media (max-width: 1119.98px)`): `.sql-section` flex column; editor area and its input box
+  `height: auto`, `flex: none`; `.output__wrapper` `flex: 1 1 auto; min-height: 200px`.
+- After: editor box 184 px, output starts at its bottom edge and fills the rest; with 73 result rows they scroll inside
+  the output (390 × 844 and 820 × 1180); PC 1366 px unchanged.
+
+### Justification
+
+Letting the output take the free space gives more room to results on a small screen than stretching the editor; the
+PC layout (resizable, editor fills its area) is not touched because the media query stops below 1120 px.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/style.css` | New phone / tablet block: flex column, editor area auto height, output fills the rest |
+| `src/components/mobileLayout.test.ts` | New: stylesheet checks for that block |
+| `package.json`, `package-lock.json` | Version 1.7.1 |
+| `changelog.md` | v1.7.1 |
+| `docs/app_state.md` | UI, tests, known issues (gap removed; 28 px phone page overflow noted) |
+
+### Versioning
+
+1.7.0 → 1.7.1
+
+### Content Record
+
+- The grey gap is gone on phone and tablet; the output starts right below the editor and uses the rest of the screen.
+- Caveat (older than this fix): on a phone the page is 28 px taller than the screen (`.sql-section` assumes a 53 px
+  header, the phone header is 81 px), so the bottom of the output needs a small page scroll.
+- Lint OK; typecheck OK; 548 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: no grey gap between editor and output on phone and tablet (v1.7.1)
+
+- below 1120 px the editor area was 50% of the page while the editor is
+  a fixed 180 px: an empty grey band, and its grey box (sized for a 35 px
+  toolbar) reached 44 px into the output
+- the editor area now takes only the height it needs and the output tabs
+  fill the rest (flex column); PC layout unchanged
+- checked in headless Chrome at 390 and 820 px with 73 result rows
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

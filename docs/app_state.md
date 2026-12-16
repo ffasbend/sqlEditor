@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.7.0** (source of truth: `package.json`)
+- Version: **1.7.1** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -113,7 +113,8 @@ Classes in [src/classes/](../src/classes/):
   between editor and output (editor 15–85 % of the height); arrow keys move a focused line by 20 px,
   double-click resets; ‹ › buttons collapse the side columns (dragged width kept; real `<button>`s with
   `aria-expanded` / `aria-controls`, reachable with Tab, focus ring on keyboard focus). Only ≥ 1120 px;
-  there the Monaco editor fills its area (180 px fixed on tablet / mobile).
+  there the Monaco editor fills its area (180 px fixed on tablet / mobile). Below 1120 px the editor area takes only
+  the height it needs and the Output / Available Tables tabs fill the rest (at least 200 px; `.sql-section` is a flex column).
 - Result and table cells ([DataTable.vue](../src/components/DataTable.vue), one component for both) show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
   decimal numbers are shown with at most 12 significant digits ([formatCell.ts](../src/utils/formatCell.ts)), values are not rounded.
 - **Settings drawer** ("Settings", ⚙ button): font size (four buttons in a row, native radios) and log level toggles.
@@ -206,8 +207,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-16 (v1.7.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 544 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.7.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 548 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
 - Covered: [fontSize.ts](../src/utils/fontSize.ts) (presets, stored value incl. blocked/broken storage, scale on `<html>`,
@@ -215,6 +216,9 @@ Classes in [src/classes/](../src/classes/):
   The font sizes were checked once in headless Chrome (PC 1366 px and phone 390 px at Small / Normal / Extra large,
   settings drawer at Extra large): no horizontal overflow, header fits. Editor zoom checked there too (v1.7.0):
   2 × Ctrl + wheel 14 → 16.8 px, plain wheel no zoom, choosing Large / Normal gives 16 / 14 px.
+- Covered: phone / tablet layout block in style.css ([mobileLayout.test.ts](../src/components/mobileLayout.test.ts));
+  checked in headless Chrome (v1.7.1) at 390 × 844 and 820 × 1180 with a loaded database and 73 result rows: output
+  starts at the editor's bottom edge, rows scroll inside the output; PC (1366 px) unchanged.
 - Covered: [SqlEditor.test.ts](../src/components/SqlEditor.test.ts) with a fake Monaco (start size from the setting,
   `mouseWheelZoom` on, a new preset resizes and resets the zoom).
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
@@ -262,10 +266,11 @@ Classes in [src/classes/](../src/classes/):
   drawer) were pixel-identical before and after the final removal; checked by the user in the browser. [licenses.test.ts](../src/licenses.test.ts) keeps
   failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
+- Phone: `.sql-section` is `100vh - 53px`, but the phone header (title + select box) is 81 px, so the page is 28 px
+  taller than the screen and the bottom of the output needs a page scroll (seen at 390 × 844; older than v1.7.1).
 - Font size (v1.6.0) and editor zoom (v1.7.0): not yet checked by the user in a real browser. At Extra large on a phone the editor
   toolbar wraps ("Auto-enabled live updates" on 3 lines, "Run SQL" on 2); fixed px heights and widths (buttons,
-  side columns, editor 180 px on tablet / mobile) do not grow with the text. The phone layout shows an empty grey
-  band between editor and output (also at Normal, not caused by the font size).
+  side columns, editor 180 px on tablet / mobile) do not grow with the text.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).

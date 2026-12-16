@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.1] - 2026-12-16
+
+### Fixed
+
+- Phone and tablet: no more empty grey band between the SQL editor and the output; the output now starts right
+  below the editor and uses the rest of the screen
+
 ## [v1.7.0] - 2026-12-16
 
 ### Added

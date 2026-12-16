@@ -1421,6 +1421,33 @@ table {
     }
 }
 
+/* Phone / tablet (below the PC layout at 1120 px): the editor is a fixed 180 px there, so its
+   area takes only the height it needs and the output tabs fill the rest of the page. (Before
+   v1.7.1 the editor area was 50% of the page: an empty grey band under the editor, and its
+   grey box, sized for a 35 px toolbar, reached 44 px into the output.) */
+@media screen and (max-width: 1119.98px) {
+    .sql-section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sql-editor__area,
+    .sql-editor-input__area {
+        height: auto;
+    }
+
+    .sql-editor__area {
+        flex: none;
+    }
+
+    /* the output tabs take what is left (at least 200 px, then the page scrolls) */
+    .output__wrapper {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 200px;
+    }
+}
+
 * {
     padding: 0;
     margin: 0
