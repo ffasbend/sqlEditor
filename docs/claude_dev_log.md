@@ -4623,3 +4623,63 @@ FIX: no grey gap between editor and output on phone and tablet (v1.7.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Page fits the screen on phone and tablet (v1.7.2)
+
+### Context
+
+After v1.7.1 the user asked to fix the 28 px page overflow on phones.
+
+### Analysis
+
+- `.sql-section` was `calc(100vh - 53px)`; the phone header wraps to 81 px (tablet 41 px), so a fixed value cannot fit.
+- Below 1120 px: `.app-root` (new class on App.vue's root div) is a flex column `height: 100vh; height: 100dvh`; header
+  `flex: none`; `.sql-content` and `.sql-section` `flex: 1 1 0; min-height: 0`, columns; `body { overflow: auto }`.
+- First try with `flex: 1 0 auto` let the output grow with its content (page 3342 px with 73 rows): basis 0 needed.
+- Second finding: the output panel was `calc(100% - 20px)` under a ~50 px tab bar, 30 px below the output; the output is
+  now a column too (tabs `flex: none`, panel `flex: 1 1 0; min-height: 0`).
+- Headless Chrome, 73 rows: 390 × 844 and 820 × 1180 page = screen height, output ends at the screen's bottom edge, rows
+  scroll inside; 844 × 390 output 200 px, page scrolls to 473 px; PC 1366 px same as before.
+
+### Justification
+
+Letting flexbox share the height removes every assumed header / tab bar height (they differ per width and with the
+font size setting); `100dvh` avoids the iOS address bar hiding the bottom of the page.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/App.vue` | Root div gets class `app-root` |
+| `src/style.css` | Phone / tablet block: one-screen flex column, basis-0 sharing, output tabs as column, body scroll |
+| `src/components/mobileLayout.test.ts` | Checks for the new rules |
+| `package.json`, `package-lock.json` | Version 1.7.2 |
+| `changelog.md` | v1.7.2 |
+| `docs/app_state.md` | UI, tests, known issue removed |
+
+### Versioning
+
+1.7.1 → 1.7.2
+
+### Content Record
+
+- Phone and tablet pages now fit the screen exactly; results scroll inside the output; a phone in landscape scrolls the page.
+- The overflow on phones was 58 px in total (28 px header + 30 px output panel), not only 28 px.
+- Lint OK; typecheck OK; 550 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: page fits the screen exactly on phone and tablet (v1.7.2)
+
+- the middle section was 100vh - 53px while the phone header is 81 px,
+  and the output panel was 100% - 20px under a 50 px tab bar: the page
+  was 58 px too tall on phones and the last result rows were hidden
+- below 1120 px the page is now a flex column one screen tall (100dvh,
+  fallback 100vh); header, editor and tabs take what they need and the
+  output panel scrolls in the rest; too short screens scroll the page
+- checked in headless Chrome at 390x844, 820x1180, 844x390; PC unchanged
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

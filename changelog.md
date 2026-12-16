@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.2] - 2026-12-16
+
+### Fixed
+
+- Phone and tablet: the page fits the screen exactly (it was up to 58 px too tall on phones, hiding the last result
+  rows); results scroll inside the output, and on a very short screen (phone in landscape) the page scrolls instead
+  of cutting off the output
+
 ## [v1.7.1] - 2026-12-16
 
 ### Fixed
