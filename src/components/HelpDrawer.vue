@@ -37,6 +37,11 @@
         To manually enable or disable live updates, click the status indicator (🟢).
       </li>  
       <li>
+        To make all text larger or smaller (also in the SQL editor), open the settings (⚙) and
+        choose a <strong>Font size</strong>: Small, Normal, Large or Extra large. It is remembered
+        after a reload.
+      </li>
+      <li>
         The latest query is automatically saved and restored across page reloads using localStorage.
       </li>  
       <li>

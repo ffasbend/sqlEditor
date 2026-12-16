@@ -9,8 +9,10 @@
     /* width: 250px; */
     text-align: center;
 }
+/* The title gets 15.625rem (250 px at the normal font size), so it still fits next to
+   the select box when the font size setting makes it larger */
 .flex-item-fill-space {
-    width: calc(100% - 250px);  
+    width: calc(100% - 15.625rem);
     padding-left: 10px; 
     text-align: center;
     min-width: 300px;
@@ -37,6 +39,12 @@ html *, html *::before, html *::after {
    on text fields under 16 px and stays zoomed.) */
 header, .flex-item-fill-space {
     box-sizing: border-box;
+}
+
+/* The select box text follows the font size setting, but never under 16 px (iOS Safari,
+   see above). "html" outranks the library's own rule, which is loaded later. */
+html [data-assembled-select], html [data-select-popover] {
+    --vs-font-size: max(16px, 1rem);
 }
 
 /* Drawers (AppDrawer.vue: help, settings, table structure on phones): the browser's
@@ -75,9 +83,11 @@ header, .flex-item-fill-space {
     height: auto;
 }
 
+/* 20rem = 320 px at the normal font size: side drawers grow with the font size
+   setting, but never get wider than the screen */
 .app-drawer--left,
 .app-drawer--right {
-    width: 320px;
+    width: min(20rem, 100vw);
     height: 100%;
 }
 
@@ -107,7 +117,7 @@ header, .flex-item-fill-space {
 
 .app-drawer__title {
     margin: 0;
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 600;
     color: #334155;
 }
@@ -196,7 +206,7 @@ header, .flex-item-fill-space {
     border-radius: 0 0 4px 4px;
     background: #f8f9fa;
     color: #5c5f62;
-    font-size: 14px;
+    font-size: 0.875rem;
     text-align: center;
 }
 
@@ -229,11 +239,11 @@ header, .flex-item-fill-space {
 .live-indicator-content{
   padding: 1px 5px;
   margin-left: 5px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .live-indicator-symbol {
-  font-size: 16px;
+  font-size: 1rem;
   vertical-align: middle;
 }
 
@@ -322,7 +332,7 @@ header {
 }
 
 .editor-name,.mobile-editor-name {
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 15px
 }
 
@@ -386,7 +396,7 @@ header {
 .cta-btn {
     border: 0;
     color: var(--primary-button-color);
-    font-size: 14px;
+    font-size: 0.875rem;
     cursor: pointer;
     line-height: 20px;
     padding: 6px 10px;
@@ -424,7 +434,7 @@ header {
        positioning makes the button a block anyway). */
     margin: 0;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: normal;
     color: var(--secondary-border-color)
 }
@@ -475,7 +485,7 @@ textarea {
     margin-left: 41px;
     border: 0;
     outline: none;
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 20px;
     padding: 12px 27px 2px 0;
     resize: none
@@ -504,7 +514,7 @@ textarea {
     background-color: var(--output-header-color);
     color: #64748b;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 16px;
     text-align: center;
@@ -540,7 +550,7 @@ table {
 }
 
 td,th {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 20px;
     font-weight: 400
 }
@@ -567,14 +577,14 @@ table tr td,table tr th {
 
 .table-info {
     display: flex;
-    font-size: 12px;
+    font-size: 0.75rem;
     margin: 26px 0 24px;
     border-bottom: 1px solid var(--primary-border-color)
 }
 
 .last-table-info {
     display: flex;
-    font-size: 12px;
+    font-size: 0.75rem;
     margin: 24px 0
 }
 
@@ -584,7 +594,7 @@ table tr td,table tr th {
 
 .table-info__content-details li {
     padding-top: 4px;
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 16px
 }
 
@@ -597,7 +607,7 @@ table tr td,table tr th {
 }
 
 .table-info h2 {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500
 }
 
@@ -648,7 +658,7 @@ table tr td,table tr th {
     border-radius: 6px;
     background: #334155;
     color: #fff;
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.4;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     pointer-events: none;
@@ -689,7 +699,7 @@ table tr td,table tr th {
 }
 
 .table-info__content-details {
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 16px;
     padding-top: 6px;
     color: var(--seconday-color);
@@ -840,7 +850,7 @@ table tr td,table tr th {
 
 .parameter-dialog__title {
     margin: 0;
-    font-size: 20px;
+    font-size: 1.25rem;
     font-weight: 600;
     color: #334155;
 }
@@ -874,7 +884,7 @@ table tr td,table tr th {
 }
 .parameter-dialog__intro {
     margin: 0 0 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #5c5f62;
 }
 
@@ -886,7 +896,7 @@ table tr td,table tr th {
 }
 
 .parameter-dialog__field label {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #25265e;
 }
@@ -898,7 +908,7 @@ table tr td,table tr th {
     border: 1px solid var(--primary-border-color);
     border-radius: 4px;
     /* 16px: smaller text makes iOS Safari zoom in when the field gets focus */
-    font-size: 16px;
+    font-size: max(16px, 1rem);
     color: #25265e;
     font-family: inherit;
 }
@@ -913,7 +923,7 @@ table tr td,table tr th {
 }
 
 .parameter-dialog__error {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: #b42318;
 }
 
@@ -934,7 +944,7 @@ table tr td,table tr th {
     border-radius: 2px;
     background: #fff;
     color: #25265e;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -948,7 +958,7 @@ table tr td,table tr th {
 .exam-dialog__label {
     display: block;
     margin-bottom: 6px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #25265e;
 }
@@ -961,7 +971,7 @@ table tr td,table tr th {
     border: 1px solid var(--primary-border-color);
     border-radius: 4px;
     /* 16px: smaller text makes iOS Safari zoom in when the field gets focus */
-    font-size: 16px;
+    font-size: max(16px, 1rem);
     color: #25265e;
     font-family: inherit;
 }
@@ -973,7 +983,7 @@ table tr td,table tr th {
 
 .exam-dialog__count {
     margin: 8px 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: #5c5f62;
 }
 
@@ -1021,25 +1031,25 @@ table tr td,table tr th {
 }
 
 .exam-dialog__name {
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: #25265e;
 }
 
 .exam-dialog__file {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: #5c5f62;
 }
 
 .exam-dialog__status {
     margin: 0 0 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #25265e;
 }
 
 .exam-dialog__error {
     margin: 0 0 12px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #b42318;
 }
 
@@ -1049,8 +1059,18 @@ table tr td,table tr th {
     border-color: #75e0a7;
 }
 
+/* Font size setting (src/utils/fontSize.ts): every text size in the app is in rem, so
+   scaling the root by --font-scale (set on <html>, 1 = normal) scales all text. 100%
+   keeps the browser's own default size as the base. */
+html {
+    font-size: calc(100% * var(--font-scale, 1));
+}
+
+body {
+    font-size: 1rem;
+}
+
 body,html {
-    font-size: 100%;
     height: 100vh;
     overflow: hidden;
     background-color: var(--primary-background)
@@ -1077,7 +1097,7 @@ a {
     color: var(--secondary-border-color);
     outline: none;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 0.875rem;
     display: inline-block
 }
 
@@ -1091,7 +1111,7 @@ svg {
 }
 
 h1 {
-    font-size: 10px;
+    font-size: 0.625rem;
     line-height: 15px
 }
 
@@ -1101,7 +1121,7 @@ h1,h2 {
 }
 
 h2 {
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 24px
 }
 
@@ -1111,7 +1131,7 @@ h2,h3 {
 }
 
 h3 {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 20px;
     color: var(--editor-text-color);
     font-weight: 500
@@ -1230,7 +1250,7 @@ table {
 
     h1 {
         padding-top: 7px;
-        font-size: 14px;
+        font-size: 0.875rem;
         line-height: 20px;
         margin-left: 12px;
         font-family: 'Euclid Circular A';
@@ -1287,14 +1307,14 @@ table {
 
     .table-info {
         display: flex;
-        font-size: 12px;
+        font-size: 0.75rem;
         margin: 26px 0 24px;
         border-bottom: 1px solid var(--primary-border-color)
     }
 
     .last-table-info {
         display: flex;
-        font-size: 12px;
+        font-size: 0.75rem;
         margin: 24px 0
     }
 
@@ -1314,7 +1334,7 @@ table {
     }
 
     h2 {
-        font-size: 16px
+        font-size: 1rem
     }
 
     .input-tab {
@@ -1327,7 +1347,7 @@ table {
     }
 
     .editor-name {
-        font-size: 20px;
+        font-size: 1.25rem;
         line-height: 16px;
         font-family: 'Euclid Circular A';
         font-weight: 400;
@@ -1371,7 +1391,7 @@ table {
     .section-table-title {
         padding: 12px 16px 11px;
         font-style: normal;
-        font-size: 16px;
+        font-size: 1rem;
         line-height: 23x;
         border-bottom: 1px solid var(--primary-border-color);
         margin-left: 0;
@@ -1412,7 +1432,7 @@ table {
     outline: none;
     color: #fff;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 6px 16px;
     line-height: 20px;
     font-weight: 700;

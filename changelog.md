@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.6.0] - 2026-12-16
+
+### Added
+
+- Font size setting in the settings drawer (⚙): Small, Normal, Large or Extra large; it changes all text of
+  the app, including the SQL editor, and is remembered after a reload
+
+### Changed
+
+- The settings drawer is now called "Settings" (it holds the font size and the log levels)
+
 ## [v1.5.0] - 2026-12-16
 
 ### Added

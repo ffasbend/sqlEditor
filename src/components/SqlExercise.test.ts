@@ -295,10 +295,10 @@ describe('SqlExercise page', () => {
 
   it('opens the settings drawer with the ⚙ button', async () => {
     await mountPage()
-    expect(drawerShown('Logger Settings')).toBe(false)
+    expect(drawerShown('Settings')).toBe(false)
     ;([...document.querySelectorAll('button.editor-btn')][1] as HTMLButtonElement).click()
     await flushPromises()
-    expect(drawerShown('Logger Settings')).toBe(true)
+    expect(drawerShown('Settings')).toBe(true)
   })
 
   // Closing, the name and the focus are tested on the own drawers only: test-utils skips
@@ -331,9 +331,9 @@ describe('SqlExercise page', () => {
     await mountPage()
     ;([...document.querySelectorAll('button.editor-btn')][1] as HTMLButtonElement).click()
     await flushPromises()
-    const drawer = drawerOf('Logger Settings') as HTMLDialogElement
+    const drawer = drawerOf('Settings') as HTMLDialogElement
     expect(drawer.open).toBe(true)
-    expect(document.getElementById(drawer.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('Logger Settings')
+    expect(document.getElementById(drawer.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('Settings')
     // a click inside the content does not close it
     ;(drawer.querySelector('.app-drawer__content') as HTMLElement).click()
     await flushPromises()

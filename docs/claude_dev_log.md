@@ -4443,3 +4443,71 @@ ADD: show syntax errors of queries that do not run live (v1.5.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Font size setting for the whole app (v1.6.0)
+
+### Context
+
+The user asked to discuss changing the font size, then chose whole-app scaling with presets in the settings drawer.
+
+### Analysis
+
+- About 45 fixed `font-size: …px` values in `src/style.css`; Monaco had a fixed `fontSize: 14` and ignores CSS.
+- Approach: all text sizes in rem, `html { font-size: calc(100% * var(--font-scale, 1)) }`, four presets
+  (0.875 / 1 / 1.125 / 1.25) stored in `localStorage` (`fontSize`), applied before mounting; Monaco gets
+  `14 × scale` px through a shared `ref` and `updateOptions`.
+- Text fields keep `max(16px, 1rem)` (iOS Safari zooms in on smaller text fields), also the select box's `--vs-font-size`.
+- Headless Chrome check (PC 1366 px, phone 390 px; Small / Normal / Extra large; settings drawer at Extra large)
+  found the PC header breaking at Extra large (fixed 250 px for the title): now 15.625rem. Side drawers 20rem.
+
+### Justification
+
+rem + one root variable scales every text with one value and keeps the browser's own default size as base;
+browser zoom would also scale the layout and is not discoverable for students. Only font sizes were converted,
+not paddings and widths, to keep the layout as it is.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/fontSize.ts` | New: presets, stored value, `applyFontSize`, `setFontSize`, `editorFontSize`, shared `fontSizeId` |
+| `src/utils/fontSize.test.ts` | New: presets, storage (blocked/broken), scale on `<html>`, Monaco size |
+| `src/fontSizeStyles.test.ts` | New: no px font sizes in style.css, root scale, text fields ≥ 16 px |
+| `src/style.css` | px font sizes → rem; root scale; select box font; title space 15.625rem; side drawers 20rem |
+| `src/components/SettingsDrawer.vue` | Title "Settings"; "Font size" radio group (segmented buttons) |
+| `src/components/SettingsDrawer.test.ts` | Font size buttons shown, selected, saved |
+| `src/components/SqlEditor.vue` | Monaco font size from the setting, updated live |
+| `src/main.ts` | Stored font size applied before mounting |
+| `src/components/SqlExercise.test.ts` | Drawer title "Settings" |
+| `src/components/HelpDrawer.vue`, `README.md` | Font size setting explained |
+| `package.json`, `package-lock.json` | Version 1.6.0 |
+| `changelog.md` | v1.6.0 |
+| `docs/app_state.md` | Features, UI, configuration, business rules, tests, known issues |
+
+### Versioning
+
+1.5.0 → 1.6.0
+
+### Content Record
+
+- Settings (⚙) → Font size: Small / Normal / Large / Extra large; the whole app and the SQL editor
+  (12 / 14 / 16 / 18 px) change at once; remembered in `localStorage`.
+- Caveats: fixed px heights and widths do not grow; at Extra large on a phone the toolbar text wraps. The grey band
+  between editor and output on phones exists at Normal too. Not yet checked by the user in a real browser.
+- Lint OK; typecheck OK; 541 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: font size setting for the whole app (v1.6.0)
+
+- settings drawer (now "Settings"): Small / Normal / Large / Extra large,
+  stored in localStorage and applied before the page mounts
+- all text sizes in style.css are rem, scaled by --font-scale on <html>;
+  Monaco gets 14 px x scale; text fields stay >= 16 px for iOS Safari
+- header title space and side drawers grow with the text (checked in
+  headless Chrome on PC and phone)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -13,6 +13,7 @@
 <script setup lang="ts">
 // Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
 // error label passed in the "error" prop (e.g. "Query error") below the editor.
+// Its font size follows the app's font size setting (Monaco ignores CSS, see utils/fontSize.ts).
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 // Only what the app needs (Monaco >= 0.56 entry points): the editor, its features
 // (find, bracket matching, …) and the SQL language. The full 'monaco-editor' entry also
@@ -21,6 +22,7 @@ import * as monaco from 'monaco-editor/editor';
 import 'monaco-editor/features/register.all';
 import 'monaco-editor/languages/definitions/sql/register';
 import '../utils/monacoWorker'; // where Monaco gets its web worker from
+import { editorFontSize, fontSizeId } from '../utils/fontSize';
 
 const props = withDefaults(defineProps<{
   /** The SQL text (v-model). */
@@ -50,7 +52,7 @@ onMounted(() => {
     lineNumbers: 'off',
     roundedSelection: false,
     automaticLayout: true,
-    fontSize: 14,
+    fontSize: editorFontSize(fontSizeId.value),
     tabSize: 2,
     folding: false,
     // Monaco's default; `true` (used before) is not a valid value and fell back to it
@@ -69,6 +71,11 @@ watch(() => props.modelValue, (newValue) => {
   if (editor && editor.getValue() !== newValue) {
     editor.setValue(newValue);
   }
+});
+
+// Font size changed in the settings drawer: resize the editor text right away
+watch(fontSizeId, (id) => {
+  editor?.updateOptions({ fontSize: editorFontSize(id) });
 });
 
 onUnmounted(() => {

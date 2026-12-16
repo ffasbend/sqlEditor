@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // src/components/SettingsDrawer.test.ts
-// Renders the settings drawer (log levels, in an AppDrawer) and uses its switches.
+// Renders the settings drawer (font size and log levels, in an AppDrawer) and uses its
+// font size buttons and log level switches.
 // Written before PrimeVue's ToggleSwitch and Divider were replaced by own markup, so both
 // versions had to pass (except the accessible name, which the PrimeVue switches lacked).
 import { describe, it, expect, afterEach } from 'vitest'
@@ -8,6 +9,7 @@ import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
 import SettingsDrawer from './SettingsDrawer.vue'
 import { logger } from '../utils/logger'
 import { withAppGlobals } from '../test/mountOptions'
+import { fontSizeId, FONT_SIZE_STORAGE_KEY } from '../utils/fontSize'
 
 let wrapper: VueWrapper | undefined
 
@@ -16,6 +18,8 @@ afterEach(() => {
   document.body.innerHTML = ''
   for (const level of ['success', 'error', 'info', 'debug'] as const) logger.setLevel(level, level === 'success')
   localStorage.clear()
+  fontSizeId.value = 'normal'
+  document.documentElement.style.removeProperty('--font-scale')
 })
 
 /** Mounts the drawer, opens it and returns its switches in display order. */
@@ -58,5 +62,24 @@ describe('SettingsDrawer', () => {
     await openDrawer()
     expect(document.querySelector('dialog hr')).not.toBeNull()
     expect(document.body.textContent).toContain('Changes are saved automatically')
+  })
+
+  it('shows the four font sizes, with the current one selected', async () => {
+    fontSizeId.value = 'large'
+    await openDrawer()
+    const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="font-size"]')]
+    expect(radios.map((r) => r.labels?.[0]?.textContent?.trim())).toEqual(['Small', 'Normal', 'Large', 'Extra large'])
+    expect(radios.map((r) => r.checked)).toEqual([false, false, true, false])
+    expect(document.querySelector('legend')?.textContent).toContain('Font size')
+  })
+
+  it('choosing a font size scales the page and saves it', async () => {
+    await openDrawer()
+    const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="font-size"]')]
+    radios[3].click() // Extra large
+    await flushPromises()
+    expect(fontSizeId.value).toBe('xlarge')
+    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.25')
+    expect(localStorage.getItem(FONT_SIZE_STORAGE_KEY)).toBe('xlarge')
   })
 })

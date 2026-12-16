@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.5.0** (source of truth: `package.json`)
+- Version: **1.6.0** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -40,8 +40,9 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   parameter queries (one dialog for all values, each name once; Cancel / Esc stops the query); case-insensitive
   queries. Not yet: IIf, Nz, Left/Mid/Len, UCase/LCase, `&`, DateDiff, DateAdd, DateSerial.
 - **Help**: help drawer with usage notes, link to the GitHub repo and the app version.
-- **Settings and logging**: settings drawer to turn log levels (success, error, info,
-  debug) on or off; logs go to the browser console.
+- **Settings and logging**: settings drawer with the font size of the whole app (Small / Normal / Large /
+  Extra large, also the Monaco editor; [fontSize.ts](../src/utils/fontSize.ts)) and switches to turn log levels
+  (success, error, info, debug) on or off; logs go to the browser console.
 - **Persistence**: the editor content survives page reloads (`localStorage`).
 - **Layouts**: PC (side bars), tablet (menu button + Output / Available Tables tabs),
   mobile (*partial*: works, but limited usability).
@@ -115,13 +116,15 @@ Classes in [src/classes/](../src/classes/):
   there the Monaco editor fills its area (180 px fixed on tablet / mobile).
 - Result and table cells ([DataTable.vue](../src/components/DataTable.vue), one component for both) show NULL as a greyed-out italic *NULL*; an empty text `''` is an empty cell;
   decimal numbers are shown with at most 12 significant digits ([formatCell.ts](../src/utils/formatCell.ts)), values are not rounded.
-- **Settings drawer** ("Logger Settings"): log level toggles.
+- **Settings drawer** ("Settings", ⚙ button): font size (four buttons in a row, native radios) and log level toggles.
+  Side drawers are 20rem wide (320 px at Normal), so they grow with the font size.
 
 ## Configuration
 
 - No environment variables.
 - `localStorage` keys: `sqlQuery` (editor content), `loggerLevels` (log levels, default: only
-  successful queries), `layoutSizes` (dragged PC sizes). All access goes through
+  successful queries), `layoutSizes` (dragged PC sizes), `fontSize` (`small` / `normal` / `large` / `xlarge`,
+  default `normal`). All access goes through
   [storage.ts](../src/utils/storage.ts): blocked storage or broken values are ignored, the app still starts.
 - The `sql.js` WebAssembly file (`dist/sql-wasm-browser.wasm`) is bundled by Vite from
   `node_modules/sql.js` (no CDN).
@@ -193,15 +196,23 @@ Classes in [src/classes/](../src/classes/):
 - Parameter values: number (decimal comma allowed) → number, date (with or without #)
   → 'YYYY-MM-DD', empty → NULL, other → text with escaped apostrophes.
 - Decimal commas inside queries are not converted (would break `VALUES (1,5)`).
+- Font size: all text sizes in [style.css](../src/style.css) are in rem; `html` is `100% × --font-scale`
+  (0.875 / 1 / 1.125 / 1.25, set on `<html>` before mounting). Monaco ignores CSS and gets 14 px × scale
+  (12 / 14 / 16 / 18 px). Text fields (dialog inputs, select box) stay ≥ 16 px (`max(16px, 1rem)`), else iOS Safari zooms in.
+  The PC title gets 15.625rem next to the select box.
 - The version is set only in `package.json`; it is injected as `__APP_VERSION__`
   at build time and must match the top entry of `changelog.md` (checked by a test).
 
 ## Tests
 
-- Last run 2026-12-16 (v1.5.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 528 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.6.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 541 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
+- Covered: [fontSize.ts](../src/utils/fontSize.ts) (presets, stored value incl. blocked/broken storage, scale on `<html>`,
+  Monaco size) and [fontSizeStyles.test.ts](../src/fontSizeStyles.test.ts) (no px font sizes in style.css, text fields ≥ 16 px).
+  The font sizes were checked once in headless Chrome (PC 1366 px and phone 390 px at Small / Normal / Extra large,
+  settings drawer at Extra large): no horizontal overflow, header fits.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
@@ -222,7 +233,7 @@ Classes in [src/classes/](../src/classes/):
   ParameterDialog (modal, named by its title, fields, remembered values, invalid date under the field, Run query,
   Cancel, ×, Esc, Enter), ExamDialog (modal, list order, search, click, Enter, arrow keys, failed download,
   Cancel, ×, Esc, empty search on reopening),
-  SettingsDrawer (switches reflect and save the log levels, label as accessible name, line), v-tooltip
+  SettingsDrawer (font size buttons show and save the preset, switches reflect and save the log levels, label as accessible name, line), v-tooltip
   (foreign key and live indicator hints on hover, empty value, Esc, `aria-describedby`, removal),
   SqlExercise page with a textarea instead of Monaco and real sql.js (collapse buttons, Run SQL enabled state,
   affected rows, explained errors, choosing a database in the select box, "Exams…" (last entry, loads a real exam
@@ -247,6 +258,10 @@ Classes in [src/classes/](../src/classes/):
   drawer) were pixel-identical before and after the final removal; checked by the user in the browser. [licenses.test.ts](../src/licenses.test.ts) keeps
   failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
+- Font size (v1.6.0): not yet checked by the user in a real browser. At Extra large on a phone the editor
+  toolbar wraps ("Auto-enabled live updates" on 3 lines, "Run SQL" on 2); fixed px heights and widths (buttons,
+  side columns, editor 180 px on tablet / mobile) do not grow with the text. The phone layout shows an empty grey
+  band between editor and output (also at Normal, not caused by the font size).
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
   then `DateDiff`, `DateAdd`, `DateSerial`); mobile layout improvements (needs the user's input).

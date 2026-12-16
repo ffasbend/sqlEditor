@@ -27,6 +27,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 - Foreign keys are enforced as in MS Access (referential integrity): an INSERT or UPDATE that refers to a
   missing record, or a DELETE of a record that is still referred to, is refused with an explanation.
   After an error the button stays active, so a query (e.g. a parameter query) can be run again.
+- Font size: open the settings (⚙) and choose **Small**, **Normal**, **Large** or **Extra large**; all text
+  of the app, including the SQL editor, changes at once and the choice is remembered after a reload.
 - Parameter queries (`[Born before]`) ask for all values in one dialog when you click **RUN SQL**;
   running the same query again fills in the last values (until the page is reloaded).
   A parameter name must not be a table or column name: `[Prix]` is the column, `[Prix minimum]` asks for a value
