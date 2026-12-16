@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.4.1** (source of truth: `package.json`)
+- Version: **1.5.0** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -19,7 +19,8 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
   newest first; the chosen exam is downloaded, loaded and shown as "Exam: <name>" in the select box (and stays
   there as an entry until reload); Cancel / × / Esc keeps the current database.
 - **SQL editor and live queries**: Monaco editor with SQL highlighting; SELECT queries
-  run live (debounced) with error messages; live updates can be switched off manually;
+  run live (debounced) with error messages; other queries show their syntax errors while
+  typing without running; live updates can be switched off manually;
   a status indicator and message show the live state.
 - **Query execution and results**: INSERT / UPDATE / DELETE and parameter queries run
   with **Run SQL**; the number of affected rows is shown for INSERT / UPDATE / DELETE;
@@ -158,7 +159,11 @@ Classes in [src/classes/](../src/classes/):
   generator comments and `PRAGMA` lines in them are harmless and stay, but a file that turns foreign keys off
   fails the tests.
 - Only a single SELECT (or WITH … SELECT) without parameters runs live; everything
-  else, including several statements, needs **Run SQL**.
+  else, including several statements, needs **Run SQL**. While typing, such a query is only compiled
+  (never run) and only real syntax errors are shown ("syntax error", "incomplete input", "unrecognized token",
+  MS Access conversion errors; "Statement n:" with several statements), not "no such table/column",
+  which may come from an earlier statement or a parameter ([syntaxCheck.ts](../src/utils/syntaxCheck.ts));
+  not done when live updates are switched off.
 - **Run SQL** is enabled when the query cannot run live or live updates are off; the result of
   the last run (error or not) never disables it ([runButton.ts](../src/utils/runButton.ts)).
 - All Access conversions only touch plain code: never text, [names] or comments.
@@ -193,9 +198,10 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-16 (v1.4.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 511 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.5.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 528 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
+- Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
@@ -208,7 +214,7 @@ Classes in [src/classes/](../src/classes/):
   scratchpad, not part of the project): dragging, limits, reload, collapse/reopen, double-click reset,
   no overlap, tablet/mobile unchanged, no console errors.
 - Covered: [useQueryRunner](../src/composables/useQueryRunner.ts) on a real sql.js database (live vs Run SQL,
-  blocked live queries, affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
+  blocked live queries and their immediate syntax errors (nothing run), affected rows + table reload, empty query, parameters asked once, cancel, error and rerun,
   last answers offered for the same query only, name note,
   live updates switched off/on).
 - Component tests (`@vue/test-utils` in `happy-dom`, file header `// @vitest-environment happy-dom`, the app's

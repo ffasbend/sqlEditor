@@ -22,7 +22,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
   (or press Enter for the first one listed); the select box then shows `Exam: <name>`. Cancel or Esc keeps
   the current database.
 - SELECT queries have live updates (with error messages).
-- INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**.
+- INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**. Their syntax errors (and those of
+  parameter queries and several queries separated by `;`) are shown at once while typing, without running them.
 - Foreign keys are enforced as in MS Access (referential integrity): an INSERT or UPDATE that refers to a
   missing record, or a DELETE of a record that is still referred to, is refused with an explanation.
   After an error the button stays active, so a query (e.g. a parameter query) can be run again.

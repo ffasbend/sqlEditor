@@ -23,7 +23,9 @@
       <li>
         All other queries (e.g. <strong>INSERT</strong>, <strong>UPDATE</strong>, <strong>DELETE</strong>, ...)
         parameterized queries and several queries separated by <code>;</code> must be
-        executed using the <strong>RUN SQL</strong> button.
+        executed using the <strong>RUN SQL</strong> button. Their syntax errors (e.g. a typo
+        such as <code>DELET</code> or a misplaced <code>;</code>) are still shown at once,
+        without running the query.
         After an error, <strong>RUN SQL</strong> stays active, so e.g. a parameter query
         can be run again with other values.
       </li>

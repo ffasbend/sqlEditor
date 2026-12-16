@@ -1,7 +1,8 @@
 // src/composables/useQueryRunner.ts
 // State and logic of running the user's SQL (used by SqlExercise.vue):
 // - live updates: a single SELECT without parameters runs while the user types
-//   (debounced); anything else waits for "Run SQL"
+//   (debounced); anything else waits for "Run SQL", but its syntax errors are shown
+//   at once (compiled, never run, see utils/syntaxCheck.ts)
 // - MS Access → SQLite translation, parameter dialog (the last answers are offered
 //   again for the same query, in memory only), affected rows
 // - the status message above the editor and the coloured feedback below it
@@ -23,6 +24,7 @@ import {
 } from '../utils/accessSql';
 import { CurrentDB } from '../classes/CurrentDB';
 import { explainSqlError } from '../utils/sqlErrors';
+import { findSyntaxError } from '../utils/syntaxCheck';
 import debounce from '../utils/debounce';
 import { logger } from '../utils/logger';
 
@@ -160,6 +162,12 @@ export function useQueryRunner(options: QueryRunnerOptions) {
         else if (blockReason === 'parameters') message.value = MESSAGES.parameters;
         else if (blockReason === 'multiple-statements') message.value = MESSAGES.multipleStatements;
         else message.value = MESSAGES.notSelect;
+        // It does not run, but a syntax error is shown at once (compiled, never run)
+        const syntaxError = liveDisabledByUser.value ? null : findSyntaxError(db, query);
+        if (syntaxError) {
+          queryError.value = true;
+          showFeedback(syntaxError, 'error');
+        }
         return;
       }
 

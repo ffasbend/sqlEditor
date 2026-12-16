@@ -92,6 +92,37 @@ describe('useQueryRunner', () => {
     expect(runner.liveAutoDisabled.value).toBe(true)
     expect(runner.message.value).toBe(expected)
     expect(getDb()?.exec('SELECT count(*) FROM Client')[0].values[0][0]).toBe(3) // nothing deleted
+    expect(runner.feedback.value).toBe('') // no syntax error
+    expect(runner.queryError.value).toBe(false)
+  })
+
+  it.each([
+    ['SELECT ; * FROM Client', MESSAGES.multipleStatements, 'Statement 1: near ";": syntax error'],
+    ['DELET FROM Client', MESSAGES.notSelect, 'near "DELET": syntax error'],
+    ['SELECT Nom FORM Client WHERE Num = [Which number]', MESSAGES.parameters, 'near "Client": syntax error'], // FORM is read as an alias of Nom
+  ])('shows the syntax error of %s at once, without running it', async (sql, status, error) => {
+    const { runner, type, getDb } = setup()
+    await runner.selectDatabase(SCRIPT)
+    type(sql)
+    expect(runner.message.value).toBe(status)
+    expect(runner.feedback.value).toBe(error)
+    expect(runner.feedbackKind.value).toBe('error')
+    expect(runner.queryError.value).toBe(true)
+    expect(runner.userResult.value).toBeNull()
+    expect(getDb()?.exec('SELECT count(*) FROM Client')[0].values[0][0]).toBe(3)
+
+    type('DELETE FROM Client') // fixed: the error goes away
+    expect(runner.feedback.value).toBe('')
+    expect(runner.queryError.value).toBe(false)
+  })
+
+  it('does not check the syntax when the user switched live updates off', async () => {
+    const { runner, type } = setup()
+    await runner.selectDatabase(SCRIPT)
+    runner.toggleLiveUpdates()
+    type('DELET FROM Client')
+    expect(runner.message.value).toBe(MESSAGES.userDisabled)
+    expect(runner.feedback.value).toBe('')
   })
 
   it('runs a non-SELECT with Run SQL, shows the affected rows and reloads the tables', async () => {

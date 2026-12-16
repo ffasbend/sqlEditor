@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.5.0] - 2026-12-16
+
+### Added
+
+- Syntax errors are shown at once while typing, also for queries that do not run live (INSERT, UPDATE,
+  DELETE, parameter queries, several queries separated by `;`), e.g. `SELECT ; * FROM Employé`;
+  the query itself still runs only with **RUN SQL**
+
 ## [v1.4.1] - 2026-12-16
 
 ### Fixed

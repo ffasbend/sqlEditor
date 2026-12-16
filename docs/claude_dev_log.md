@@ -4379,3 +4379,67 @@ FIX: add primary key to the Employé table (v1.4.1)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Immediate syntax errors for queries that do not run live (v1.5.0)
+
+### Context
+
+The user noted that `SELECT ; * from Employé` only disables live updates ("Live updates only run a single
+query. Click "Run SQL".") and asked whether an error should be shown at once. After a discussion, the user
+asked to implement it.
+
+### Analysis
+
+- `liveBlockReason` splits at `;` and blocks the query before SQLite sees it, so the typo is shown only after
+  **Run SQL**.
+- sql.js `db.iterateStatements()` compiles one statement at a time and throws at the first one that fails;
+  freeing the statements without stepping them runs nothing (checked on a scratch DB: a DELETE was not run).
+- Compile errors other than syntax are unreliable here: `CREATE TABLE X …; INSERT INTO X …` gives "no such table: X",
+  and a `[parameter]` gives "no such column".
+
+### Justification
+
+Compile-only checking gives the real SQLite message with no risk to the data and no SQL parser of our own.
+Filtering to syntax errors avoids false errors; anything else keeps the old "Click Run SQL" message. The check
+is skipped when the user switched live updates off.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/utils/syntaxCheck.ts` | New: `findSyntaxError(db, sql)`: toSqlite, compile each statement, report syntax errors ("Statement n:" with several) |
+| `src/utils/syntaxCheck.test.ts` | New: errors per statement, ignored compile errors, MS Access error, nothing run |
+| `src/composables/useQueryRunner.ts` | Blocked live query: show the syntax error in red (`queryError`), status message unchanged |
+| `src/composables/useQueryRunner.test.ts` | Immediate syntax errors for the three block reasons, cleared after a fix, not when live is off |
+| `src/components/HelpDrawer.vue`, `README.md` | Syntax errors shown at once for Run SQL queries |
+| `package.json`, `package-lock.json` | Version 1.5.0 |
+| `changelog.md` | v1.5.0: immediate syntax errors |
+| `docs/app_state.md` | Feature, business rule, tests |
+
+### Versioning
+
+1.4.1 → 1.5.0
+
+### Content Record
+
+- Blocked queries are compiled (never run) after the live delay; the first syntax error is shown below the
+  editor, e.g. `Statement 1: near ";": syntax error`. The status message above still says why it does not run live.
+- Only "syntax error", "incomplete input", "unrecognized token" and MS Access conversion errors are shown.
+- Caveat: SQLite reads `SELECT Nom FORM Client` as an alias, so the error points at `Client`, not `FORM`.
+- Lint OK; typecheck OK; 528 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: show syntax errors of queries that do not run live (v1.5.0)
+
+- a query blocked from live updates (several statements, not a SELECT,
+  parameters) is compiled without running while typing; a syntax error
+  (e.g. "SELECT ; * FROM Employé", "DELET FROM t") is shown at once
+- only real syntax errors and MS Access conversion errors are shown;
+  "no such table/column" may come from an earlier statement or a parameter
+- help drawer and README updated
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
