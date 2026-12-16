@@ -2,8 +2,8 @@
 
 ## Version and date
 
-- Version: **1.4.0** (source of truth: `package.json`)
-- Last update: 2026-12-01
+- Version: **1.4.1** (source of truth: `package.json`)
+- Last update: 2026-12-16
 
 ## What the app does
 
@@ -59,7 +59,7 @@ an in-memory SQLite DB on selection; no migrations:
 - Exercice 4 - Assurance bagages: Agent, Client, Contrat
 - Exercice 5 - Commandes: Article, Client, Commande, Concerner
 - Exercice 6 - Bibliothèque: Auteur, Livre, Exemplaire, AuteurLivre, Membre, Prêt
-- Cours p. 80 ... 95 - Employé: Employé
+- Cours p. 80 ... 95 - Employé: Employé (primary key Numéro)
 - Cours p. 96 ... 109 - Livre: Livre
 - Cours p. 131 ... 135 - Compte Banque: Client, Compte
 - Cours p. 136 ... 149 - Agence: Agence, Client, Compte
@@ -193,13 +193,13 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-01 (v1.4.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 500 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.4.1): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 511 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
-  sample database (with foreign keys enforced, no violations), tables with quotes in their names, empty tables, a database without tables and
+  sample database (with foreign keys enforced, no violations; every table has a primary key), tables with quotes in their names, empty tables, a database without tables and
   foreign keys without a target column, `describeName`.
 - Covered: exam files ([examFiles.ts](../src/utils/examFiles.ts): name, naming rule, order, search;
   [exams.ts](../src/utils/exams.ts): every file in `src/databases/exams/` listed with its first-line name, following

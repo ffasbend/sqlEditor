@@ -4328,3 +4328,54 @@ DOCS: record the browser check of the exam dialog (v1.4.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Primary key for the Employé table (v1.4.1)
+
+### Context
+
+The user reported that the database "Cours p. 80 ... 95 - Employé" has no primary key.
+
+### Analysis
+
+- `src/databases/cours-p-80-95-employe.sql` declared `Numéro float` without a key (the comment said
+  "clé primaire"). The other sample databases use `Numéro int NOT NULL` + `PRIMARY KEY (Numéro)`.
+- The 19 `Numéro` values (1–19) are unique, so the key holds.
+- Added a test in `CurrentDB.test.ts`: every table of every sample database has a primary key. It failed
+  for `Employé` only before the fix.
+
+### Justification
+
+Same style as the other sample databases, so the table panel shows the key in bold. The test catches a missing
+key in any future sample database. `docs/dbs/Cours p80-95 - Employes.sql` (outside the app) was not changed.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/databases/cours-p-80-95-employe.sql` | `Numéro int NOT NULL`, `PRIMARY KEY (Numéro)` |
+| `src/classes/CurrentDB.test.ts` | New test per sample database: every table has a primary key |
+| `package.json`, `package-lock.json` | Version 1.4.1 |
+| `changelog.md` | v1.4.1: Employé primary key |
+| `docs/app_state.md` | Version, Employé key, test result |
+
+### Versioning
+
+1.4.0 → 1.4.1
+
+### Content Record
+
+- The Employé table now has the primary key `Numéro` (int, NOT NULL).
+- Lint OK; typecheck OK; 511 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: add primary key to the Employé table (v1.4.1)
+
+- Numéro becomes int NOT NULL with PRIMARY KEY (Numéro), like the
+  other sample databases
+- new test: every table of every sample database has a primary key
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

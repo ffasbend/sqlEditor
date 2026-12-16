@@ -1,14 +1,15 @@
 
 DROP TABLE IF EXISTS Employé ;
 CREATE TABLE Employé (
-	Numéro float,				                -- Numéro de l'employé (clé primaire)
+	Numéro int NOT NULL,		                -- Numéro de l'employé (clé primaire)
 	Nom varchar(255) COLLATE NOCASE,			-- Nom de l'employé'
 	Prénom varchar(255) COLLATE NOCASE,	        -- Prénom de l'employé
 	Nationalité varchar(255) COLLATE NOCASE, 	-- Nationalité de l'employé
 	Age float,					                -- Age de l'employé
 	Sexe varchar(255) COLLATE NOCASE,			-- Sexe de l'employé (M/F)
 	Service varchar(255) COLLATE NOCASE,		-- Service auquel l'employé est affecté
-	EntréeService datetime		                -- Date d'entrée en service
+	EntréeService datetime,		                -- Date d'entrée en service
+	PRIMARY KEY (Numéro)
 );
 
 INSERT INTO Employé (Numéro, Nom, Prénom, Nationalité, Age, Sexe, Service, EntréeService) VALUES (1, 'Wengler', 'Guy', 'LUX', 24, 'M', 'Comptabiltité', '2020-09-21');

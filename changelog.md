@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.1] - 2026-12-16
+
+### Fixed
+
+- The table Employé (database "Cours p. 80 ... 95 - Employé") now has a primary key (Numéro)
+
 ## [v1.4.0] - 2026-12-01
 
 ### Added

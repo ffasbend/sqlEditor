@@ -23,6 +23,16 @@ describe('CurrentDB with sample databases', async () => {
       expect(current.tables.length).toBe(tableCount)
       expect(current.tables.length).toBeGreaterThan(0)
     })
+
+    it(`gives every table of "${label}" a primary key`, () => {
+      const db = new SQL.Database()
+      db.run(value)
+      const tables = db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0].values.map(([name]) => String(name))
+      // PRAGMA table_info: column 5 ("pk") is > 0 for the columns of the primary key.
+      const withoutKey = tables.filter((name) =>
+        !(db.exec(`PRAGMA table_info(${quoteIdentifier(name)})`)[0]?.values ?? []).some((col) => Number(col[5]) > 0))
+      expect(withoutKey).toEqual([])
+    })
   }
 })
 
