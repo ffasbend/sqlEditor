@@ -4683,3 +4683,65 @@ FIX: page fits the screen exactly on phone and tablet (v1.7.2)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Phone editor toolbar on one line (v1.7.3)
+
+### Context
+
+The user asked for an explanation of fixing the toolbar wrapping at Extra large on phones, then chose short "Live" labels
+and a non-breaking "Run SQL".
+
+### Analysis
+
+- At 390 px the toolbar needed ~390 px at Normal and ~470 px at Extra large; the indicator text was ~45% of it.
+- LiveIndicator.vue renders the full state and a short one ("Live" / "Live off", `aria-hidden`); below 760 px the
+  short one is shown and the full one visually hidden (clip-path), so screen readers still read the full state.
+- `.cta-btn { white-space: nowrap }`.
+- Measuring "Live off" showed 9 px overflow at 360 px + Extra large and 49 px at 320 px + Extra large. Phone spacing
+  tightened (Input tab, indicator, Run SQL padding: about 40 px) and `.editor-btn__wrapper { flex-wrap: wrap }` as fallback.
+- Result (headless Chrome, 320 / 360 / 390 px × 4 font sizes × live on / off): one 48 px line everywhere except
+  320 px + Extra large + "Live off" (2 rows, 69 px), never wider than the screen; tablet 820 px still shows the full text.
+
+### Justification
+
+The dot's colour already carries the state, so the short label loses no information on screen; hiding the "Input" tab
+or two toolbar rows were the alternatives, which change the look more or cost height.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/LiveIndicator.vue` | Full + short label (computed), phone media query, nowrap |
+| `src/components/LiveIndicator.test.ts` | New: labels per state, aria-hidden, phone-only style |
+| `src/style.css` | `.cta-btn` nowrap; phone toolbar spacing and wrap fallback |
+| `src/components/mobileLayout.test.ts` | Checks for these rules |
+| `src/components/HelpDrawer.vue`, `README.md` | Short labels and colours explained |
+| `package.json`, `package-lock.json` | Version 1.7.3 |
+| `changelog.md` | v1.7.3 |
+| `docs/app_state.md` | UI, tests, known issue removed |
+
+### Versioning
+
+1.7.2 → 1.7.3
+
+### Content Record
+
+- Phones show 🟢 Live / 🔴 Live off / ⚪ Live off; Run SQL stays on one line; the toolbar fits from 360 px at every font size.
+- Caveat: at 320 px + Extra large with live updates off, the buttons move to a second row (by design, no overflow).
+- Lint OK; typecheck OK; 557 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+FIX: phone editor toolbar stays on one line (v1.7.3)
+
+- the live indicator shows "Live" / "Live off" on phones instead of the
+  full sentence, which stays for screen readers (visually hidden)
+- "Run SQL" never breaks over two lines (white-space: nowrap)
+- less spacing in the phone toolbar; if it still does not fit (320 px at
+  Extra large), the buttons wrap to a second row instead of overflowing
+- checked in headless Chrome at 320/360/390 px, all font sizes, live on/off
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

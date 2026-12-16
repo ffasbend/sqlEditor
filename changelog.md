@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.3] - 2026-12-16
+
+### Fixed
+
+- Phone: the editor toolbar stays on one line, also at Extra large: the live indicator shows "Live" / "Live off"
+  instead of the full sentence (screen readers still read it), and "Run SQL" no longer breaks over two lines
+
 ## [v1.7.2] - 2026-12-16
 
 ### Fixed

@@ -21,7 +21,8 @@ Test live version on: https://ffasbend.github.io/sqlEditor/
 - Old exams: choose **Exams…** (last entry of the select box), search by year or topic and click an exam
   (or press Enter for the first one listed); the select box then shows `Exam: <name>`. Cancel or Esc keeps
   the current database.
-- SELECT queries have live updates (with error messages).
+- SELECT queries have live updates (with error messages). Click the status indicator (🟢) to switch them off or on;
+  on a phone it shows just **Live** / **Live off** (🔴 off for this query, ⚪ switched off by you).
 - INSERT, UPDATE and DELETE queries must be executed with the button **RUN SQL**. Their syntax errors (and those of
   parameter queries and several queries separated by `;`) are shown at once while typing, without running them.
 - Foreign keys are enforced as in MS Access (referential integrity): an INSERT or UPDATE that refers to a

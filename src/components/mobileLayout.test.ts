@@ -44,6 +44,20 @@ describe('phone and tablet layout', () => {
     expect(phoneTablet).toContain('.sql-editor__area { flex: none; }')
   })
 
+  // v1.7.3: the toolbar wrapped to 2-3 lines on phones (measured in headless Chrome at 320,
+  // 360 and 390 px, every font size, live updates on and off)
+  it('keeps "Run SQL" on one line', () => {
+    expect(styles).toMatch(/\.cta-btn \{ white-space: nowrap;/)
+  })
+
+  it('tightens the phone toolbar and lets its buttons wrap instead of leaving the screen', () => {
+    const phone = styles.match(/@media screen and \(max-width: 759px\) \{(.*?\}) \}/)?.[1] ?? ''
+    expect(phone).toContain('.input-tab { padding-left: 8px; padding-right: 8px; }')
+    expect(phone).toContain('.live-indicator-content { padding: 1px 0; margin-left: 0; }')
+    expect(phone).toContain('.cta-btn { padding-left: 8px; padding-right: 8px; }')
+    expect(phone).toContain('.editor-btn__wrapper { flex-wrap: wrap; row-gap: 4px; }')
+  })
+
   it('lets the output fill the rest of the page, the tab panel below the tabs', () => {
     expect(phoneTablet).toContain('.output__wrapper { flex: 1 1 0; height: auto; min-height: 200px; display: flex; flex-direction: column; }')
     expect(phoneTablet).toContain('.output-header__container { flex: none; }')

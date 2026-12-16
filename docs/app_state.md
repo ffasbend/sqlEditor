@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.7.2** (source of truth: `package.json`)
+- Version: **1.7.3** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -88,7 +88,8 @@ Classes in [src/classes/](../src/classes/):
 
 - **Top bar**: app title, database select box, help button, settings button.
 - **Left side bar (PC) / menu drawer (tablet, mobile)**: table structures.
-- **Centre**: SQL editor, **Run SQL** button, live indicator and status message, query output
+- **Centre**: SQL editor, **Run SQL** button, live indicator (on phones only "Live" / "Live off", the full text
+  stays for screen readers) and status message, query output
   ([SqlExercise.vue](../src/components/SqlExercise.vue); logic in [useQueryRunner](../src/composables/useQueryRunner.ts),
   dividers in [useResizableLayout](../src/composables/useResizableLayout.ts)).
 - **Right side bar (PC) / Available Tables tab (tablet, mobile)**: all tables with records.
@@ -209,8 +210,8 @@ Classes in [src/classes/](../src/classes/):
 
 ## Tests
 
-- Last run 2026-12-16 (v1.7.2): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 550 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.7.3): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 557 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
 - Covered: [fontSize.ts](../src/utils/fontSize.ts) (presets, stored value incl. blocked/broken storage, scale on `<html>`,
@@ -221,7 +222,9 @@ Classes in [src/classes/](../src/classes/):
 - Covered: phone / tablet layout block in style.css ([mobileLayout.test.ts](../src/components/mobileLayout.test.ts));
   checked in headless Chrome (v1.7.2) with a loaded database and 73 result rows: 390 × 844 and 820 × 1180 page exactly
   the screen height, output from the editor's bottom edge to the screen's, rows scroll inside it; 844 × 390 output
-  200 px and the page scrolls; PC (1366 px) unchanged.
+  200 px and the page scrolls; PC (1366 px) unchanged. Phone toolbar (v1.7.3) at 320 / 360 / 390 px, all four font
+  sizes, live on and off: one line (48 px) everywhere except 320 px + Extra large + "Live off" (wraps to 2 rows, no
+  overflow); [LiveIndicator.test.ts](../src/components/LiveIndicator.test.ts) checks the labels.
 - Covered: [SqlEditor.test.ts](../src/components/SqlEditor.test.ts) with a fake Monaco (start size from the setting,
   `mouseWheelZoom` on, a new preset resizes and resets the zoom).
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
@@ -269,8 +272,7 @@ Classes in [src/classes/](../src/classes/):
   drawer) were pixel-identical before and after the final removal; checked by the user in the browser. [licenses.test.ts](../src/licenses.test.ts) keeps
   failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
-- Font size (v1.6.0) and editor zoom (v1.7.0): not yet checked by the user in a real browser. At Extra large on a phone the editor
-  toolbar wraps ("Auto-enabled live updates" on 3 lines, "Run SQL" on 2); fixed px heights and widths (buttons,
+- Font size (v1.6.0) and editor zoom (v1.7.0): not yet checked by the user in a real browser. Fixed px heights and widths (buttons,
   side columns, editor 180 px on tablet / mobile) do not grow with the text.
 - Postponed by the user on 2026-12-01 (to do later, in this order of preference): missing MS Access functions
   (`&` — today silently a bit operation giving 0 —, `Nz`, `Len`, `UCase`/`LCase`, `Mid`, `Left`/`Right`, `Int`;
