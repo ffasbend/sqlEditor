@@ -39,7 +39,8 @@
       <li>
         To make all text larger or smaller (also in the SQL editor), open the settings (⚙) and
         choose a <strong>Font size</strong>: Small, Normal, Large or Extra large. It is remembered
-        after a reload.
+        after a reload. To zoom only the SQL editor, hold <kbd>Ctrl</kbd> (Mac: <kbd>Cmd</kbd>) and turn
+        the mouse wheel over it (or pinch on a trackpad); a reload or a new font size undoes it.
       </li>
       <li>
         The latest query is automatically saved and restored across page reloads using localStorage.

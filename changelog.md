@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.0] - 2026-12-16
+
+### Added
+
+- Ctrl + mouse wheel (Mac: Cmd + mouse wheel or a trackpad pinch) over the SQL editor zooms its text; the zoom is
+  undone by a reload or by choosing a font size in the settings
+
 ## [v1.6.0] - 2026-12-16
 
 ### Added

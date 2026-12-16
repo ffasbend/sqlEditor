@@ -13,7 +13,9 @@
 <script setup lang="ts">
 // Monaco SQL editor bound with v-model; emits "change" on every edit and shows the
 // error label passed in the "error" prop (e.g. "Query error") below the editor.
-// Its font size follows the app's font size setting (Monaco ignores CSS, see utils/fontSize.ts).
+// Its font size follows the app's font size setting (Monaco ignores CSS, see utils/fontSize.ts);
+// Ctrl + mouse wheel (Mac: Cmd + wheel or a trackpad pinch) zooms the editor text on top of it,
+// until the page is reloaded or another font size is chosen in the settings.
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 // Only what the app needs (Monaco >= 0.56 entry points): the editor, its features
 // (find, bracket matching, …) and the SQL language. The full 'monaco-editor' entry also
@@ -38,6 +40,9 @@ const emit = defineEmits<{
   change: [value: string];
 }>();
 
+/** Monaco's action that undoes the mouse wheel zoom (loaded with its features). */
+const FONT_ZOOM_RESET = 'editor.action.fontZoomReset';
+
 const editorContainer = ref<HTMLElement | null>(null);
 let editor: monaco.editor.IStandaloneCodeEditor | null = null;
 
@@ -53,6 +58,8 @@ onMounted(() => {
     roundedSelection: false,
     automaticLayout: true,
     fontSize: editorFontSize(fontSizeId.value),
+    // Ctrl / Cmd + mouse wheel zooms the editor text (Monaco's zoom, kept in memory only)
+    mouseWheelZoom: true,
     tabSize: 2,
     folding: false,
     // Monaco's default; `true` (used before) is not a valid value and fell back to it
@@ -73,9 +80,11 @@ watch(() => props.modelValue, (newValue) => {
   }
 });
 
-// Font size changed in the settings drawer: resize the editor text right away
+// Font size changed in the settings drawer: resize the editor text right away and drop a
+// mouse wheel zoom, so the editor shows exactly the chosen size
 watch(fontSizeId, (id) => {
   editor?.updateOptions({ fontSize: editorFontSize(id) });
+  void editor?.getAction(FONT_ZOOM_RESET)?.run();
 });
 
 onUnmounted(() => {

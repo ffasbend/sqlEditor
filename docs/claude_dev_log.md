@@ -4511,3 +4511,57 @@ ADD: font size setting for the whole app (v1.6.0)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Ctrl + mouse wheel zoom in the SQL editor (v1.7.0)
+
+### Context
+
+After the font size setting (v1.6.0) the user asked to add Ctrl + mouse wheel zoom in the editor.
+
+### Analysis
+
+- Monaco has it built in: option `mouseWheelZoom` (Ctrl + wheel; on macOS Cmd + wheel or Ctrl, i.e. a trackpad pinch).
+  It changes Monaco's global `EditorZoom` level (-5 … 20, about 10 % per step), kept in memory only.
+- Choosing a font size preset runs `editor.action.fontZoomReset` (from `register.all`), so the preset size is exact.
+- Headless Chrome (CDP mouse wheel events): 2 × Ctrl + wheel 14 → 16.8 px; plain wheel scrolls; Large → 16 px, Normal → 14 px.
+
+### Justification
+
+Monaco's own option needs no own wheel handling and matches VS Code behaviour; the zoom is not stored because
+the stored font size preset is the lasting setting and a reload should give the known size.
+
+### Delta
+
+| File | Change |
+|---|---|
+| `src/components/SqlEditor.vue` | `mouseWheelZoom: true`; preset change resets the zoom |
+| `src/components/SqlEditor.test.ts` | New: fake Monaco; start size, wheel zoom on, resize + reset on preset change |
+| `src/components/HelpDrawer.vue`, `README.md` | Editor zoom explained |
+| `package.json`, `package-lock.json` | Version 1.7.0 |
+| `changelog.md` | v1.7.0 |
+| `docs/app_state.md` | Features, business rules, tests, known issues |
+
+### Versioning
+
+1.6.0 → 1.7.0
+
+### Content Record
+
+- Ctrl + mouse wheel over the editor (Mac: Cmd + wheel or pinch) zooms only the editor text; a reload or a new
+  font size in the settings undoes it.
+- Lint OK; typecheck OK; 544 tests, OK; build OK (Node 26.13.1). Nothing skipped.
+  `changelog.md` and `docs/app_state.md` updated.
+
+### VCS
+
+```
+ADD: Ctrl + mouse wheel zoom in the SQL editor (v1.7.0)
+
+- Ctrl + wheel (Mac: Cmd + wheel or trackpad pinch) zooms the editor
+  text with Monaco's mouseWheelZoom; in memory only, a reload undoes it
+- choosing a font size preset resets the zoom, so the editor shows
+  exactly the chosen size
+- checked in headless Chrome; help drawer and README updated
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

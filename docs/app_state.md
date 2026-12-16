@@ -2,7 +2,7 @@
 
 ## Version and date
 
-- Version: **1.6.0** (source of truth: `package.json`)
+- Version: **1.7.0** (source of truth: `package.json`)
 - Last update: 2026-12-16
 
 ## What the app does
@@ -18,7 +18,7 @@ GitHub Pages: https://ffasbend.github.io/sqlEditor/
 - **Old exams**: "Exams…" (last entry of the select box) opens a searchable list of old exam databases,
   newest first; the chosen exam is downloaded, loaded and shown as "Exam: <name>" in the select box (and stays
   there as an entry until reload); Cancel / × / Esc keeps the current database.
-- **SQL editor and live queries**: Monaco editor with SQL highlighting; SELECT queries
+- **SQL editor and live queries**: Monaco editor with SQL highlighting (Ctrl / Cmd + wheel zooms its text); SELECT queries
   run live (debounced) with error messages; other queries show their syntax errors while
   typing without running; live updates can be switched off manually;
   a status indicator and message show the live state.
@@ -198,21 +198,25 @@ Classes in [src/classes/](../src/classes/):
 - Decimal commas inside queries are not converted (would break `VALUES (1,5)`).
 - Font size: all text sizes in [style.css](../src/style.css) are in rem; `html` is `100% × --font-scale`
   (0.875 / 1 / 1.125 / 1.25, set on `<html>` before mounting). Monaco ignores CSS and gets 14 px × scale
-  (12 / 14 / 16 / 18 px). Text fields (dialog inputs, select box) stay ≥ 16 px (`max(16px, 1rem)`), else iOS Safari zooms in.
+  (12 / 14 / 16 / 18 px). Ctrl + wheel (Mac: Cmd + wheel / pinch) zooms the editor on top of that (Monaco
+  `mouseWheelZoom`, about 10 % per step, in memory only); choosing a preset resets it (`editor.action.fontZoomReset`). Text fields (dialog inputs, select box) stay ≥ 16 px (`max(16px, 1rem)`), else iOS Safari zooms in.
   The PC title gets 15.625rem next to the select box.
 - The version is set only in `package.json`; it is injected as `__APP_VERSION__`
   at build time and must match the top entry of `changelog.md` (checked by a test).
 
 ## Tests
 
-- Last run 2026-12-16 (v1.6.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
-  TypeScript 6.0.3, strict, all sources); 541 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
+- Last run 2026-12-16 (v1.7.0): lint OK (ESLint 10.16.0, no warnings); type check OK (vue-tsc 3.3.14,
+  TypeScript 6.0.3, strict, all sources); 544 tests, OK (16 of them for the 5 exam files) (Vitest 5.1.2, Vite 8.4.0, Node 26.13.1);
   build OK. Nothing skipped.
 - Covered: `syntaxCheck.ts` (syntax errors per statement, other compile errors ignored, nothing run).
 - Covered: [fontSize.ts](../src/utils/fontSize.ts) (presets, stored value incl. blocked/broken storage, scale on `<html>`,
   Monaco size) and [fontSizeStyles.test.ts](../src/fontSizeStyles.test.ts) (no px font sizes in style.css, text fields ≥ 16 px).
   The font sizes were checked once in headless Chrome (PC 1366 px and phone 390 px at Small / Normal / Extra large,
-  settings drawer at Extra large): no horizontal overflow, header fits.
+  settings drawer at Extra large): no horizontal overflow, header fits. Editor zoom checked there too (v1.7.0):
+  2 × Ctrl + wheel 14 → 16.8 px, plain wheel no zoom, choosing Large / Normal gives 16 / 14 px.
+- Covered: [SqlEditor.test.ts](../src/components/SqlEditor.test.ts) with a fake Monaco (start size from the setting,
+  `mouseWheelZoom` on, a new preset resizes and resets the zoom).
 - Covered: `accessSql.ts` (tokenizer, comments, live checks, dates, Access LIKE (unit + on SQLite), YES/NO,
   date functions, date arithmetic (incl. parity with plain SQLite arithmetic and the Employé DB), parameters, column names used as values; end-to-end on the "Exercice 2" sample DB), local wasm URL, version
   consistency, `formatCell` (display of decimals), `layout.ts` (size limits, storage), `runButton.ts` (Run SQL enabled rule, not tied to errors), source sanity (no URL pasted as a statement), `initDatabase` (sql.js loaded once, previous DB closed), `storage.ts` and `Logger` levels (blocked/broken storage), dependency licences (open source), sample database list vs. `.sql` files, collapse buttons (button, ARIA, focus ring), lazy-loaded editor (async component, Monaco imported only by the editor), select box wiring and box-sizing containment, feedback styles (no Bootstrap classes, a style per kind), `CurrentDB` loading every
@@ -258,7 +262,7 @@ Classes in [src/classes/](../src/classes/):
   drawer) were pixel-identical before and after the final removal; checked by the user in the browser. [licenses.test.ts](../src/licenses.test.ts) keeps
   failing for any direct dependency that is not open source.
 - Remaining package update: typescript 7 waits for typescript-eslint support.
-- Font size (v1.6.0): not yet checked by the user in a real browser. At Extra large on a phone the editor
+- Font size (v1.6.0) and editor zoom (v1.7.0): not yet checked by the user in a real browser. At Extra large on a phone the editor
   toolbar wraps ("Auto-enabled live updates" on 3 lines, "Run SQL" on 2); fixed px heights and widths (buttons,
   side columns, editor 180 px on tablet / mobile) do not grow with the text. The phone layout shows an empty grey
   band between editor and output (also at Normal, not caused by the font size).
